@@ -9,7 +9,7 @@ import { SENTRY_DSN_FRONTEND } from './app/core/supervision/sentry.config';
 // Désactivé en développement, et tant qu'aucun DSN n'est renseigné.
 Sentry.init({
   dsn: SENTRY_DSN_FRONTEND,
-  enabled: !isDevMode() && SENTRY_DSN_FRONTEND !== '',
+  enabled: !isDevMode() && SENTRY_DSN_FRONTEND.length > 0,
   environment: isDevMode() ? 'developpement' : 'production',
   // Le SDK collecte beaucoup par défaut : on n'envoie que ce qui sert au diagnostic (ADR-0006, RGPD)
   dataCollection: {
