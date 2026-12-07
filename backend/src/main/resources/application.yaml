@@ -38,3 +38,8 @@ management:
   health:
     mail:
       enabled: false              # évite un état DOWN quand aucun serveur SMTP n'est joignable (tests, développement)
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${ILLICO_ENVIRONNEMENT:developpement}
+  send-default-pii: false
+  max-request-body-size: none
