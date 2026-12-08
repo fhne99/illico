@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.kernelis.illico.TestcontainersConfiguration;
+import fr.kernelis.illico.securite.domain.IdentifiantNormalise;
 import fr.kernelis.illico.securite.domain.Role;
 import fr.kernelis.illico.securite.domain.StatutCompte;
 import fr.kernelis.illico.securite.domain.Utilisateur;
@@ -30,7 +31,7 @@ class UtilisateurRepositoryIntegrationTest {
     void un_compte_enregistre_est_retrouve_par_son_identifiant_avec_toutes_ses_donnees() {
         depot.saveAndFlush(Utilisateur.creer("Sophie.Martin@logis-estuaire.fr", Role.GESTIONNAIRE));
 
-        Utilisateur retrouve = depot.findByIdentifiant("sophie.martin@logis-estuaire.fr").orElseThrow();
+        Utilisateur retrouve = depot.findByIdentifiant(new IdentifiantNormalise("sophie.martin@logis-estuaire.fr")).orElseThrow();
 
         assertThat(retrouve.getId()).isNotNull();
         assertThat(retrouve.getRole()).isEqualTo(Role.GESTIONNAIRE);

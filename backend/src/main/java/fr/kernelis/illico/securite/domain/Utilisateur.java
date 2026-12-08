@@ -1,6 +1,7 @@
 package fr.kernelis.illico.securite.domain;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,7 +14,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -39,8 +39,9 @@ public class Utilisateur {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Convert(converter = IdentifiantNormaliseConverter.class)
     @Column(nullable = false, unique = true, length = 254)
-    private String identifiant;
+    private IdentifiantNormalise identifiant;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -73,28 +74,20 @@ public class Utilisateur {
     private long version;
 
     private Utilisateur(String identifiant, Role role) {
-        this.identifiant = normaliser(identifiant);
+        this.identifiant = new IdentifiantNormalise(identifiant);
         this.role = role;
         this.statut = StatutCompte.EN_ATTENTE_ACTIVATION;
     }
 
-    /** Crée un compte en attente d'activation : il ne permet aucune connexion tant qu'il n'est pas activé. */
+    /**
+     * Crée un compte en attente d'activation : il ne permet aucune connexion tant qu'il n'est pas activé.
+     * L'identifiant saisi est normalisé (voir {@link IdentifiantNormalise}).
+     */
     public static Utilisateur creer(String identifiant, Role role) {
         if (role == null) {
             throw new IllegalArgumentException("Le rôle est obligatoire");
         }
         return new Utilisateur(identifiant, role);
-    }
-
-    /**
-     * Un identifiant est comparé sans tenir compte des espaces ni des majuscules :
-     * « Sophie.Martin@exemple.fr » et « sophie.martin@exemple.fr » désignent le même compte.
-     */
-    public static String normaliser(String identifiant) {
-        if (identifiant == null || identifiant.isBlank()) {
-            throw new IllegalArgumentException("L'identifiant est obligatoire");
-        }
-        return identifiant.strip().toLowerCase(Locale.ROOT);
     }
 
     /**

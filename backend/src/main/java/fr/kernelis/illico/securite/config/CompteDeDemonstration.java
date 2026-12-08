@@ -1,5 +1,6 @@
 package fr.kernelis.illico.securite.config;
 
+import fr.kernelis.illico.securite.domain.IdentifiantNormalise;
 import fr.kernelis.illico.securite.domain.Role;
 import fr.kernelis.illico.securite.domain.Totp;
 import fr.kernelis.illico.securite.domain.Utilisateur;
@@ -39,7 +40,7 @@ class CompteDeDemonstration implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments arguments) {
         String motDePasse = UUID.randomUUID().toString();
-        Utilisateur compte = depot.findByIdentifiant(IDENTIFIANT)
+        Utilisateur compte = depot.findByIdentifiant(new IdentifiantNormalise(IDENTIFIANT))
             .map(existant -> {
                 existant.remplacerMotDePasse(encodeur.encode(motDePasse));
                 return existant;
