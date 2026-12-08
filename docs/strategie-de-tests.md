@@ -37,3 +37,11 @@ Un test existe pour protéger un comportement métier ou une règle de sécurit�
 ## Pour aller plus loin (si le temps le permet)
 
 - **Tests de mutation avec PIT** sur les modules du domaine : l'outil introduit volontairement des erreurs dans le code et vérifie que les tests les détectent. C'est la meilleure preuve que les tests sont utiles, et pas seulement nombreux.
+
+## Quand écrire les tests
+
+- **Domaine métier : en TDD.** Les règles des agrégats (cycle de vie d'une demande, ordre des interventions, calcul des échéances) sont écrites test d'abord : un test qui échoue, le code minimal qui le fait passer, puis l'amélioration de la structure sans casser les tests. Ces règles sont précises et testables sans base de données ni framework : les tests sont instantanés, et l'historique Git montre le cycle (commits « rouge » puis « vert »).
+- **Autres couches : au fil du développement.** Contrôleurs, services d'application, écrans et configuration sont testés en même temps qu'ils sont écrits, aux niveaux de la pyramide ci-dessous. Le TDD y apporterait peu : leur comportement dépend surtout du framework, déjà testé par ailleurs.
+- **Correction d'anomalie : test d'abord**, conformément à la règle 5.
+
+Le module `securite` (US-01) a été développé avant cette décision, avec des tests écrits au fil du développement. La première application du TDD est l'extraction du value object `IdentifiantNormalise`.
