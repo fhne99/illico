@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { DemandeVue } from '../demandes.models';
 import { SaisieDemande } from './saisie-demande';
 
@@ -14,7 +15,7 @@ describe('Page de saisie d’une demande', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SaisieDemande],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     fixture = TestBed.createComponent(SaisieDemande);
     http = TestBed.inject(HttpTestingController);

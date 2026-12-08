@@ -1,0 +1,180 @@
+@if (demande(); as d) {
+  <article class="fiche" aria-labelledby="titre-fiche">
+    <h1 id="titre-fiche">Demande {{ d.numero }}</h1>
+
+    <!-- Toujours présente : une zone d'annonce doit exister avant que son contenu change -->
+    <p class="fiche__confirmation" role="status">{{ confirmation() }}</p>
+    @if (erreur(); as message) {
+      <div #resumeErreur class="message-erreur" role="alert" tabindex="-1">{{ message }}</div>
+    }
+
+    <dl class="fiche__resume">
+      <div>
+        <dt>Statut</dt>
+        <dd>{{ d.statutLibelle }}</dd>
+      </div>
+      <div>
+        <dt>Lieu</dt>
+        <dd>{{ d.partieCommune ?? 'Logement du locataire' }}</dd>
+      </div>
+      <div>
+        <dt>Catégorie</dt>
+        <dd>{{ libelleCategorie(d) }}</dd>
+      </div>
+      <div>
+        <dt>Urgence</dt>
+        <dd>{{ libelleUrgence(d) }}</dd>
+      </div>
+      <div>
+        <dt>À résoudre au plus tard le</dt>
+        <dd>{{ dateLisible(d.echeance) }}</dd>
+      </div>
+      <div>
+        <dt>Description</dt>
+        <dd>{{ d.description }}</dd>
+      </div>
+    </dl>
+
+    <section aria-labelledby="titre-interventions">
+      <h2 id="titre-interventions">Interventions</h2>
+      @if (d.interventions.length === 0) {
+        <p>Aucune intervention pour l’instant.</p>
+      } @else {
+        <!-- Liste ordonnée : l'ordre de la chaîne a un sens (plombier, puis plaquiste, puis peintre) -->
+        <ol class="chaine">
+          @for (intervention of d.interventions; track intervention.ordre) {
+            <li
+              class="chaine__etape"
+              [class.chaine__etape--courante]="intervention === interventionCourante()"
+              [attr.aria-current]="intervention === interventionCourante() ? 'step' : null"
+            >
+              <span class="chaine__titre">{{ libelleCorps(intervention) }}</span>
+              <span>{{ libelleStatut(intervention) }}</span>
+              @if (intervention.creneauDebut) {
+                <span>Rendez-vous le {{ dateLisible(intervention.creneauDebut) }}</span>
+              }
+              @if (intervention === interventionCourante()) {
+                <span class="chaine__courante">Intervention en cours de traitement</span>
+              }
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
+    <section aria-labelledby="titre-actions">
+      <h2 id="titre-actions">Actions</h2>
+      @if (d.actionsPossibles.length === 0) {
+        <p>Cette demande est close : plus aucune action n’est possible.</p>
+      }
+
+      @if (peut('QUALIFIER')) {
+        <form class="action" [formGroup]="qualification" (ngSubmit)="qualifier(d.numero)">
+          <h3>Qualifier la demande</h3>
+          <div class="champ">
+            <label for="qualification-categorie">Catégorie</label>
+            <select id="qualification-categorie" formControlName="categorie">
+              @for (categorie of categories; track categorie.valeur) {
+                <option [value]="categorie.valeur">{{ categorie.libelle }}</option>
+              }
+            </select>
+          </div>
+          <div class="champ">
+            <label for="qualification-urgence">Urgence</label>
+            <select id="qualification-urgence" formControlName="urgence">
+              @for (urgence of urgences; track urgence.valeur) {
+                <option [value]="urgence.valeur">{{ urgence.libelle }}, {{ urgence.delai }}</option>
+              }
+            </select>
+          </div>
+          <button type="submit" class="bouton-principal">Qualifier</button>
+        </form>
+      }
+
+      @if (peut('AJOUTER_INTERVENTION')) {
+        <form class="action" [formGroup]="ajout" (ngSubmit)="ajouterIntervention(d.numero)">
+          <h3>Ajouter une intervention à la fin de la chaîne</h3>
+          <div class="champ">
+            <label for="nouvelle-intervention">Corps de métier</label>
+            <select id="nouvelle-intervention" formControlName="corpsDeMetier">
+              <option value="" disabled>Choisissez un corps de métier</option>
+              @for (corps of corpsDeMetier; track corps.valeur) {
+                <option [value]="corps.valeur">{{ corps.libelle }}</option>
+              }
+            </select>
+          </div>
+          <button type="submit" class="bouton-principal">Ajouter</button>
+        </form>
+      }
+
+      @if (peut('PLANIFIER') && interventionCourante(); as courante) {
+        <form class="action" [formGroup]="planification" (ngSubmit)="planifier(d.numero)">
+          <h3>Planifier l’intervention {{ courante.ordre }} : {{ libelleCorps(courante) }}</h3>
+          <p class="champ__aide">
+            Les interventions suivantes ne peuvent être planifiées qu’une fois celle-ci terminée.
+          </p>
+          <div class="champ">
+            <label for="planification-date">Date du rendez-vous</label>
+            <input id="planification-date" type="date" formControlName="date" />
+          </div>
+          <div class="action__heures">
+            <div class="champ">
+              <label for="planification-debut">Heure de début</label>
+              <input id="planification-debut" type="time" formControlName="heureDebut" />
+            </div>
+            <div class="champ">
+              <label for="planification-fin">Heure de fin</label>
+              <input id="planification-fin" type="time" formControlName="heureFin" />
+            </div>
+          </div>
+          <div class="champ">
+            <label for="planification-intervenant">Identifiant de l’intervenant</label>
+            <p id="planification-intervenant-aide" class="champ__aide">
+              En attendant le référentiel des intervenants, copiez son identifiant depuis sa fiche.
+            </p>
+            <input
+              id="planification-intervenant"
+              type="text"
+              spellcheck="false"
+              formControlName="intervenantId"
+              aria-describedby="planification-intervenant-aide"
+            />
+          </div>
+          <button type="submit" class="bouton-principal">Planifier</button>
+        </form>
+      }
+
+      @if (peut('DEMARRER') || peut('TERMINER') || peut('SIGNALER_ABSENCE') || peut('CLOTURER')) {
+        <div class="action action__boutons">
+          @if (peut('DEMARRER')) {
+            <button type="button" class="bouton-principal" (click)="demarrer(d.numero)">
+              Démarrer l’intervention
+            </button>
+          }
+          @if (peut('TERMINER')) {
+            <button type="button" class="bouton-principal" (click)="terminer(d.numero)">
+              Terminer l’intervention
+            </button>
+          }
+          @if (peut('SIGNALER_ABSENCE')) {
+            <button type="button" class="bouton-secondaire" (click)="signalerAbsence(d.numero)">
+              Signaler l’absence du locataire
+            </button>
+          }
+          @if (peut('CLOTURER')) {
+            <button type="button" class="bouton-principal" (click)="cloturer(d.numero)">
+              Clôturer la demande
+            </button>
+          }
+        </div>
+      }
+    </section>
+  </article>
+} @else if (erreurChargement(); as message) {
+  <section aria-labelledby="titre-introuvable">
+    <h1 id="titre-introuvable">Demande introuvable</h1>
+    <p role="alert">{{ message }}</p>
+  </section>
+} @else {
+  <p role="status">Chargement de la demande…</p>
+}

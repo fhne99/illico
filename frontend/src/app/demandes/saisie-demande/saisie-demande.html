@@ -17,6 +17,11 @@
           >. Ce délai découle de l’urgence estimée et peut changer quand la demande sera qualifiée.
         </li>
       </ul>
+      <p>
+        <a [routerLink]="['/demandes', demande.numero]"
+          >Ouvrir la fiche de la demande {{ demande.numero }}</a
+        >
+      </p>
       <button type="button" class="bouton-principal" (click)="saisirUneAutreDemande()">
         Saisir une autre demande
       </button>
