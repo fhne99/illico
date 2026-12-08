@@ -14,5 +14,5 @@ Règles :
 | [0003](0003-authentification-par-session-serveur.md) | Authentification par session côté serveur (modèle BFF) | Acceptée |
 | [0004](0004-seaweedfs-a-la-place-de-minio.md) | SeaweedFS à la place de MinIO pour le stockage objet local | Acceptée |
 | [0005](0005-journal-des-evenements-de-securite.md) | Journal des événements de sécurité en base, en ajout seul | Acceptée |
-| [0006](0006-suivi-des-erreurs-avec-sentry.md) | Suivi des erreurs avec Sentry, région UE | Acceptée |
+| [0006](0006-sentry-pour-le-suivi-des-erreurs.md) | Suivi des erreurs avec Sentry, région UE | Acceptée |
 | [0007](0007-modelisation-ddd-et-bounded-contexts.md) | Modélisation DDD et découpage en bounded contexts | Acceptée |
