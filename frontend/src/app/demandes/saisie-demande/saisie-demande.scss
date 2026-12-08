@@ -1,0 +1,22 @@
+.saisie {
+  max-width: 40rem;
+  color: var(--mat-sys-on-surface);
+  line-height: 1.5;
+}
+
+.champ input,
+.champ textarea,
+.champ select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.groupe__option label .champ__aide {
+  display: block;
+}
+
+.confirmation {
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--mat-sys-primary);
+  background: var(--mat-sys-surface-container);
+}
