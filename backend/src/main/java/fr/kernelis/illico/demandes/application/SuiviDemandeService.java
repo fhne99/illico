@@ -1,0 +1,87 @@
+package fr.kernelis.illico.demandes.application;
+
+import fr.kernelis.illico.demandes.domain.Categorie;
+import fr.kernelis.illico.demandes.domain.CorpsDeMetier;
+import fr.kernelis.illico.demandes.domain.Creneau;
+import fr.kernelis.illico.demandes.domain.Demande;
+import fr.kernelis.illico.demandes.domain.IntervenantId;
+import fr.kernelis.illico.demandes.domain.NumeroDemande;
+import fr.kernelis.illico.demandes.domain.echeance.CalculEcheance;
+import fr.kernelis.illico.demandes.domain.echeance.Urgence;
+import fr.kernelis.illico.demandes.infrastructure.DemandeRepository;
+import java.time.Clock;
+import java.time.Instant;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Cas d'usage du suivi d'une demande, de la qualification à la clôture (US-20, 22, 23, 27, 30).
+ * <p>
+ * Pattern Command : chaque cas d'usage décrit son action comme un objet ({@link ActionSurDemande}),
+ * exécuté toujours de la même façon : charger la demande, lire l'horloge, appliquer l'action,
+ * enregistrer et publier les événements. Les règles restent dans le domaine ; ce service ne décide de rien.
+ */
+@Service
+public class SuiviDemandeService {
+
+    /** Une action sur une demande, à un instant donné. */
+    @FunctionalInterface
+    interface ActionSurDemande {
+        void appliquer(Demande demande, Instant maintenant);
+    }
+
+    private final DemandeRepository depot;
+    private final EnregistrementDemande enregistrement;
+    private final CalculEcheance calcul;
+    private final Clock horloge;
+
+    SuiviDemandeService(DemandeRepository depot, EnregistrementDemande enregistrement, CalculEcheance calcul,
+                               Clock horloge) {
+        this.depot = depot;
+        this.enregistrement = enregistrement;
+        this.calcul = calcul;
+        this.horloge = horloge;
+    }
+
+    @Transactional
+    public DemandeVue qualifier(NumeroDemande numero, Categorie categorie, Urgence urgence) {
+        return executer(numero, (demande, maintenant) -> demande.qualifier(categorie, urgence, calcul, maintenant));
+    }
+
+    @Transactional
+    public DemandeVue ajouterIntervention(NumeroDemande numero, CorpsDeMetier corpsDeMetier) {
+        return executer(numero, (demande, maintenant) -> demande.ajouterIntervention(corpsDeMetier, maintenant));
+    }
+
+    /** L'existence de l'intervenant et son corps de métier seront vérifiés avec le référentiel des intervenants. */
+    @Transactional
+    public DemandeVue planifier(NumeroDemande numero, Creneau creneau, IntervenantId intervenant) {
+        return executer(numero, (demande, maintenant) -> demande.planifier(creneau, intervenant, maintenant));
+    }
+
+    @Transactional
+    public DemandeVue demarrerIntervention(NumeroDemande numero) {
+        return executer(numero, Demande::demarrerIntervention);
+    }
+
+    @Transactional
+    public DemandeVue terminerIntervention(NumeroDemande numero) {
+        return executer(numero, Demande::terminerIntervention);
+    }
+
+    @Transactional
+    public DemandeVue signalerAbsence(NumeroDemande numero) {
+        return executer(numero, Demande::signalerAbsence);
+    }
+
+    @Transactional
+    public DemandeVue cloturer(NumeroDemande numero) {
+        return executer(numero, Demande::cloturer);
+    }
+
+    private DemandeVue executer(NumeroDemande numero, ActionSurDemande action) {
+        Demande demande = depot.findByNumero(numero).orElseThrow(() -> new DemandeIntrouvableException(numero));
+        action.appliquer(demande, horloge.instant());
+        return DemandeVue.de(enregistrement.enregistrer(demande));
+    }
+}

@@ -3,6 +3,7 @@ package fr.kernelis.illico.demandes.domain;
 import fr.kernelis.illico.demandes.domain.echeance.CalculEcheance;
 import fr.kernelis.illico.demandes.domain.echeance.Echeance;
 import fr.kernelis.illico.demandes.domain.echeance.Urgence;
+import fr.kernelis.illico.demandes.domain.statut.ActionDemande;
 import fr.kernelis.illico.demandes.domain.statut.StatutDemande;
 import fr.kernelis.illico.demandes.domain.statut.StatutDemandeConverter;
 import jakarta.persistence.CascadeType;
@@ -23,9 +24,11 @@ import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -196,6 +199,23 @@ public class Demande {
         changerStatut(statut.cloturer(), maintenant);
     }
 
+    /**
+     * Les actions possibles maintenant : celles que le statut autorise, et qui ont une intervention
+     * sur laquelle porter. Sert à n'afficher que les boutons utilisables.
+     */
+    public Set<ActionDemande> actionsPossibles() {
+        boolean uneInterventionATraiter = interventions.stream().anyMatch(i -> !i.estTerminee());
+        Set<ActionDemande> possibles = EnumSet.noneOf(ActionDemande.class);
+        for (ActionDemande action : ActionDemande.values()) {
+            boolean viseUneIntervention = action == ActionDemande.PLANIFIER || action == ActionDemande.DEMARRER
+                || action == ActionDemande.TERMINER || action == ActionDemande.SIGNALER_ABSENCE;
+            if (action.estPermisePar(statut) && (!viseUneIntervention || uneInterventionATraiter)) {
+                possibles.add(action);
+            }
+        }
+        return possibles;
+    }
+
     /** Rend les événements enregistrés depuis le dernier appel, pour les publier après l'enregistrement. */
     public List<StatutDemandeChange> retirerEvenements() {
         List<StatutDemandeChange> aPublier = List.copyOf(evenements);
@@ -248,8 +268,7 @@ public class Demande {
 
     private Intervention interventionCourante() {
         Optional<Intervention> courante = interventions.stream().filter(i -> !i.estTerminee()).findFirst();
-        return courante.orElseThrow(() -> new IllegalStateException(
-            "La demande " + numero.libelle() + " n'a aucune intervention à traiter"));
+        return courante.orElseThrow(() -> new AucuneInterventionATraiterException(numero));
     }
 
     private void changerStatut(StatutDemande suivant, Instant maintenant) {

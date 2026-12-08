@@ -12,6 +12,7 @@ import java.util.UUID;
 /**
  * Ce que l'on montre d'une demande, construit dans la transaction :
  * les interventions, chargées à la demande, ne sont jamais lues après sa fermeture.
+ * Les actions possibles sont calculées par le domaine : l'écran n'affiche que les boutons utilisables.
  */
 public record DemandeVue(
     String numero,
@@ -26,7 +27,8 @@ public record DemandeVue(
     UUID logementId,
     UUID residenceId,
     String partieCommune,
-    List<InterventionVue> interventions) {
+    List<InterventionVue> interventions,
+    List<String> actionsPossibles) {
 
     public record InterventionVue(int ordre, String corpsDeMetier, String statut, Instant creneauDebut,
                                   Instant creneauFin, UUID intervenantId) {
@@ -57,6 +59,7 @@ public record DemandeVue(
             lieu.logement() == null ? null : lieu.logement().valeur(),
             lieu.residence() == null ? null : lieu.residence().valeur(),
             lieu.partieCommune(),
-            demande.interventions().stream().map(InterventionVue::de).toList());
+            demande.interventions().stream().map(InterventionVue::de).toList(),
+            demande.actionsPossibles().stream().map(Enum::name).toList());
     }
 }

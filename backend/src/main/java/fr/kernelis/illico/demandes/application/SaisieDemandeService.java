@@ -9,13 +9,12 @@ import fr.kernelis.illico.demandes.infrastructure.DemandeRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Cas d'usage de la saisie et de la consultation d'une demande.
- * C'est ici, et non dans le domaine, que l'on lit l'horloge, attribue le numéro et publie les événements.
+ * Cas d'usage de la saisie d'une demande.
+ * C'est ici, et non dans le domaine, que l'on lit l'horloge et attribue le numéro.
  */
 @Service
 public class SaisieDemandeService {
@@ -24,16 +23,16 @@ public class SaisieDemandeService {
     private static final ZoneId FUSEAU = ZoneId.of("Europe/Paris");
 
     private final DemandeRepository depot;
+    private final EnregistrementDemande enregistrement;
     private final CalculEcheance calcul;
     private final Clock horloge;
-    private final ApplicationEventPublisher publication;
 
-    public SaisieDemandeService(DemandeRepository depot, CalculEcheance calcul, Clock horloge,
-                                ApplicationEventPublisher publication) {
+    SaisieDemandeService(DemandeRepository depot, EnregistrementDemande enregistrement, CalculEcheance calcul,
+                                Clock horloge) {
         this.depot = depot;
+        this.enregistrement = enregistrement;
         this.calcul = calcul;
         this.horloge = horloge;
-        this.publication = publication;
     }
 
     /** US-11 : un agent saisit une demande pour le compte d'un locataire qui a appelé ou s'est déplacé. */
@@ -41,28 +40,11 @@ public class SaisieDemandeService {
     public DemandeVue saisirPourLeCompte(Signalement signalement, Canal canal) {
         Instant maintenant = horloge.instant();
         Demande demande = Demande.saisirPourLeCompte(prochainNumero(maintenant), signalement, canal, calcul, maintenant);
-        return DemandeVue.de(enregistrer(demande));
-    }
-
-    @Transactional(readOnly = true)
-    public DemandeVue consulter(NumeroDemande numero) {
-        return depot.findByNumero(numero)
-            .map(DemandeVue::de)
-            .orElseThrow(() -> new DemandeIntrouvableException(numero));
+        return DemandeVue.de(enregistrement.enregistrer(demande));
     }
 
     private NumeroDemande prochainNumero(Instant maintenant) {
         int annee = maintenant.atZone(FUSEAU).getYear();
         return new NumeroDemande(annee, Math.toIntExact(depot.prochaineSequence()));
-    }
-
-    /**
-     * Enregistre la demande puis publie ses événements (pattern Observer). Les écouteurs qui envoient
-     * un message réagiront après la validation de la transaction, pour ne jamais prévenir à tort.
-     */
-    private Demande enregistrer(Demande demande) {
-        Demande enregistree = depot.save(demande);
-        enregistree.retirerEvenements().forEach(publication::publishEvent);
-        return enregistree;
     }
 }
