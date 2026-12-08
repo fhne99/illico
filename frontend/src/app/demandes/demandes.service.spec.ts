@@ -71,6 +71,47 @@ describe('Service des demandes', () => {
 
     http.expectOne('/api/demandes').flush(null, { status: 503, statusText: 'Service Unavailable' });
 
-    expect(resultat).toEqual({ erreur: expect.stringContaining('pas été enregistrée') });
+    expect(resultat).toEqual({ erreur: expect.stringContaining('rien n’a été enregistré') });
+  });
+
+  /** US-22 : chaque action vise la sous-ressource métier de la demande et rend la demande à jour. */
+  it('ajoute une intervention à la chaîne de la demande', () => {
+    let resultat: ResultatSaisie | undefined;
+    service.ajouterIntervention('2027-000142', 'PLAQUISTE').subscribe((r) => (resultat = r));
+
+    const requete = http.expectOne('/api/demandes/2027-000142/interventions');
+    expect(requete.request.method).toBe('POST');
+    expect(requete.request.body).toEqual({ corpsDeMetier: 'PLAQUISTE' });
+    requete.flush({ numero: '2027-000142' } as DemandeVue);
+
+    expect(resultat).toEqual({ demande: { numero: '2027-000142' } });
+  });
+
+  /** Une action impossible dans l'état actuel (409) garde l'explication du domaine. */
+  it('rend l’explication du domaine quand l’action est impossible maintenant', () => {
+    let resultat: ResultatSaisie | undefined;
+    service.cloturer('2027-000142').subscribe((r) => (resultat = r));
+
+    http
+      .expectOne('/api/demandes/2027-000142/cloture')
+      .flush(
+        { detail: 'Une demande au statut « Qualifiée » ne peut pas : être clôturée' },
+        { status: 409, statusText: 'Conflict' },
+      );
+
+    expect(resultat).toEqual({
+      erreur: 'Une demande au statut « Qualifiée » ne peut pas : être clôturée',
+    });
+  });
+
+  it('signale une demande introuvable', () => {
+    let resultat: ResultatSaisie | undefined;
+    service.consulter('2027-999999').subscribe((r) => (resultat = r));
+
+    http
+      .expectOne('/api/demandes/2027-999999')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+
+    expect(resultat).toEqual({ erreur: 'Aucune demande ne porte ce numéro.' });
   });
 });

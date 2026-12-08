@@ -16,6 +16,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   CANAUX,
   CATEGORIES,
@@ -41,7 +42,7 @@ const AU_MOINS_UN_CARACTERE = /\S/;
  */
 @Component({
   selector: 'app-saisie-demande',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './saisie-demande.html',
   styleUrl: './saisie-demande.scss',
 })
