@@ -7,6 +7,7 @@ import static fr.kernelis.illico.securite.domain.TypeEvenementSecurite.MOT_DE_PA
 import static fr.kernelis.illico.securite.domain.TypeEvenementSecurite.TENTATIVE_SUR_COMPTE_VERROUILLE;
 
 import fr.kernelis.illico.securite.domain.Base32;
+import fr.kernelis.illico.securite.domain.IdentifiantNormalise;
 import fr.kernelis.illico.securite.domain.Totp;
 import fr.kernelis.illico.securite.domain.TypeEvenementSecurite;
 import fr.kernelis.illico.securite.domain.Utilisateur;
@@ -55,7 +56,7 @@ public class ConnexionService {
     @Transactional
     public Optional<UUID> verifierMotDePasse(String identifiant, String motDePasse, String adresseIp) {
         Instant maintenant = horloge.instant();
-        Optional<String> identifiantNormalise = normaliser(identifiant);
+        Optional<IdentifiantNormalise> identifiantNormalise = normaliser(identifiant);
         Optional<Utilisateur> compte = identifiantNormalise
             .flatMap(depot::findByIdentifiant)
             .filter(Utilisateur::peutSeConnecter);
@@ -65,7 +66,7 @@ public class ConnexionService {
         String empreinte = compte.map(Utilisateur::getMotDePasseHache).orElse(empreinteFactice);
         boolean motDePasseCorrect = motDePasse != null && encodeur.matches(motDePasse, empreinte);
 
-        String saisi = identifiantNormalise.orElse(null);
+        String saisi = identifiantNormalise.map(IdentifiantNormalise::valeur).orElse(null);
         if (compte.isEmpty()) {
             journal.enregistrer(MOT_DE_PASSE_REFUSE, null, saisi, adresseIp, maintenant);
             return Optional.empty();
@@ -105,7 +106,7 @@ public class ConnexionService {
         Utilisateur utilisateur = compte.get();
         if (utilisateur.estVerrouille(maintenant)) {
             journal.enregistrer(TENTATIVE_SUR_COMPTE_VERROUILLE, utilisateur.getId(),
-                utilisateur.getIdentifiant(), adresseIp, maintenant);
+                utilisateur.getIdentifiant().valeur(), adresseIp, maintenant);
             return Optional.empty();
         }
         OptionalLong pasAccepte = Totp.verifier(
@@ -117,21 +118,21 @@ public class ConnexionService {
         // Mémorise le pas du code : il ne pourra plus resservir (le verrou optimiste
         // de l'entité bloque aussi deux utilisations simultanées du même code)
         utilisateur.enregistrerConnexionReussie(pasAccepte.getAsLong(), maintenant);
-        journal.enregistrer(CONNEXION_REUSSIE, utilisateur.getId(), utilisateur.getIdentifiant(), adresseIp, maintenant);
-        return Optional.of(new UtilisateurConnecte(utilisateur.getId(), utilisateur.getIdentifiant(), utilisateur.getRole()));
+        journal.enregistrer(CONNEXION_REUSSIE, utilisateur.getId(), utilisateur.getIdentifiant().valeur(), adresseIp, maintenant);
+        return Optional.of(new UtilisateurConnecte(utilisateur.getId(), utilisateur.getIdentifiant().valeur(), utilisateur.getRole()));
     }
 
     private void enregistrerEchec(Utilisateur utilisateur, TypeEvenementSecurite type, String adresseIp, Instant maintenant) {
-        journal.enregistrer(type, utilisateur.getId(), utilisateur.getIdentifiant(), adresseIp, maintenant);
+        journal.enregistrer(type, utilisateur.getId(), utilisateur.getIdentifiant().valeur(), adresseIp, maintenant);
         boolean vientDEtreVerrouille = utilisateur.enregistrerEchec(maintenant);
         if (vientDEtreVerrouille) {
-            journal.enregistrer(COMPTE_VERROUILLE, utilisateur.getId(), utilisateur.getIdentifiant(), adresseIp, maintenant);
+            journal.enregistrer(COMPTE_VERROUILLE, utilisateur.getId(), utilisateur.getIdentifiant().valeur(), adresseIp, maintenant);
         }
     }
 
-    private static Optional<String> normaliser(String identifiant) {
+    private static Optional<IdentifiantNormalise> normaliser(String identifiant) {
         try {
-            return Optional.of(Utilisateur.normaliser(identifiant));
+            return Optional.of(new IdentifiantNormalise(identifiant));
         } catch (IllegalArgumentException identifiantVide) {
             return Optional.empty();
         }

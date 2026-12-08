@@ -9,18 +9,12 @@ class UtilisateurTest {
 
     private static final String IDENTIFIANT = "sophie.martin@logis-estuaire.fr";
 
-    /** Sans normalisation, « Sophie.Martin » et « sophie.martin » donneraient deux comptes distincts. */
+    /** Les règles de normalisation sont testées dans IdentifiantNormaliseTest ; ici, seulement leur application. */
     @Test
-    void l_identifiant_est_normalise_sans_espaces_ni_majuscules() {
+    void le_compte_conserve_l_identifiant_normalise() {
         Utilisateur utilisateur = Utilisateur.creer("  Sophie.Martin@Logis-Estuaire.fr ", Role.GESTIONNAIRE);
 
-        assertThat(utilisateur.getIdentifiant()).isEqualTo(IDENTIFIANT);
-    }
-
-    @Test
-    void un_identifiant_vide_est_refuse() {
-        assertThatThrownBy(() -> Utilisateur.creer("   ", Role.GESTIONNAIRE))
-            .isInstanceOf(IllegalArgumentException.class);
+        assertThat(utilisateur.getIdentifiant()).isEqualTo(new IdentifiantNormalise(IDENTIFIANT));
     }
 
     @Test
