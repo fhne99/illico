@@ -2,7 +2,7 @@
 
 Le niveau 4 du modèle C4 descend jusqu'au code. Il est réservé aux parties qui le justifient : ici, l'agrégat `Demande`, cœur du domaine, en diagramme de classes UML.
 
-![Diagramme de classes UML de l'agrégat Demande : la racine Demande contient ses interventions, délègue son cycle de vie aux états de StatutDemande, calcule son échéance avec une règle par urgence et publie l'événement StatutDemandeChange.](c4-niveau-4-agregat-demande.svg)
+![Diagramme de classes UML de l'agrégat Demande : la racine Demande est créée à partir d'un signalement, contient ses interventions, délègue son cycle de vie aux états de StatutDemande, calcule son échéance avec une règle par urgence et publie l'événement StatutDemandeChange.](c4-niveau-4-agregat-demande.svg)
 
 ## Ce que montre le diagramme
 
@@ -10,10 +10,10 @@ Le niveau 4 du modèle C4 descend jusqu'au code. Il est réservé aux parties qu
 | --- | --- | --- |
 | `Demande` | Racine de l'agrégat : seule porte d'entrée pour modifier les interventions. Créée par deux méthodes de fabrique nommées selon le métier. | Factory |
 | `Intervention` | Entité interne. Ses méthodes sont de portée package (`~`) : seule la `Demande` peut les appeler. | — |
-| `RapportIntervention` | Value object immuable (record Java), avec une empreinte SHA-256 qui garantit qu'il n'a pas été modifié après signature. | — |
+| `Signalement` | Value object (record Java) : ce que signale la personne, vérifié dès la saisie (description obligatoire, 2 000 caractères au plus). Il évite des fabriques à huit paramètres. | — |
 | `StatutDemande` et ses six états | Chaque état autorise ou refuse les transitions. Une transition interdite lève `TransitionInterditeException`. | State |
-| `CalculEcheance`, `RegleEcheance` | Une règle par urgence ; ajouter une règle ne modifie pas le code existant. L'horloge est injectée pour les tests. | Strategy |
-| `StatutDemandeChange` | Événement du domaine, enregistré par la demande puis publié après la transaction. | Observer |
+| `CalculEcheance`, `RegleEcheance` | Une règle par urgence ; ajouter une règle ne modifie pas le code existant. Le calcul refuse au démarrage une urgence sans règle. | Strategy |
+| `StatutDemandeChange` | Événement du domaine, enregistré par la demande et rendu par `retirerEvenements()`, pour être publié après l'enregistrement. | Observer |
 
 ## Règles garanties par la racine
 
@@ -21,4 +21,11 @@ Le niveau 4 du modèle C4 descend jusqu'au code. Il est réservé aux parties qu
 - La demande n'est close que si toutes ses interventions sont terminées.
 - L'échéance est recalculée quand l'urgence change à la qualification.
 
-> Ce diagramme décrit la conception cible. Il sera régénéré à la fin de la tranche verticale pour correspondre au code réel.
+## Choix de conception
+
+- **Les instants sont fournis par l'appelant** (paramètre `t`) : le domaine ne lit jamais l'horloge, ce qui rend chaque règle testable de façon déterministe. Le service d'application lira l'horloge (bean `Clock`).
+- **On planifie toujours l'intervention courante**, la première non terminée : la règle « pas avant la fin de la précédente » est garantie par la structure, pas par une vérification à ne pas oublier.
+- **Le rapport d'intervention signé** est hors de la tranche du cours ; il s'ajoutera à `Intervention`.
+- **Aucune annotation JPA dans le domaine pour l'instant** : la façon d'enregistrer l'agrégat sera décidée avec la couche infrastructure.
+
+> Ce diagramme correspond au code du package `fr.kernelis.illico.demandes.domain`.

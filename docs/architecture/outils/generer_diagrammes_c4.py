@@ -338,65 +338,70 @@ def niveau_3(dossier):
 # =========================================================================
 def niveau_4(dossier):
     d = Diagramme(
-        1380, 1060,
+        1380, 1000,
         "Illico – diagramme C4 de niveau 4 (code de l'agrégat Demande)",
-        "Diagramme de classes UML de l'agrégat Demande : la racine Demande contient ses interventions, délègue son "
-        "cycle de vie aux états de StatutDemande (pattern State), calcule son échéance avec une règle par urgence "
-        "(pattern Strategy) et publie l'événement StatutDemandeChange (pattern Observer).",
+        "Diagramme de classes UML de l'agrégat Demande : la racine Demande est créée à partir d'un signalement, "
+        "contient ses interventions, délègue son cycle de vie aux états de StatutDemande (pattern State), "
+        "calcule son échéance avec une règle par urgence (pattern Strategy) et publie l'événement "
+        "StatutDemandeChange (pattern Observer).",
     )
-    # Relations (sous les classes)
-    d.chemin([(250, 365), (250, 560)], pointille=False, fin=None, debut="losange")
-    d.texte(262, 548, "1..*  interventions", 11.5, couleur=TEXTE_TRAIT, ancre="start")
-    d.chemin([(250, 783), (250, 840)], pointille=False, fin=None, debut="losange")
-    d.texte(262, 826, "0..1  rapport", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    # Relations
+    d.chemin([(250, 467), (250, 560)], pointille=False, fin=None, debut="losange")
+    d.texte(262, 548, "1..*  interventions, ordonnées", 11.5, couleur=TEXTE_TRAIT, ancre="start")
     d.chemin([(460, 110), (530, 110)], pointille=False)
     d.texte(495, 100, "statut", 11.5, couleur=TEXTE_TRAIT)
     for x in (585, 700, 815):
-        d.chemin([(x, 290), (x, 183)], pointille=True, fin="triangle")
-        d.chemin([(x, 382), (x, 340)], pointille=True, fin=None)
-    d.chemin([(420, 365), (420, 490), (920, 490), (920, 110), (940, 110)])
-    d.texte(670, 482, "«utilise» pour qualifier", 11.5, couleur=TEXTE_TRAIT)
+        d.chemin([(x, 300), (x, 234)], pointille=True, fin="triangle")
+        d.chemin([(x, 392), (x, 330)], pointille=True, fin=None)
+    d.chemin([(300, 40), (300, 20), (920, 20), (920, 110), (940, 110)])
+    d.texte(1010, 16, "«utilise» pour calculer l'échéance", 11.5, couleur=TEXTE_TRAIT)
     d.chemin([(1150, 161), (1150, 280)], pointille=False)
     d.texte(1162, 225, "1 par urgence", 11.5, couleur=TEXTE_TRAIT, ancre="start")
     for x in (1030, 1150, 1270):
-        d.chemin([(x, 470), (x, 382)], pointille=True, fin="triangle")
-    d.chemin([(360, 365), (360, 530), (715, 530), (715, 580)])
-    d.texte(540, 522, "«publie»", 11.5, couleur=TEXTE_TRAIT)
+        d.chemin([(x, 470), (x, 372)], pointille=True, fin="triangle")
+    d.chemin([(460, 445), (500, 445), (500, 573), (530, 573)])
+    d.texte(505, 438, "«publie»", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    d.chemin([(40, 440), (22, 440), (22, 903), (40, 903)])
+    d.texte(30, 830, "«créée à partir de»", 11.5, couleur=TEXTE_TRAIT, ancre="start")
 
     # Classes
     d.classe(40, 40, 420, "Demande", "racine d'agrégat",
-             ["- numero : NumeroDemande", "- localisation : Localisation", "- canal : Canal",
-              "- categorie : Categorie", "- urgence : Urgence", "- echeance : Echeance",
-              "- statut : StatutDemande", "- interventions : List<Intervention>"],
-             ["+ saisirEnLigne(…) : Demande {static}", "+ saisirPourLeCompte(…) : Demande {static}",
-              "+ qualifier(categorie, urgence, calcul)", "+ ajouterIntervention(corpsDeMetier)",
-              "+ planifier(ordre, creneau, intervenant)", "+ cloturer()",
-              "+ evenements() : List<StatutDemandeChange>"])
+             ["- numero : NumeroDemande", "- localisation : Localisation", "- description : String",
+              "- canal : Canal", "- saisieLe : Instant", "- categorie : Categorie", "- urgence : Urgence",
+              "- echeance : Echeance", "- statut : StatutDemande", "- interventions : List<Intervention>",
+              "- evenements : List<StatutDemandeChange>"],
+             ["+ saisirEnLigne(numero, signalement, calcul, t) {static}",
+              "+ saisirPourLeCompte(…, canal, …) {static}",
+              "+ qualifier(categorie, urgence, calcul, t)", "+ ajouterIntervention(corps, t)",
+              "+ planifier(creneau, intervenant, t)", "+ demarrerIntervention(t)", "+ terminerIntervention(t)",
+              "+ signalerAbsence(t)", "+ cloturer(t)", "+ retirerEvenements() : List<…>"])
     d.classe(40, 560, 420, "Intervention", "entité",
-             ["- ordre : Ordre", "- corpsDeMetier : CorpsDeMetier", "- creneau : Creneau",
-              "- intervenant : IntervenantId", "- statut : StatutIntervention"],
-             ["~ planifier(creneau, intervenant)", "~ demarrer()", "~ terminer(rapport)", "~ signalerAbsence()"])
-    d.classe(40, 840, 420, "RapportIntervention", "value object, record",
-             ["travaux : String", "photos : List<PhotoId>", "signature : Signature",
-              "horodatage : Instant", "empreinte : String (SHA-256)"], entete=COMPOSANT)
+             ["- ordre : int", "- corpsDeMetier : CorpsDeMetier", "- statut : StatutIntervention",
+              "- creneau : Creneau", "- intervenant : IntervenantId"],
+             ["~ planifier(creneau, intervenant)", "~ demarrer()", "~ terminer()", "~ signalerAbsence()"])
+    d.classe(40, 840, 420, "Signalement", "value object, record",
+             ["localisation : Localisation", "description : String", "categorie : Categorie",
+              "urgence : Urgence"], entete=COMPOSANT)
 
-    d.classe(530, 40, 340, "StatutDemande", "interface, pattern State",
-             [], ["+ qualifier() : StatutDemande", "+ planifier() : StatutDemande", "+ demarrer() : StatutDemande",
-                  "+ terminer() : StatutDemande", "+ cloturer() : StatutDemande"])
+    d.classe(530, 40, 340, "StatutDemande", "interface scellée, pattern State",
+             [], ["+ libelle() : String", "+ qualifier() : StatutDemande", "+ ajouterIntervention() : …",
+                  "+ planifier() : StatutDemande", "+ demarrer() : StatutDemande",
+                  "+ terminerIntervention(derniere) : …", "+ signalerAbsence() : StatutDemande",
+                  "+ cloturer() : StatutDemande"])
     for i, nom in enumerate(["Nouvelle", "Qualifiee", "Planifiee"]):
-        d.classe(530 + i * 115, 290, 110, nom, entete=COMPOSANT)
+        d.classe(530 + i * 115, 300, 110, nom, entete=COMPOSANT)
     for i, nom in enumerate(["EnCours", "Terminee", "Close"]):
-        d.classe(530 + i * 115, 382, 110, nom, entete=COMPOSANT)
-    d.texte(700, 438, "Une transition interdite lève", 11.5, couleur=TEXTE_TRAIT)
-    d.texte(700, 454, "TransitionInterditeException", 11.5, couleur=TEXTE_TRAIT, police=MONO)
+        d.classe(530 + i * 115, 392, 110, nom, entete=COMPOSANT)
+    d.texte(700, 452, "Une transition interdite lève", 11.5, couleur=TEXTE_TRAIT)
+    d.texte(700, 468, "TransitionInterditeException", 11.5, couleur=TEXTE_TRAIT, police=MONO)
 
-    d.classe(560, 580, 310, "StatutDemandeChange", "événement du domaine, record",
+    d.classe(530, 510, 340, "StatutDemandeChange", "événement du domaine, record",
              ["numero : NumeroDemande", "ancien : StatutDemande", "nouveau : StatutDemande", "survenuLe : Instant"],
              entete=COMPOSANT)
 
     d.classe(940, 40, 400, "CalculEcheance", "service du domaine",
-             ["- regles : Map<Urgence, RegleEcheance>", "- horloge : Clock"],
-             ["+ calculer(urgence) : Echeance"])
+             ["- regles : Map<Urgence, RegleEcheance>"],
+             ["+ parDefaut() : CalculEcheance {static}", "+ calculer(urgence, depuis) : Echeance"])
     d.classe(980, 280, 340, "RegleEcheance", "interface, pattern Strategy",
              [], ["+ urgence() : Urgence", "+ echeance(depuis : Instant) : Echeance"])
     for x, nom, delai in ((975, "RegleImmediate", "24 heures"), (1095, "RegleUrgente", "72 heures"),
@@ -405,19 +410,20 @@ def niveau_4(dossier):
         d.texte(x + 55, 520, delai, 11.5, couleur=TEXTE_TRAIT)
 
     # Légende des notations UML
-    y = 900
-    d.texte(560, y, "Notation UML", 13, True, "#1f1f1f", "start")
-    d.chemin([(560, y + 24), (620, y + 24)], pointille=False, fin=None, debut="losange")
-    d.texte(632, y + 28, "Composition : la partie n'existe pas sans le tout", 11.5, couleur="#1f1f1f", ancre="start")
-    d.chemin([(560, y + 50), (620, y + 50)], pointille=True, fin="triangle")
-    d.texte(632, y + 54, "Réalisation : implémente l'interface", 11.5, couleur="#1f1f1f", ancre="start")
-    d.chemin([(560, y + 76), (620, y + 76)], pointille=True)
-    d.texte(632, y + 80, "Dépendance : utilise ou crée", 11.5, couleur="#1f1f1f", ancre="start")
-    d.chemin([(560, y + 102), (620, y + 102)], pointille=False)
-    d.texte(632, y + 106, "Association : référence l'objet", 11.5, couleur="#1f1f1f", ancre="start")
-    d.texte(1000, y + 28, "- privé   + public   ~ package", 11.5, couleur="#1f1f1f", ancre="start", police=MONO)
-    d.texte(1000, y + 54, "En-tête bleu foncé : entité, service, interface", 11.5, couleur="#1f1f1f", ancre="start")
-    d.texte(1000, y + 80, "En-tête bleu clair : value object, état, règle", 11.5, couleur="#1f1f1f", ancre="start")
+    x, y = 560, 700
+    d.texte(x, y, "Notation UML", 13, True, "#1f1f1f", "start")
+    d.chemin([(x, y + 24), (x + 60, y + 24)], pointille=False, fin=None, debut="losange")
+    d.texte(x + 72, y + 28, "Composition : la partie n'existe pas sans le tout", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(x, y + 50), (x + 60, y + 50)], pointille=True, fin="triangle")
+    d.texte(x + 72, y + 54, "Réalisation : implémente l'interface", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(x, y + 76), (x + 60, y + 76)], pointille=True)
+    d.texte(x + 72, y + 80, "Dépendance : utilise ou crée", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(x, y + 102), (x + 60, y + 102)], pointille=False)
+    d.texte(x + 72, y + 106, "Association : référence l'objet", 11.5, couleur="#1f1f1f", ancre="start")
+    d.texte(x, y + 140, "- privé   + public   ~ package", 11.5, couleur="#1f1f1f", ancre="start", police=MONO)
+    d.texte(x, y + 164, "En-tête bleu foncé : entité, service, interface", 11.5, couleur="#1f1f1f", ancre="start")
+    d.texte(x, y + 188, "En-tête bleu clair : value object, état, règle, événement", 11.5, couleur="#1f1f1f", ancre="start")
+    d.texte(x, y + 212, "t : instant fourni par l'appelant (le domaine ne lit pas l'horloge)", 11.5, couleur="#1f1f1f", ancre="start")
     d.enregistrer(dossier / "c4-niveau-4-agregat-demande.svg")
 
 
