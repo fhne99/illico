@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.kernelis.illico.demandes.domain.echeance.CalculEcheance;
 import fr.kernelis.illico.demandes.domain.echeance.Urgence;
+import fr.kernelis.illico.demandes.domain.statut.ActionDemande;
 import fr.kernelis.illico.demandes.domain.statut.StatutDemande;
 import fr.kernelis.illico.demandes.domain.statut.TransitionInterditeException;
 import java.time.Duration;
@@ -111,7 +112,7 @@ class DemandeTest {
         Demande demande = demandeQualifiee(Urgence.NORMALE);
 
         assertThatThrownBy(() -> demande.planifier(MARDI_MATIN, PLOMBERIE_DUPONT, T0))
-            .isInstanceOf(IllegalStateException.class);
+            .isInstanceOf(AucuneInterventionATraiterException.class);
         assertThat(demande.statut()).isEqualTo(StatutDemande.QUALIFIEE);
     }
 
@@ -136,6 +137,57 @@ class DemandeTest {
         assertThat(demande.statut()).isEqualTo(StatutDemande.QUALIFIEE);
         assertThat(demande.interventions().get(0).statut()).isEqualTo(StatutIntervention.A_PLANIFIER);
         assertThat(demande.interventions().get(0).creneau()).isEmpty();
+    }
+
+    /** Example Mapping de US-22 : le plombier découvre qu'il faudra repeindre, les travaux continuent. */
+    @Test
+    void ajouter_une_intervention_pendant_les_travaux_ne_change_pas_le_statut() {
+        Demande demande = demandeAvecUneIntervention();
+        demande.planifier(MARDI_MATIN, PLOMBERIE_DUPONT, T0);
+        demande.demarrerIntervention(T0);
+        demande.retirerEvenements();
+
+        demande.ajouterIntervention(CorpsDeMetier.PEINTRE, T0);
+
+        assertThat(demande.statut()).isEqualTo(StatutDemande.EN_COURS);
+        assertThat(demande.interventions()).hasSize(2);
+        assertThat(demande.retirerEvenements()).isEmpty();
+    }
+
+    // --- Actions possibles --------------------------------------------------------------------
+
+    @Test
+    void une_demande_nouvelle_ne_peut_qu_etre_qualifiee() {
+        Demande demande = Demande.saisirEnLigne(NUMERO, fuiteSousEvier(Urgence.NORMALE), CALCUL, T0);
+
+        assertThat(demande.actionsPossibles()).containsExactly(ActionDemande.QUALIFIER);
+    }
+
+    /** Le statut autorise la planification, mais il n'y a encore rien à planifier : le bouton ne doit pas apparaître. */
+    @Test
+    void une_demande_qualifiee_sans_intervention_ne_propose_pas_de_planifier() {
+        Demande demande = demandeQualifiee(Urgence.NORMALE);
+
+        assertThat(demande.actionsPossibles())
+            .containsExactly(ActionDemande.QUALIFIER, ActionDemande.AJOUTER_INTERVENTION);
+    }
+
+    @Test
+    void une_intervention_planifiee_peut_demarrer_etre_reprogrammee_ou_manquee() {
+        Demande demande = demandeAvecUneIntervention();
+        demande.planifier(MARDI_MATIN, PLOMBERIE_DUPONT, T0);
+
+        assertThat(demande.actionsPossibles()).containsExactly(ActionDemande.AJOUTER_INTERVENTION,
+            ActionDemande.PLANIFIER, ActionDemande.DEMARRER, ActionDemande.SIGNALER_ABSENCE);
+    }
+
+    @Test
+    void une_demande_close_ne_propose_plus_aucune_action() {
+        Demande demande = demandeAvecUneIntervention();
+        realiserInterventionCourante(demande);
+        demande.cloturer(T0);
+
+        assertThat(demande.actionsPossibles()).isEmpty();
     }
 
     // --- Clôture ------------------------------------------------------------------------------
