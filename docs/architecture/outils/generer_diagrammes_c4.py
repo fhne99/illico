@@ -1,0 +1,528 @@
+"""Génère les diagrammes d'architecture d'Illico en SVG, dans un style commun :
+les quatre niveaux C4 et les deux schémas de la modélisation DDD.
+
+Usage : python generer_diagrammes_c4.py <dossier de sortie>
+"""
+import sys
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+# Couleurs de la notation C4, assombries pour un contraste WCAG AA
+PERSONNE = "#08427b"
+SYSTEME = "#1168bd"
+BORD = "#0b4884"
+COMPOSANT = "#85bbf0"
+EXTERNE = "#6b6b6b"
+TRAIT = "#707070"
+TEXTE_TRAIT = "#404040"
+FONCE = "#0b1f33"
+BLANC = "#ffffff"
+POLICE = "'Segoe UI', 'Open Sans', Arial, sans-serif"
+MONO = "Consolas, 'DejaVu Sans Mono', monospace"
+
+
+class Diagramme:
+    def __init__(self, largeur, hauteur, titre, description):
+        self.w, self.h = largeur, hauteur
+        self.out = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {largeur} {hauteur}" width="{largeur}" '
+            f'height="{hauteur}" font-family="{POLICE}" role="img" aria-labelledby="titre desc">',
+            f'<title id="titre">{escape(titre)}</title>',
+            f'<desc id="desc">{escape(description)}</desc>',
+            '<defs>'
+            f'<marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
+            f'<path d="M0 0L10 5L0 10z" fill="{TRAIT}"/></marker>'
+            f'<marker id="triangle" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">'
+            f'<path d="M0 0L12 6L0 12z" fill="{BLANC}" stroke="{TRAIT}" stroke-width="1.2"/></marker>'
+            f'<marker id="losange" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto">'
+            f'<path d="M1 5L8 1L15 5L8 9z" fill="{TRAIT}"/></marker>'
+            '</defs>',
+            f'<rect width="{largeur}" height="{hauteur}" fill="{BLANC}"/>',
+        ]
+
+    # --- primitives -------------------------------------------------------
+    def texte(self, x, y, s, taille=12, gras=False, couleur=BLANC, ancre="middle", italique=False, police=None):
+        famille = f' font-family="{police}"' if police else ""
+        self.out.append(
+            f'<text x="{x}" y="{y}" font-size="{taille}" font-weight="{"bold" if gras else "normal"}" '
+            f'font-style="{"italic" if italique else "normal"}" fill="{couleur}" text-anchor="{ancre}"{famille}>'
+            f"{escape(s)}</text>"
+        )
+
+    def bloc_texte(self, cx, y, nom, techno, lignes, couleur=BLANC):
+        self.texte(cx, y, nom, 15, True, couleur)
+        self.texte(cx, y + 17, techno, 10.5, couleur=couleur)
+        for i, ligne in enumerate(lignes):
+            self.texte(cx, y + 40 + i * 16, ligne, 11.5, couleur=couleur)
+
+    def chemin(self, points, pointille=True, fin="fleche", debut=None, epaisseur=1.4):
+        d = "M" + " L".join(f"{x} {y}" for x, y in points)
+        tirets = ' stroke-dasharray="7 5"' if pointille else ""
+        marque_fin = f' marker-end="url(#{fin})"' if fin else ""
+        marque_debut = f' marker-start="url(#{debut})"' if debut else ""
+        self.out.append(
+            f'<path d="{d}" fill="none" stroke="{TRAIT}" stroke-width="{epaisseur}"{tirets}{marque_fin}{marque_debut}/>'
+        )
+
+    def fleche(self, x1, y1, x2, y2):
+        self.chemin([(x1, y1), (x2, y2)])
+
+    def etiquette(self, cx, y, lignes, techno=None):
+        toutes = lignes + ([techno] if techno else [])
+        hauteur = 14 * len(toutes) + 2
+        largeur = max(len(l) for l in toutes) * 6.4 + 12
+        self.out.append(f'<rect x="{cx - largeur / 2}" y="{y - 12}" width="{largeur}" height="{hauteur}" fill="{BLANC}"/>')
+        for i, ligne in enumerate(lignes):
+            self.texte(cx, y + i * 14, ligne, 11, True, TEXTE_TRAIT)
+        if techno:
+            self.texte(cx, y + len(lignes) * 14, techno, 10, couleur=TEXTE_TRAIT)
+
+    # --- formes C4 --------------------------------------------------------
+    def personne(self, cx, haut, nom, lignes):
+        self.out.append(f'<circle cx="{cx}" cy="{haut + 32}" r="32" fill="{PERSONNE}"/>')
+        self.out.append(f'<rect x="{cx - 110}" y="{haut + 58}" width="220" height="112" rx="26" fill="{PERSONNE}"/>')
+        self.bloc_texte(cx, haut + 88, nom, "[Personne]", lignes)
+
+    def boite(self, x, y, w, h, nom, techno, lignes, fond=SYSTEME, bord=BORD, couleur=BLANC, epaisseur=1.5, pointille=False):
+        tirets = ' stroke-dasharray="6 4"' if pointille else ""
+        self.out.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{fond}" stroke="{bord}" '
+            f'stroke-width="{epaisseur}"{tirets}/>'
+        )
+        hauteur_texte = 40 + 16 * (len(lignes) - 1)
+        self.bloc_texte(x + w / 2, y + (h - hauteur_texte) / 2 + 8, nom, techno, lignes, couleur)
+
+    def fenetre(self, x, y, w, h, nom, techno, lignes):
+        self.out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{SYSTEME}" stroke="{BORD}" stroke-width="1.5"/>')
+        self.out.append(f'<rect x="{x}" y="{y}" width="{w}" height="18" rx="4" fill="{BORD}"/>')
+        for i in range(3):
+            self.out.append(f'<circle cx="{x + 12 + i * 12}" cy="{y + 9}" r="3.5" fill="#dbe8f6"/>')
+        self.bloc_texte(x + w / 2, y + 42, nom, techno, lignes)
+
+    def cylindre(self, x, y, w, h, nom, techno, lignes):
+        ry = 14
+        self.out.append(
+            f'<path d="M{x} {y + ry} A{w / 2} {ry} 0 0 1 {x + w} {y + ry} V{y + h - ry} '
+            f'A{w / 2} {ry} 0 0 1 {x} {y + h - ry} Z" fill="{SYSTEME}" stroke="{BORD}" stroke-width="1.5"/>'
+        )
+        self.out.append(f'<ellipse cx="{x + w / 2}" cy="{y + ry}" rx="{w / 2}" ry="{ry}" fill="none" stroke="{BORD}" stroke-width="1.5"/>')
+        self.bloc_texte(x + w / 2, y + 48, nom, techno, lignes)
+
+    def externe(self, x, y, w, h, nom, lignes):
+        self.boite(x, y, w, h, nom, "[Système externe]", lignes, fond=EXTERNE, bord=EXTERNE)
+
+    def composant(self, x, y, w, h, nom, techno, lignes, coeur=False):
+        self.boite(x, y, w, h, nom, techno, lignes, fond=COMPOSANT, bord=BORD, couleur=FONCE, epaisseur=3 if coeur else 1.5)
+
+    def frontiere(self, x, y, w, h, nom, techno, en_haut=False):
+        self.out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{TRAIT}" stroke-width="1.4" stroke-dasharray="8 6"/>')
+        base = y + 24 if en_haut else y + h - 24
+        self.texte(x + 16, base, nom, 13, True, "#1f1f1f", "start")
+        self.texte(x + 16, base + 15, techno, 10.5, couleur="#1f1f1f", ancre="start")
+
+    def legende(self, x, y, elements):
+        """elements : liste de (fond, bord, libellé, pointillé)."""
+        for fond, bord, libelle, pointille in elements:
+            tirets = ' stroke-dasharray="3 2"' if pointille else ""
+            self.out.append(f'<rect x="{x}" y="{y}" width="16" height="16" rx="3" fill="{fond}" stroke="{bord}" stroke-width="1.5"{tirets}/>')
+            self.texte(x + 24, y + 12.5, libelle, 11.5, couleur="#1f1f1f", ancre="start")
+            x += 34 + len(libelle) * 6.6
+
+    # --- classe UML (niveau 4) ------------------------------------------
+    def classe(self, x, y, w, nom, stereotype=None, attributs=(), methodes=(), entete=SYSTEME):
+        ligne = 17
+        h_entete = 46 if stereotype else 30
+        h_attr = ligne * len(attributs) + 12 if attributs else 0
+        h_meth = ligne * len(methodes) + 12 if methodes else 0
+        h = h_entete + h_attr + h_meth
+        self.out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{BLANC}" stroke="{BORD}" stroke-width="1.5"/>')
+        self.out.append(f'<path d="M{x} {y + h_entete} V{y + 4} Q{x} {y} {x + 4} {y} H{x + w - 4} Q{x + w} {y} {x + w} {y + 4} V{y + h_entete} Z" fill="{entete}"/>')
+        couleur_entete = BLANC if entete in (SYSTEME, PERSONNE) else FONCE
+        if stereotype:
+            self.texte(x + w / 2, y + 17, f"«{stereotype}»", 11, couleur=couleur_entete, italique=True)
+            self.texte(x + w / 2, y + 36, nom, 14, True, couleur_entete)
+        else:
+            self.texte(x + w / 2, y + 20, nom, 14, True, couleur_entete)
+        cy = y + h_entete
+        if attributs:
+            for i, a in enumerate(attributs):
+                self.texte(x + 10, cy + 18 + i * ligne, a, 11.5, couleur=FONCE, ancre="start", police=MONO)
+            cy += h_attr
+            if methodes:
+                self.out.append(f'<line x1="{x}" y1="{cy}" x2="{x + w}" y2="{cy}" stroke="{BORD}" stroke-width="1"/>')
+        for i, m in enumerate(methodes):
+            self.texte(x + 10, cy + 18 + i * ligne, m, 11.5, couleur=FONCE, ancre="start", police=MONO)
+        return h
+
+    def enregistrer(self, chemin):
+        Path(chemin).write_text("\n".join(self.out + ["</svg>"]), encoding="utf-8")
+
+
+PERSONNES = [
+    ("Locataire", ["Signale un problème, suit", "sa demande, reçoit les e-mails"]),
+    ("Agent du bailleur", ["Saisit les appels, qualifie,", "planifie les interventions"]),
+    ("Responsable de résidence", ["Signale les problèmes", "constatés sur place"]),
+    ("Technicien", ["Régie ou prestataire : rédige", "le rapport sur mobile"]),
+]
+
+
+# =========================================================================
+# Niveau 1 : contexte
+# =========================================================================
+def niveau_1(dossier):
+    d = Diagramme(
+        1220, 760,
+        "Illico – diagramme C4 de niveau 1 (contexte)",
+        "Quatre types d'utilisateurs utilisent Illico. Illico importe l'export du logiciel de gestion locative, "
+        "envoie ses notifications par un service de mail et signale ses erreurs à Sentry.",
+    )
+    centres = [235, 485, 735, 985]
+    for cx in centres:
+        d.fleche(cx, 190, 610 + (cx - 610) * 0.35, 300)
+    d.etiquette(610, 238, ["Utilisent Illico"], "[HTTPS, navigateur ou mobile]")
+
+    externes = [(310, "Gestion locative", ["Progiciel du bailleur :", "résidences, logements,", "locataires"]),
+                (610, "Service de mail", ["Envoie les e-mails", "aux locataires"]),
+                (910, "Sentry", ["Suivi des erreurs,", "région UE"])]
+    d.fleche(520, 450, 330, 580)
+    d.etiquette(395, 505, ["Importe l'export nocturne"], "[CSV]")
+    d.fleche(610, 450, 610, 580)
+    d.etiquette(610, 520, ["Envoie les notifications"], "[SMTP]")
+    d.fleche(700, 450, 890, 580)
+    d.etiquette(825, 505, ["Signale les erreurs"], "[HTTPS]")
+
+    for cx, (nom, lignes) in zip(centres, PERSONNES):
+        d.personne(cx, 20, nom, lignes)
+    d.boite(430, 300, 360, 150, "Illico", "[Système logiciel]",
+            ["Suit les demandes d'intervention", "du signalement à la clôture,", "pour un bailleur social"], epaisseur=3)
+    for cx, nom, lignes in externes:
+        d.externe(cx - 125, 580, 250, 130, nom, lignes)
+    d.legende(330, 730, [(PERSONNE, PERSONNE, "Personne", False), (SYSTEME, BORD, "Système étudié", False),
+                         (EXTERNE, EXTERNE, "Système externe", False)])
+    d.enregistrer(dossier / "c4-niveau-1-contexte.svg")
+
+
+# =========================================================================
+# Niveau 2 : conteneurs
+# =========================================================================
+def niveau_2(dossier):
+    d = Diagramme(
+        1220, 930,
+        "Illico – diagramme C4 de niveau 2 (conteneurs)",
+        "Les utilisateurs passent par l'application monopage, livrée par le serveur web. L'application appelle l'API, "
+        "qui lit et écrit dans PostgreSQL, stocke les fichiers dans SeaweedFS, envoie les notifications par le service "
+        "de mail, importe l'export du logiciel de gestion locative et signale ses erreurs à Sentry.",
+    )
+    d.frontiere(40, 270, 880, 600, "Illico", "[Système logiciel]")
+    for cx in (150, 390, 630, 870):
+        d.fleche(cx, 190, 460 + (cx - 150) * 0.27, 330)
+    d.etiquette(560, 235, ["Utilisent l'application"], "[HTTPS, navigateur ou mobile]")
+    d.fleche(310, 395, 420, 395)
+    d.etiquette(365, 382, ["Livre", "l'application"], "[HTTPS]")
+    d.fleche(560, 460, 560, 560)
+    d.etiquette(560, 500, ["Appelle l'API"], "[JSON/HTTPS, session]")
+    d.fleche(420, 625, 310, 625)
+    d.etiquette(365, 612, ["Lit et", "écrit"], "[JDBC]")
+    d.fleche(560, 690, 560, 740)
+    d.etiquette(640, 712, ["Stocke les photos"], "[API S3]")
+    d.fleche(700, 380, 1010, 380)
+    d.etiquette(855, 367, ["Signale les erreurs"], "[HTTPS]")
+    d.fleche(700, 590, 1010, 430)
+    d.etiquette(855, 500, ["Signale les erreurs"], "[HTTPS]")
+    d.fleche(700, 630, 1010, 585)
+    d.etiquette(855, 598, ["Envoie les notifications"], "[SMTP]")
+    d.fleche(700, 665, 1010, 765)
+    d.etiquette(855, 706, ["Importe l'export nocturne"], "[CSV]")
+
+    for cx, (nom, lignes) in zip((150, 390, 630, 870), PERSONNES):
+        d.personne(cx, 20, nom, lignes)
+    d.boite(70, 330, 240, 130, "Serveur web", "[Conteneur : Nginx]",
+            ["Livre l'application et relaie", "/api vers l'API (même", "origine pour les cookies)"])
+    d.fenetre(420, 330, 280, 130, "Application monopage", "[Conteneur : Angular 22, PWA]",
+              ["Toutes les fonctions d'Illico,", "dans le navigateur ou installée", "sur mobile"])
+    d.boite(420, 560, 280, 130, "API", "[Conteneur : Java 25, Spring Boot 4]",
+            ["Règles métier, sécurité", "(session, double facteur),", "import du patrimoine"])
+    d.cylindre(70, 560, 240, 130, "Base de données", "[Conteneur : PostgreSQL 17]",
+               ["Demandes, patrimoine, comptes,", "journal de sécurité"])
+    d.cylindre(440, 740, 240, 110, "Stockage de fichiers", "[Conteneur : SeaweedFS]",
+               ["Photos et rapports", "d'intervention"])
+    d.externe(1010, 330, 190, 120, "Sentry", ["Suivi des erreurs,", "région UE"])
+    d.externe(1010, 520, 190, 120, "Service de mail", ["Envoie les e-mails", "aux locataires"])
+    d.externe(1010, 710, 190, 130, "Gestion locative", ["Progiciel du bailleur :", "résidences, logements,", "locataires"])
+    d.legende(40, 895, [(PERSONNE, PERSONNE, "Personne", False), (SYSTEME, BORD, "Conteneur", False),
+                        (EXTERNE, EXTERNE, "Système externe", False), (BLANC, TRAIT, "Frontière du système", True)])
+    d.enregistrer(dossier / "c4-niveau-2-conteneurs.svg")
+
+
+# =========================================================================
+# Niveau 3 : composants de l'API
+# =========================================================================
+def niveau_3(dossier):
+    d = Diagramme(
+        1310, 1150,
+        "Illico – diagramme C4 de niveau 3 (composants de l'API)",
+        "Les requêtes de l'application monopage traversent la chaîne de filtres de sécurité, puis les contrôleurs. "
+        "Les services d'application modifient l'agrégat Demande et l'enregistrent. Le domaine publie des événements "
+        "écoutés par le module de notifications, qui envoie les e-mails par un adaptateur. Une tâche nocturne importe "
+        "le patrimoine au travers d'une couche anticorruption.",
+    )
+    C = {1: 190, 2: 500, 3: 810, 4: 1120}  # centres des colonnes
+    LW, LH = 250, 112
+    R = {2: 410, 3: 580, 4: 750}  # haut des rangées
+
+    def pos(col, rang):
+        return C[col] - LW / 2, R[rang], LW, LH
+
+    d.frontiere(40, 200, 1230, 730, "API", "[Conteneur : Java 25, Spring Boot 4]", en_haut=True)
+
+    # Relations
+    d.fleche(345, 140, 345, 250)
+    d.etiquette(345, 168, ["Appelle l'API"], "[JSON/HTTPS, session]")
+    d.fleche(270, 350, 205, 410)
+    d.fleche(420, 350, 485, 410)
+    d.etiquette(345, 382, ["Transmet les requêtes autorisées"])
+    d.fleche(C[1], 522, C[1], 580)
+    d.etiquette(C[1], 555, ["Utilise"])
+    d.fleche(C[2], 522, C[2], 580)
+    d.etiquette(C[2], 555, ["Utilise"])
+    d.fleche(C[1], 692, C[1], 750)
+    d.etiquette(C[1], 725, ["Utilise"])
+    d.fleche(C[2], 692, C[2], 750)
+    d.etiquette(C[2], 725, ["Charge, enregistre"])
+    d.fleche(625, 636, 685, 636)
+    d.etiquette(655, 618, ["Modifie"])
+    d.fleche(C[3], 692, C[3], 750)
+    d.etiquette(C[3], 718, ["Publie StatutDemandeChange"], "[événement Spring]")
+    d.fleche(935, 806, 995, 806)
+    d.etiquette(965, 788, ["Utilise"])
+    d.fleche(C[4], 522, C[4], 580)
+    d.etiquette(C[4], 555, ["Enregistre"])
+    d.fleche(C[4], 410, C[4], 160)
+    d.etiquette(C[4], 300, ["Lit l'export nocturne"], "[CSV]")
+    # Accès à la base : sous les rangées
+    d.fleche(C[1] + 30, 862, C[1] + 30, 990)
+    d.fleche(C[2] - 50, 862, C[2] - 50, 990)
+    d.chemin([(1245, 636), (1258, 636), (1258, 885), (520, 885), (520, 990)])
+    d.etiquette(330, 960, ["Lit et écrit"], "[JPA/JDBC]")
+    d.fleche(C[4], 862, C[4], 990)
+    d.etiquette(C[4], 960, ["Envoie les e-mails"], "[SMTP]")
+
+    # Éléments extérieurs à l'API
+    d.fenetre(220, 30, 250, 110, "Application monopage", "[Conteneur : Angular 22]", ["Interface des utilisateurs"])
+    d.externe(995, 30, 250, 130, "Gestion locative", ["Progiciel du bailleur :", "résidences, logements,", "locataires"])
+    d.cylindre(150, 990, 390, 120, "Base de données", "[Conteneur : PostgreSQL 17]", ["Demandes, patrimoine, comptes,", "journal de sécurité"])
+    d.externe(995, 990, 250, 120, "Service de mail", ["SMTP (Mailpit en", "développement)"])
+
+    # Composants
+    d.composant(195, 250, 300, 100, "Chaîne de filtres de sécurité", "[Composant : Spring Security]",
+                ["Session, CSRF, contrôle d'accès"])
+    d.composant(*pos(1, 2), "AuthentificationController", "[Composant : Spring MVC]", ["/api/auth : connexion,", "second facteur, déconnexion"])
+    d.composant(*pos(2, 2), "DemandeController", "[Composant : Spring MVC]", ["/api/demandes : saisir,", "qualifier, planifier, clôturer"])
+    d.composant(*pos(4, 2), "Import du patrimoine", "[Composant : @Scheduled]", ["Couche anticorruption : lit,", "valide, traduit le CSV"])
+    d.composant(*pos(1, 3), "ConnexionService", "[Composant : Spring, @Transactional]", ["Mot de passe Argon2id, TOTP,", "verrouillage, journal"])
+    d.composant(*pos(2, 3), "Services d'application", "[Composant : Spring, @Transactional]", ["SaisirDemande, QualifierDemande,", "PlanifierIntervention"])
+    d.composant(*pos(3, 3), "Domaine Demandes", "[Composant : Java, sans Spring]", ["Agrégat Demande, State,", "Strategy, événements"], coeur=True)
+    d.composant(*pos(4, 3), "Référentiel patrimoine", "[Composant : Spring Data JPA]", ["Résidences, logements,", "locataires"])
+    d.composant(*pos(1, 4), "UtilisateurRepository", "[Composant : Spring Data JPA]", ["Comptes et journal des", "événements de sécurité"])
+    d.composant(*pos(2, 4), "DemandeRepository", "[Composant : Spring Data JPA]", ["Un repository par agrégat"])
+    d.composant(*pos(3, 4), "Écouteur de notifications", "[Composant : @EventListener]", ["Choisit le message selon", "le nouveau statut"])
+    d.composant(*pos(4, 4), "NotificateurMail", "[Composant : Spring Mail]", ["Adaptateur de l'interface", "Notificateur"])
+
+    d.legende(40, 1125, [(COMPOSANT, BORD, "Composant", False), (SYSTEME, BORD, "Conteneur", False),
+                         (EXTERNE, EXTERNE, "Système externe", False), (BLANC, TRAIT, "Frontière du conteneur", True)])
+    d.enregistrer(dossier / "c4-niveau-3-composants-api.svg")
+
+
+# =========================================================================
+# Niveau 4 : code de l'agrégat Demande
+# =========================================================================
+def niveau_4(dossier):
+    d = Diagramme(
+        1380, 1060,
+        "Illico – diagramme C4 de niveau 4 (code de l'agrégat Demande)",
+        "Diagramme de classes UML de l'agrégat Demande : la racine Demande contient ses interventions, délègue son "
+        "cycle de vie aux états de StatutDemande (pattern State), calcule son échéance avec une règle par urgence "
+        "(pattern Strategy) et publie l'événement StatutDemandeChange (pattern Observer).",
+    )
+    # Relations (sous les classes)
+    d.chemin([(250, 365), (250, 560)], pointille=False, fin=None, debut="losange")
+    d.texte(262, 548, "1..*  interventions", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    d.chemin([(250, 783), (250, 840)], pointille=False, fin=None, debut="losange")
+    d.texte(262, 826, "0..1  rapport", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    d.chemin([(460, 110), (530, 110)], pointille=False)
+    d.texte(495, 100, "statut", 11.5, couleur=TEXTE_TRAIT)
+    for x in (585, 700, 815):
+        d.chemin([(x, 290), (x, 183)], pointille=True, fin="triangle")
+        d.chemin([(x, 382), (x, 340)], pointille=True, fin=None)
+    d.chemin([(420, 365), (420, 490), (920, 490), (920, 110), (940, 110)])
+    d.texte(670, 482, "«utilise» pour qualifier", 11.5, couleur=TEXTE_TRAIT)
+    d.chemin([(1150, 161), (1150, 280)], pointille=False)
+    d.texte(1162, 225, "1 par urgence", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    for x in (1030, 1150, 1270):
+        d.chemin([(x, 470), (x, 382)], pointille=True, fin="triangle")
+    d.chemin([(360, 365), (360, 530), (715, 530), (715, 580)])
+    d.texte(540, 522, "«publie»", 11.5, couleur=TEXTE_TRAIT)
+
+    # Classes
+    d.classe(40, 40, 420, "Demande", "racine d'agrégat",
+             ["- numero : NumeroDemande", "- localisation : Localisation", "- canal : Canal",
+              "- categorie : Categorie", "- urgence : Urgence", "- echeance : Echeance",
+              "- statut : StatutDemande", "- interventions : List<Intervention>"],
+             ["+ saisirEnLigne(…) : Demande {static}", "+ saisirPourLeCompte(…) : Demande {static}",
+              "+ qualifier(categorie, urgence, calcul)", "+ ajouterIntervention(corpsDeMetier)",
+              "+ planifier(ordre, creneau, intervenant)", "+ cloturer()",
+              "+ evenements() : List<StatutDemandeChange>"])
+    d.classe(40, 560, 420, "Intervention", "entité",
+             ["- ordre : Ordre", "- corpsDeMetier : CorpsDeMetier", "- creneau : Creneau",
+              "- intervenant : IntervenantId", "- statut : StatutIntervention"],
+             ["~ planifier(creneau, intervenant)", "~ demarrer()", "~ terminer(rapport)", "~ signalerAbsence()"])
+    d.classe(40, 840, 420, "RapportIntervention", "value object, record",
+             ["travaux : String", "photos : List<PhotoId>", "signature : Signature",
+              "horodatage : Instant", "empreinte : String (SHA-256)"], entete=COMPOSANT)
+
+    d.classe(530, 40, 340, "StatutDemande", "interface, pattern State",
+             [], ["+ qualifier() : StatutDemande", "+ planifier() : StatutDemande", "+ demarrer() : StatutDemande",
+                  "+ terminer() : StatutDemande", "+ cloturer() : StatutDemande"])
+    for i, nom in enumerate(["Nouvelle", "Qualifiee", "Planifiee"]):
+        d.classe(530 + i * 115, 290, 110, nom, entete=COMPOSANT)
+    for i, nom in enumerate(["EnCours", "Terminee", "Close"]):
+        d.classe(530 + i * 115, 382, 110, nom, entete=COMPOSANT)
+    d.texte(700, 438, "Une transition interdite lève", 11.5, couleur=TEXTE_TRAIT)
+    d.texte(700, 454, "TransitionInterditeException", 11.5, couleur=TEXTE_TRAIT, police=MONO)
+
+    d.classe(560, 580, 310, "StatutDemandeChange", "événement du domaine, record",
+             ["numero : NumeroDemande", "ancien : StatutDemande", "nouveau : StatutDemande", "survenuLe : Instant"],
+             entete=COMPOSANT)
+
+    d.classe(940, 40, 400, "CalculEcheance", "service du domaine",
+             ["- regles : Map<Urgence, RegleEcheance>", "- horloge : Clock"],
+             ["+ calculer(urgence) : Echeance"])
+    d.classe(980, 280, 340, "RegleEcheance", "interface, pattern Strategy",
+             [], ["+ urgence() : Urgence", "+ echeance(depuis : Instant) : Echeance"])
+    for x, nom, delai in ((975, "RegleImmediate", "24 heures"), (1095, "RegleUrgente", "72 heures"),
+                          (1215, "RegleNormale", "15 jours ouvrés")):
+        d.classe(x - 5, 470, 120, nom, entete=COMPOSANT)
+        d.texte(x + 55, 520, delai, 11.5, couleur=TEXTE_TRAIT)
+
+    # Légende des notations UML
+    y = 900
+    d.texte(560, y, "Notation UML", 13, True, "#1f1f1f", "start")
+    d.chemin([(560, y + 24), (620, y + 24)], pointille=False, fin=None, debut="losange")
+    d.texte(632, y + 28, "Composition : la partie n'existe pas sans le tout", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(560, y + 50), (620, y + 50)], pointille=True, fin="triangle")
+    d.texte(632, y + 54, "Réalisation : implémente l'interface", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(560, y + 76), (620, y + 76)], pointille=True)
+    d.texte(632, y + 80, "Dépendance : utilise ou crée", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(560, y + 102), (620, y + 102)], pointille=False)
+    d.texte(632, y + 106, "Association : référence l'objet", 11.5, couleur="#1f1f1f", ancre="start")
+    d.texte(1000, y + 28, "- privé   + public   ~ package", 11.5, couleur="#1f1f1f", ancre="start", police=MONO)
+    d.texte(1000, y + 54, "En-tête bleu foncé : entité, service, interface", 11.5, couleur="#1f1f1f", ancre="start")
+    d.texte(1000, y + 80, "En-tête bleu clair : value object, état, règle", 11.5, couleur="#1f1f1f", ancre="start")
+    d.enregistrer(dossier / "c4-niveau-4-agregat-demande.svg")
+
+
+# =========================================================================
+# Modélisation DDD : context map
+# =========================================================================
+TRADUCTION = "#e4e4e4"
+
+
+def context_map(dossier):
+    d = Diagramme(
+        1020, 690,
+        "Illico – context map",
+        "Quatre bounded contexts. Le progiciel de gestion locative alimente le Patrimoine au travers d'une couche "
+        "anticorruption. Le Patrimoine fournit logements et locataires au contexte Demandes et interventions, coeur du "
+        "domaine. Identité et accès lui fournit l'utilisateur et son rôle. Demandes publie des événements écoutés par "
+        "Notifications, qui envoie les e-mails par un adaptateur.",
+    )
+    d.texte(40, 40, "Le contexte Demandes est au centre et se protège de l'import externe", 17, True, "#1f1f1f", "start")
+    d.fleche(240, 130, 290, 130)
+    d.fleche(490, 130, 540, 130)
+    d.fleche(650, 180, 650, 260)
+    d.etiquette(760, 212, ["logement, locataire"], "Customer / Supplier")
+    d.fleche(280, 340, 440, 340)
+    d.etiquette(360, 322, ["utilisateur, rôle"], "Shared Kernel minimal")
+    d.fleche(600, 420, 600, 500)
+    d.etiquette(680, 456, ["événements"], "Observer")
+    d.fleche(700, 550, 780, 550)
+    d.etiquette(740, 532, ["Adapter"], "[SMTP]")
+
+    d.externe(40, 80, 200, 100, "Gestion locative", ["Progiciel du bailleur", "(legacy)"])
+    d.boite(290, 80, 200, 100, "Anticorruption Layer", "[Couche de traduction]", ["Lit, valide, traduit", "l'export CSV"],
+            fond=TRADUCTION, bord=TRAIT, couleur=FONCE)
+    d.composant(540, 80, 220, 100, "Patrimoine", "[Supporting · patrimoine]", ["Résidences, logements,", "locataires"])
+    d.composant(40, 285, 240, 110, "Identité et accès", "[Generic · securite]", ["Comptes, connexion forte,", "rôles, journal"])
+    d.boite(440, 260, 320, 160, "Demandes et interventions", "[Core domain · demandes]",
+            ["Saisie multicanal, qualification,", "interventions en chaîne, délais,", "rappels, rapports, clôture"], epaisseur=3)
+    d.composant(500, 500, 200, 100, "Notifications", "[Supporting · notifications]", ["Informe le locataire"])
+    d.externe(780, 500, 200, 100, "Service de mail", ["SMTP"])
+    d.legende(40, 650, [(SYSTEME, BORD, "Domaine cœur", False), (COMPOSANT, BORD, "Bounded context", False),
+                        (TRADUCTION, TRAIT, "Couche de traduction", False), (EXTERNE, EXTERNE, "Système externe", False)])
+    d.enregistrer(dossier / "ddd-context-map.svg")
+
+
+# =========================================================================
+# Modélisation DDD : agrégat Demande
+# =========================================================================
+def agregat(dossier):
+    d = Diagramme(
+        1000, 720,
+        "Illico – agrégat Demande",
+        "La racine Demande contient ses interventions ordonnées, chacune avec au plus un rapport. Les value objects "
+        "sont à l'intérieur de l'agrégat. Le logement, les intervenants et les rappels sont hors de l'agrégat et "
+        "référencés par identifiant.",
+    )
+
+    def pastilles(x, y, noms, largeur_max):
+        cx, cy = x, y
+        for nom in noms:
+            w = len(nom) * 7 + 20
+            if cx + w > x + largeur_max:
+                cx, cy = x, cy + 32
+            d.out.append(f'<rect x="{cx}" y="{cy}" width="{w}" height="24" rx="12" fill="{BLANC}" stroke="{BORD}" stroke-width="1"/>')
+            d.texte(cx + w / 2, cy + 16, nom, 11.5, couleur=FONCE)
+            cx += w + 8
+
+    def entite(x, y, w, h, nom, ligne, vos, fond, couleur):
+        d.out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{fond}" stroke="{BORD}" stroke-width="{3 if fond == SYSTEME else 1.5}"/>')
+        d.texte(x + w / 2, y + 26, nom, 15, True, couleur)
+        d.texte(x + w / 2, y + 46, ligne, 11.5, couleur=couleur)
+        if vos:
+            pastilles(x + 20, y + 62, vos, w - 40)
+
+    d.out.append(f'<rect x="30" y="70" width="600" height="610" rx="10" fill="#f4f6f8" stroke="{TRAIT}" stroke-width="1.4" stroke-dasharray="8 6"/>')
+    d.texte(46, 94, "Frontière de l'agrégat", 13, True, "#1f1f1f", "start")
+    d.texte(30, 40, "Toute modification passe par la racine Demande", 17, True, "#1f1f1f", "start")
+
+    d.chemin([(330, 270), (330, 330)], pointille=False, fin=None, debut="losange")
+    d.texte(342, 312, "1..*, ordonnées", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    d.chemin([(330, 500), (330, 560)], pointille=False, fin=None, debut="losange")
+    d.texte(342, 542, "0..1", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    for y in (185, 415):
+        d.fleche(630, y, 700, y)
+    d.fleche(700, 605, 630, 605)
+
+    entite(60, 110, 540, 160, "Demande (racine, entité)", "qualifier, ajouterIntervention, planifier, clôturer",
+           ["NumeroDemande", "Localisation", "Canal", "Categorie", "Urgence", "Echeance", "StatutDemande"], SYSTEME, BLANC)
+    entite(60, 330, 540, 170, "Intervention (entité interne)", "planifier, démarrer, terminer, signalerAbsence",
+           ["CorpsDeMetier", "Ordre", "Creneau", "StatutIntervention", "IntervenantId"], COMPOSANT, FONCE)
+    entite(60, 560, 540, 100, "RapportIntervention (value object)", "travaux, photos, signature, horodatage", [], COMPOSANT, FONCE)
+    d.texte(330, 646, "immuable une fois signé (empreinte SHA-256)", 11.5, couleur=FONCE)
+
+    d.composant(700, 140, 260, 90, "Logement", "[Contexte Patrimoine]", ["Référencé par identifiant"])
+    d.composant(700, 370, 260, 90, "Intervenant", "[Autre agrégat]", ["Régie ou prestataire"])
+    d.composant(700, 560, 260, 90, "Rappel", "[Autre agrégat]", ["Vise la demande"])
+    d.out.append(f'<rect x="660" y="690" width="16" height="16" rx="8" fill="{BLANC}" stroke="{BORD}"/>')
+    d.texte(684, 703, "Value object", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(780, 698), (820, 698)])
+    d.texte(828, 703, "Référence par identifiant", 11.5, couleur="#1f1f1f", ancre="start")
+    d.enregistrer(dossier / "ddd-agregat-demande.svg")
+
+
+if __name__ == "__main__":
+    sortie = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    sortie.mkdir(parents=True, exist_ok=True)
+    for generer in (niveau_1, niveau_2, niveau_3, niveau_4, context_map, agregat):
+        generer(sortie)
+    print(f"6 diagrammes générés dans {sortie.resolve()}")
