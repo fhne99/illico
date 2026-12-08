@@ -14,7 +14,11 @@ public final class FabriqueDeComptes {
     }
 
     public static Utilisateur compteActif(String identifiant, PasswordEncoder encodeur) {
-        Utilisateur utilisateur = Utilisateur.creer(identifiant, Role.GESTIONNAIRE);
+        return compteActif(identifiant, Role.GESTIONNAIRE, encodeur);
+    }
+
+    public static Utilisateur compteActif(String identifiant, Role role, PasswordEncoder encodeur) {
+        Utilisateur utilisateur = Utilisateur.creer(identifiant, role);
         utilisateur.activer(encodeur.encode(MOT_DE_PASSE), Totp.genererSecret());
         return utilisateur;
     }

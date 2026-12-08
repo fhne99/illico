@@ -1,9 +1,12 @@
-package fr.kernelis.illico.securite.api;
+package fr.kernelis.illico;
 
+import fr.kernelis.illico.securite.domain.Base32;
+import fr.kernelis.illico.securite.domain.Totp;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,23 +17,24 @@ import java.util.stream.Collectors;
  * conserve les cookies d'une réponse à l'autre et renvoie le jeton CSRF dans l'en-tête attendu.
  * Les cookies sont gérés à la main, car le cookie de session est marqué « Secure »
  * et un client HTTP standard refuserait de le renvoyer sur http://localhost.
+ * Partagé par les tests d'API de tous les modules.
  */
-class NavigateurSimule {
+public class NavigateurSimule {
 
     private final HttpClient client = HttpClient.newHttpClient();
     private final Map<String, String> cookies = new LinkedHashMap<>();
     private final int port;
     private List<String> derniersCookiesRecus = List.of();
 
-    NavigateurSimule(int port) {
+    public NavigateurSimule(int port) {
         this.port = port;
     }
 
-    HttpResponse<String> get(String chemin) throws Exception {
+    public HttpResponse<String> get(String chemin) throws Exception {
         return envoyer(requete(chemin).GET());
     }
 
-    HttpResponse<String> postJson(String chemin, String corpsJson) throws Exception {
+    public HttpResponse<String> postJson(String chemin, String corpsJson) throws Exception {
         if (!cookies.containsKey("XSRF-TOKEN")) {
             get("/api/auth/csrf");
         }
@@ -40,13 +44,31 @@ class NavigateurSimule {
             .POST(HttpRequest.BodyPublishers.ofString(corpsJson)));
     }
 
-    String cookie(String nom) {
+    public String cookie(String nom) {
         return cookies.get(nom);
     }
 
     /** En-têtes Set-Cookie bruts de la dernière réponse, pour vérifier les attributs de sécurité. */
-    List<String> derniersCookiesRecus() {
+    public List<String> derniersCookiesRecus() {
         return derniersCookiesRecus;
+    }
+
+    /**
+     * Parcours complet de connexion en deux étapes, pour les tests qui ont besoin d'un utilisateur connecté.
+     * Le code est celui qu'afficherait l'application d'authentification de l'utilisateur à cet instant.
+     */
+    public void seConnecter(String identifiant, String motDePasse, String secretTotp) throws Exception {
+        HttpResponse<String> motDePasseVerifie = postJson("/api/auth/connexion",
+            "{\"identifiant\":\"" + identifiant + "\",\"motDePasse\":\"" + motDePasse + "\"}");
+        exigerSucces(motDePasseVerifie, "mot de passe");
+        String code = Totp.code(Base32.decoder(secretTotp), Totp.pas(Instant.now()), 6);
+        exigerSucces(postJson("/api/auth/second-facteur", "{\"code\":\"" + code + "\"}"), "second facteur");
+    }
+
+    private static void exigerSucces(HttpResponse<String> reponse, String etape) {
+        if (reponse.statusCode() != 200) {
+            throw new IllegalStateException("Connexion de test refusée à l'étape " + etape + " : " + reponse.statusCode());
+        }
     }
 
     private HttpRequest.Builder requete(String chemin) {

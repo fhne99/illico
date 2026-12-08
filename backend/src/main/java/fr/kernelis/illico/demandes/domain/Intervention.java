@@ -1,20 +1,51 @@
 package fr.kernelis.illico.demandes.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Étape de travaux confiée à un corps de métier, au sein d'une demande.
  * Entité interne à l'agrégat : ses méthodes de modification ne sont accessibles qu'à la demande
- * (portée package), seule garante de l'ordre des interventions.
+ * (portée package), seule garante de l'ordre des interventions. Elle n'a pas de dépôt propre :
+ * elle est enregistrée et chargée avec sa demande.
  */
-public final class Intervention {
+@Entity
+@Table(name = "intervention")
+public class Intervention {
 
-    private final int ordre;
-    private final CorpsDeMetier corpsDeMetier;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(nullable = false)
+    private int ordre;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private CorpsDeMetier corpsDeMetier;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private StatutIntervention statut = StatutIntervention.A_PLANIFIER;
-    private Creneau creneau;
-    private IntervenantId intervenant;
+
+    // Le créneau et l'intervenant sont des value objects : leurs valeurs sont rangées dans des colonnes simples
+    private Instant creneauDebut;
+    private Instant creneauFin;
+    private UUID intervenantId;
+
+    /** Exigé par JPA, inaccessible au reste du code. */
+    protected Intervention() {
+    }
 
     Intervention(int ordre, CorpsDeMetier corpsDeMetier) {
         this.ordre = ordre;
@@ -35,11 +66,11 @@ public final class Intervention {
     }
 
     public Optional<Creneau> creneau() {
-        return Optional.ofNullable(creneau);
+        return creneauDebut == null ? Optional.empty() : Optional.of(new Creneau(creneauDebut, creneauFin));
     }
 
     public Optional<IntervenantId> intervenant() {
-        return Optional.ofNullable(intervenant);
+        return Optional.ofNullable(intervenantId).map(IntervenantId::new);
     }
 
     public boolean estTerminee() {
@@ -49,8 +80,11 @@ public final class Intervention {
     /** Fixe ou reprogramme le rendez-vous. */
     void planifier(Creneau creneau, IntervenantId intervenant) {
         exiger(statut == StatutIntervention.A_PLANIFIER || statut == StatutIntervention.PLANIFIEE, "planifiée");
-        this.creneau = Objects.requireNonNull(creneau, "Le créneau est obligatoire");
-        this.intervenant = Objects.requireNonNull(intervenant, "L'intervenant est obligatoire");
+        Objects.requireNonNull(creneau, "Le créneau est obligatoire");
+        Objects.requireNonNull(intervenant, "L'intervenant est obligatoire");
+        this.creneauDebut = creneau.debut();
+        this.creneauFin = creneau.fin();
+        this.intervenantId = intervenant.valeur();
         this.statut = StatutIntervention.PLANIFIEE;
     }
 
@@ -67,7 +101,8 @@ public final class Intervention {
     /** Locataire absent : le rendez-vous est perdu, l'intervention est à replanifier. */
     void signalerAbsence() {
         exiger(statut == StatutIntervention.PLANIFIEE, "marquée en absence");
-        this.creneau = null;
+        this.creneauDebut = null;
+        this.creneauFin = null;
         this.statut = StatutIntervention.A_PLANIFIER;
     }
 

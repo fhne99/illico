@@ -4,6 +4,7 @@ import static fr.kernelis.illico.securite.FabriqueDeComptes.MOT_DE_PASSE;
 import static fr.kernelis.illico.securite.FabriqueDeComptes.compteActif;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.kernelis.illico.NavigateurSimule;
 import fr.kernelis.illico.TestcontainersConfiguration;
 import fr.kernelis.illico.securite.domain.Base32;
 import fr.kernelis.illico.securite.domain.Totp;

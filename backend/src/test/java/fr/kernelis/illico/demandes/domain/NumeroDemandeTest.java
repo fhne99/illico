@@ -31,6 +31,19 @@ class NumeroDemandeTest {
             .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /** Le numéro donné au téléphone permet de retrouver la demande. */
+    @Test
+    void un_numero_se_relit_depuis_son_libelle() {
+        assertThat(NumeroDemande.depuisLibelle("2027-000142")).isEqualTo(new NumeroDemande(2027, 142));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2027-142", "2027000142", "27-000142", "2027-00014a", " 2027-000142"})
+    void un_libelle_mal_forme_est_refuse(String libelle) {
+        assertThatThrownBy(() -> NumeroDemande.depuisLibelle(libelle))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
     /** Value object : deux numéros de même année et même séquence désignent la même demande. */
     @Test
     void deux_numeros_identiques_sont_egaux() {

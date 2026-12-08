@@ -4,12 +4,29 @@ import fr.kernelis.illico.demandes.domain.echeance.CalculEcheance;
 import fr.kernelis.illico.demandes.domain.echeance.Echeance;
 import fr.kernelis.illico.demandes.domain.echeance.Urgence;
 import fr.kernelis.illico.demandes.domain.statut.StatutDemande;
+import fr.kernelis.illico.demandes.domain.statut.StatutDemandeConverter;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Racine de l'agrégat Demande : toute modification d'une demande ou de ses interventions passe par elle.
@@ -22,32 +39,83 @@ import java.util.Optional;
  * </ul>
  * Chaque changement de statut est enregistré comme événement du domaine, à publier après l'enregistrement.
  * Les instants sont fournis par l'appelant : le domaine ne lit jamais l'horloge lui-même.
+ * <p>
+ * Les annotations JPA sont un compromis assumé (ADR-0001) ; les value objects sans convertisseur
+ * (localisation, échéance) sont rangés dans des colonnes simples et reconstruits par les accesseurs.
  */
-public final class Demande {
+@Entity
+@Table(name = "demande")
+public class Demande {
 
-    private final NumeroDemande numero;
-    private final Localisation localisation;
-    private final String description;
-    private final Canal canal;
-    private final Instant saisieLe;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    /** Verrou optimiste : deux agents qui modifient la même demande en même temps ne s'écrasent pas. */
+    @Version
+    private long version;
+
+    @Convert(converter = NumeroDemandeConverter.class)
+    @Column(nullable = false, unique = true, length = 11)
+    private NumeroDemande numero;
+
+    private UUID logementId;
+    private UUID residenceId;
+    @Column(length = 120)
+    private String partieCommune;
+
+    @Column(nullable = false, length = Signalement.LONGUEUR_MAX_DESCRIPTION)
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private Canal canal;
+
+    @Column(nullable = false)
+    private Instant saisieLe;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
     private Categorie categorie;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private Urgence urgence;
-    private Echeance echeance;
+
+    @Column(name = "echeance", nullable = false)
+    private Instant dateEcheance;
+
+    @Convert(converter = StatutDemandeConverter.class)
+    @Column(nullable = false, length = 20)
     private StatutDemande statut = StatutDemande.NOUVELLE;
-    private final List<Intervention> interventions = new ArrayList<>();
-    private final List<StatutDemandeChange> evenements = new ArrayList<>();
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "demande_id", nullable = false)
+    @OrderBy("ordre")
+    private List<Intervention> interventions = new ArrayList<>();
+
+    /** Événements en attente de publication : jamais enregistrés en base. */
+    @Transient
+    private List<StatutDemandeChange> evenements = new ArrayList<>();
+
+    /** Exigé par JPA, inaccessible au reste du code. */
+    protected Demande() {
+    }
 
     private Demande(NumeroDemande numero, Signalement signalement, Canal canal, CalculEcheance calcul,
                     Instant maintenant) {
         this.numero = Objects.requireNonNull(numero, "Le numéro est obligatoire");
         Objects.requireNonNull(signalement, "Le signalement est obligatoire");
-        this.localisation = signalement.localisation();
+        Localisation lieu = signalement.localisation();
+        this.logementId = lieu.logement() == null ? null : lieu.logement().valeur();
+        this.residenceId = lieu.residence() == null ? null : lieu.residence().valeur();
+        this.partieCommune = lieu.partieCommune();
         this.description = signalement.description();
         this.categorie = signalement.categorie();
         this.urgence = signalement.urgence();
         this.canal = canal;
         this.saisieLe = Objects.requireNonNull(maintenant, "L'instant de saisie est obligatoire");
-        this.echeance = calcul.calculer(urgence, maintenant);
+        this.dateEcheance = calcul.calculer(urgence, maintenant).date();
     }
 
     /** Pattern Factory : demande saisie par le locataire lui-même, dans l'application. */
@@ -79,7 +147,7 @@ public final class Demande {
         boolean premiereQualification = statut == StatutDemande.NOUVELLE;
         StatutDemande suivant = statut.qualifier();
         if (premiereQualification || urgence != this.urgence) {
-            this.echeance = calcul.calculer(urgence, maintenant);
+            this.dateEcheance = calcul.calculer(urgence, maintenant).date();
         }
         this.categorie = categorie;
         this.urgence = urgence;
@@ -140,7 +208,9 @@ public final class Demande {
     }
 
     public Localisation localisation() {
-        return localisation;
+        return logementId != null
+            ? Localisation.logement(new LogementId(logementId))
+            : Localisation.partieCommune(new ResidenceId(residenceId), partieCommune);
     }
 
     public String description() {
@@ -164,7 +234,7 @@ public final class Demande {
     }
 
     public Echeance echeance() {
-        return echeance;
+        return new Echeance(dateEcheance);
     }
 
     public StatutDemande statut() {

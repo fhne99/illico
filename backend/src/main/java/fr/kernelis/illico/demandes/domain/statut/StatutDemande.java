@@ -26,6 +26,30 @@ public sealed interface StatutDemande {
     /** Libellé affiché au locataire et aux agents. */
     String libelle();
 
+    /** Code stable, enregistré en base et échangé avec l'application : il ne change jamais. */
+    default String code() {
+        return switch (this) {
+            case Nouvelle n -> "NOUVELLE";
+            case Qualifiee q -> "QUALIFIEE";
+            case Planifiee p -> "PLANIFIEE";
+            case EnCours e -> "EN_COURS";
+            case Terminee t -> "TERMINEE";
+            case Close c -> "CLOSE";
+        };
+    }
+
+    static StatutDemande depuisCode(String code) {
+        return switch (code) {
+            case "NOUVELLE" -> NOUVELLE;
+            case "QUALIFIEE" -> QUALIFIEE;
+            case "PLANIFIEE" -> PLANIFIEE;
+            case "EN_COURS" -> EN_COURS;
+            case "TERMINEE" -> TERMINEE;
+            case "CLOSE" -> CLOSE;
+            case null, default -> throw new IllegalArgumentException("Statut de demande inconnu : " + code);
+        };
+    }
+
     default StatutDemande qualifier() {
         throw new TransitionInterditeException(this, "être qualifiée");
     }
