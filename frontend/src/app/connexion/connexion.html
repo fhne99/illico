@@ -3,7 +3,7 @@
 
   @if (erreur(); as message) {
     <!-- role="alert" : le message est lu aussitôt par les lecteurs d'écran (RGAA 7.5) -->
-    <div #resumeErreur class="connexion__erreur" role="alert" tabindex="-1">{{ message }}</div>
+    <div #resumeErreur class="message-erreur" role="alert" tabindex="-1">{{ message }}</div>
   }
 
   @if (etape() === 'mot-de-passe') {

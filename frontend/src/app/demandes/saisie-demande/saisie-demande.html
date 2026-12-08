@@ -1,0 +1,201 @@
+<section class="saisie" aria-labelledby="titre-saisie">
+  <h1 #titrePage id="titre-saisie" tabindex="-1">Saisir une demande pour un locataire</h1>
+
+  @if (demandeCreee(); as demande) {
+    <div class="confirmation">
+      <h2 #titreConfirmation id="titre-confirmation" tabindex="-1">
+        Demande {{ demande.numero }} enregistrée
+      </h2>
+      <p>À communiquer au locataire :</p>
+      <ul>
+        <li>
+          son numéro de demande : <strong>{{ demande.numero }}</strong> ;
+        </li>
+        <li>
+          le problème doit être résolu au plus tard le
+          <strong>{{ echeanceLisible(demande) }}</strong
+          >. Ce délai découle de l’urgence estimée et peut changer quand la demande sera qualifiée.
+        </li>
+      </ul>
+      <button type="button" class="bouton-principal" (click)="saisirUneAutreDemande()">
+        Saisir une autre demande
+      </button>
+    </div>
+  } @else {
+    @if (erreur(); as message) {
+      <!-- role="alert" : le message est lu aussitôt par les lecteurs d'écran (RGAA 7.5) -->
+      <div #resumeErreur class="message-erreur" role="alert" tabindex="-1">{{ message }}</div>
+    }
+
+    <form [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
+      <p class="champ__aide">Tous les champs sont obligatoires.</p>
+
+      <fieldset class="groupe">
+        <legend>Comment le locataire a-t-il prévenu ?</legend>
+        @for (canal of canaux; track canal.valeur) {
+          <div class="groupe__option">
+            <input
+              type="radio"
+              [id]="'canal-' + canal.valeur"
+              formControlName="canal"
+              [value]="canal.valeur"
+            />
+            <label [for]="'canal-' + canal.valeur">{{ canal.libelle }}</label>
+          </div>
+        }
+      </fieldset>
+
+      <fieldset class="groupe">
+        <legend>Où se situe le problème ?</legend>
+        <div class="groupe__option">
+          <input type="radio" id="lieu-logement" formControlName="lieu" value="logement" />
+          <label for="lieu-logement">Dans le logement du locataire</label>
+        </div>
+        <div class="groupe__option">
+          <input
+            type="radio"
+            id="lieu-partie-commune"
+            formControlName="lieu"
+            value="partie-commune"
+          />
+          <label for="lieu-partie-commune"
+            >Dans une partie commune (hall, ascenseur, parking…)</label
+          >
+        </div>
+      </fieldset>
+
+      @if (dansUnLogement) {
+        <div class="champ">
+          <label for="logement">Identifiant du logement</label>
+          <p id="logement-aide" class="champ__aide">
+            En attendant la recherche par adresse, copiez l’identifiant depuis la fiche du logement.
+          </p>
+          <input
+            id="logement"
+            type="text"
+            formControlName="logementId"
+            spellcheck="false"
+            [attr.aria-invalid]="champInvalide(formulaire.controls.logementId) || null"
+            [attr.aria-describedby]="
+              champInvalide(formulaire.controls.logementId)
+                ? 'logement-aide logement-erreur'
+                : 'logement-aide'
+            "
+          />
+          @if (champInvalide(formulaire.controls.logementId)) {
+            <p id="logement-erreur" class="champ__erreur">
+              Saisissez l’identifiant du logement, au format indiqué sur sa fiche.
+            </p>
+          }
+        </div>
+      } @else {
+        <div class="champ">
+          <label for="residence">Identifiant de la résidence</label>
+          <input
+            id="residence"
+            type="text"
+            formControlName="residenceId"
+            spellcheck="false"
+            [attr.aria-invalid]="champInvalide(formulaire.controls.residenceId) || null"
+            [attr.aria-describedby]="
+              champInvalide(formulaire.controls.residenceId) ? 'residence-erreur' : null
+            "
+          />
+          @if (champInvalide(formulaire.controls.residenceId)) {
+            <p id="residence-erreur" class="champ__erreur">
+              Saisissez l’identifiant de la résidence, au format indiqué sur sa fiche.
+            </p>
+          }
+        </div>
+        <div class="champ">
+          <label for="partie-commune">Partie commune concernée</label>
+          <p id="partie-commune-aide" class="champ__aide">
+            Par exemple : hall du bâtiment B, ascenseur, parking souterrain.
+          </p>
+          <input
+            id="partie-commune"
+            type="text"
+            formControlName="partieCommune"
+            maxlength="120"
+            [attr.aria-invalid]="champInvalide(formulaire.controls.partieCommune) || null"
+            [attr.aria-describedby]="
+              champInvalide(formulaire.controls.partieCommune)
+                ? 'partie-commune-aide partie-commune-erreur'
+                : 'partie-commune-aide'
+            "
+          />
+          @if (champInvalide(formulaire.controls.partieCommune)) {
+            <p id="partie-commune-erreur" class="champ__erreur">
+              Indiquez la partie commune concernée.
+            </p>
+          }
+        </div>
+      }
+
+      <div class="champ">
+        <label for="description">Description du problème</label>
+        <p id="description-aide" class="champ__aide">
+          Avec les mots du locataire : ce qu’il constate, depuis quand. 2 000 caractères au plus.
+        </p>
+        <textarea
+          id="description"
+          rows="5"
+          formControlName="description"
+          maxlength="2000"
+          [attr.aria-invalid]="champInvalide(formulaire.controls.description) || null"
+          [attr.aria-describedby]="
+            champInvalide(formulaire.controls.description)
+              ? 'description-aide description-erreur'
+              : 'description-aide'
+          "
+        ></textarea>
+        @if (champInvalide(formulaire.controls.description)) {
+          <p id="description-erreur" class="champ__erreur">Décrivez le problème signalé.</p>
+        }
+      </div>
+
+      <div class="champ">
+        <label for="categorie">Catégorie</label>
+        <select
+          id="categorie"
+          formControlName="categorie"
+          [attr.aria-invalid]="champInvalide(formulaire.controls.categorie) || null"
+          [attr.aria-describedby]="
+            champInvalide(formulaire.controls.categorie) ? 'categorie-erreur' : null
+          "
+        >
+          <option value="" disabled>Choisissez une catégorie</option>
+          @for (categorie of categories; track categorie.valeur) {
+            <option [value]="categorie.valeur">{{ categorie.libelle }}</option>
+          }
+        </select>
+        @if (champInvalide(formulaire.controls.categorie)) {
+          <p id="categorie-erreur" class="champ__erreur">Choisissez la catégorie du problème.</p>
+        }
+      </div>
+
+      <fieldset class="groupe">
+        <legend>Urgence estimée</legend>
+        @for (urgence of urgences; track urgence.valeur) {
+          <div class="groupe__option">
+            <input
+              type="radio"
+              [id]="'urgence-' + urgence.valeur"
+              formControlName="urgence"
+              [value]="urgence.valeur"
+              [attr.aria-describedby]="'urgence-' + urgence.valeur + '-aide'"
+            />
+            <label [for]="'urgence-' + urgence.valeur">
+              {{ urgence.libelle }}
+              <span [id]="'urgence-' + urgence.valeur + '-aide'" class="champ__aide">{{
+                urgence.aide
+              }}</span>
+            </label>
+          </div>
+        }
+      </fieldset>
+
+      <button type="submit" class="bouton-principal">Enregistrer la demande</button>
+    </form>
+  }
+</section>
