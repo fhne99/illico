@@ -263,9 +263,9 @@ def niveau_3(dossier):
         1310, 1150,
         "Illico – diagramme C4 de niveau 3 (composants de l'API)",
         "Les requêtes de l'application monopage traversent la chaîne de filtres de sécurité, puis les contrôleurs. "
-        "Les services d'application modifient l'agrégat Demande et l'enregistrent. Le domaine publie des événements "
-        "écoutés par le module de notifications, qui envoie les e-mails par un adaptateur. Une tâche nocturne importe "
-        "le patrimoine au travers d'une couche anticorruption.",
+        "Les services d'application modifient l'agrégat Demande et l'enregistrent. Le domaine publie des événements. "
+        "En pointillés, les composants prévus et pas encore codés : l'écouteur de notifications et l'adaptateur de "
+        "mail (US-15), l'import nocturne du patrimoine au travers d'une couche anticorruption et ses dépôts (US-06).",
     )
     C = {1: 190, 2: 500, 3: 810, 4: 1120}  # centres des colonnes
     LW, LH = 250, 112
@@ -317,20 +317,25 @@ def niveau_3(dossier):
     # Composants
     d.composant(195, 250, 300, 100, "Chaîne de filtres de sécurité", "[Composant : Spring Security]",
                 ["Session, CSRF, contrôle d'accès"])
-    d.composant(*pos(1, 2), "AuthentificationController", "[Composant : Spring MVC]", ["/api/auth : connexion,", "second facteur, déconnexion"])
-    d.composant(*pos(2, 2), "DemandeController", "[Composant : Spring MVC]", ["/api/demandes : saisir,", "qualifier, planifier, clôturer"])
-    d.composant(*pos(4, 2), "Import du patrimoine", "[Composant : @Scheduled]", ["Couche anticorruption : lit,", "valide, traduit le CSV"])
-    d.composant(*pos(1, 3), "ConnexionService", "[Composant : Spring, @Transactional]", ["Mot de passe Argon2id, TOTP,", "verrouillage, journal"])
-    d.composant(*pos(2, 3), "Services d'application", "[Composant : Spring, @Transactional]", ["SaisirDemande, QualifierDemande,", "PlanifierIntervention"])
-    d.composant(*pos(3, 3), "Domaine Demandes", "[Composant : Java, sans Spring]", ["Agrégat Demande, State,", "Strategy, événements"], coeur=True)
-    d.composant(*pos(4, 3), "Référentiel patrimoine", "[Composant : Spring Data JPA]", ["Résidences, logements,", "locataires"])
-    d.composant(*pos(1, 4), "UtilisateurRepository", "[Composant : Spring Data JPA]", ["Comptes et journal des", "événements de sécurité"])
-    d.composant(*pos(2, 4), "DemandeRepository", "[Composant : Spring Data JPA]", ["Un repository par agrégat"])
-    d.composant(*pos(3, 4), "Écouteur de notifications", "[Composant : @EventListener]", ["Choisit le message selon", "le nouveau statut"])
-    d.composant(*pos(4, 4), "NotificateurMail", "[Composant : Spring Mail]", ["Adaptateur de l'interface", "Notificateur"])
+    def prevu(col, rang, nom, techno, lignes):
+        """Composant conçu mais pas encore codé : contour en pointillés."""
+        d.boite(*pos(col, rang), nom, techno, lignes, fond=BLANC, bord=BORD, couleur=FONCE, pointille=True)
 
-    d.legende(40, 1125, [(COMPOSANT, BORD, "Composant", False), (SYSTEME, BORD, "Conteneur", False),
-                         (EXTERNE, EXTERNE, "Système externe", False), (BLANC, TRAIT, "Frontière du conteneur", True)])
+    d.composant(*pos(1, 2), "AuthentificationController", "[Composant : Spring MVC]", ["/api/auth : connexion,", "second facteur, déconnexion"])
+    d.composant(*pos(2, 2), "Contrôleurs des demandes", "[Composant : Spring MVC]", ["DemandeController : saisir, consulter", "SuiviDemandeController : qualifier,", "planifier, clôturer"])
+    prevu(4, 2, "Import du patrimoine", "[Prévu, US-06 : @Scheduled]", ["Couche anticorruption : lit,", "valide, traduit le CSV"])
+    d.composant(*pos(1, 3), "ConnexionService", "[Composant : Spring, @Transactional]", ["Mot de passe Argon2id, TOTP,", "verrouillage, JournalSecurite"])
+    d.composant(*pos(2, 3), "Services d'application", "[Composant : Spring, @Transactional]", ["Saisie, Consultation, Suivi,", "EnregistrementDemande"])
+    d.composant(*pos(3, 3), "Domaine Demandes", "[Composant : Java, entités JPA]", ["Agrégat Demande, State,", "Strategy, événements"], coeur=True)
+    prevu(4, 3, "Dépôts du patrimoine", "[Prévu, US-06 : Spring Data JPA]", ["Résidences, logements,", "locataires"])
+    d.composant(*pos(1, 4), "Dépôts de la sécurité", "[Composant : Spring Data JPA]", ["UtilisateurRepository,", "EvenementSecuriteRepository"])
+    d.composant(*pos(2, 4), "DemandeRepository", "[Composant : Spring Data JPA]", ["Un repository par agrégat"])
+    prevu(3, 4, "Écouteur de notifications", "[Prévu, US-15 : @EventListener]", ["Choisit le message selon", "le nouveau statut"])
+    prevu(4, 4, "NotificateurMail", "[Prévu, US-15 : Spring Mail]", ["Adaptateur de l'interface", "Notificateur"])
+
+    d.legende(40, 1125, [(COMPOSANT, BORD, "Composant", False), (BLANC, BORD, "Composant prévu", True),
+                         (SYSTEME, BORD, "Conteneur", False), (EXTERNE, EXTERNE, "Système externe", False),
+                         (BLANC, TRAIT, "Frontière du conteneur", True)])
     d.enregistrer(dossier / "c4-niveau-3-composants-api.svg")
 
 
@@ -348,7 +353,7 @@ def niveau_4(dossier):
     )
     # Relations
     d.chemin([(250, 467), (250, 560)], pointille=False, fin=None, debut="losange")
-    d.texte(262, 548, "1..*  interventions, ordonnées", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    d.texte(262, 548, "0..*  interventions, ordonnées", 11.5, couleur=TEXTE_TRAIT, ancre="start")
     d.chemin([(460, 110), (530, 110)], pointille=False)
     d.texte(495, 100, "statut", 11.5, couleur=TEXTE_TRAIT)
     for x in (585, 700, 815):
@@ -366,7 +371,7 @@ def niveau_4(dossier):
     d.texte(30, 830, "«créée à partir de»", 11.5, couleur=TEXTE_TRAIT, ancre="start")
 
     # Classes
-    d.classe(40, 40, 420, "Demande", "racine d'agrégat",
+    d.classe(40, 40, 420, "Demande", "racine d'agrégat, entité JPA",
              ["- numero : NumeroDemande", "- localisation : Localisation", "- description : String",
               "- canal : Canal", "- saisieLe : Instant", "- categorie : Categorie", "- urgence : Urgence",
               "- echeance : Echeance", "- statut : StatutDemande", "- interventions : List<Intervention>",
@@ -375,8 +380,9 @@ def niveau_4(dossier):
               "+ saisirPourLeCompte(…, canal, …) {static}",
               "+ qualifier(categorie, urgence, calcul, t)", "+ ajouterIntervention(corps, t)",
               "+ planifier(creneau, intervenant, t)", "+ demarrerIntervention(t)", "+ terminerIntervention(t)",
-              "+ signalerAbsence(t)", "+ cloturer(t)", "+ retirerEvenements() : List<…>"])
-    d.classe(40, 560, 420, "Intervention", "entité",
+              "+ signalerAbsence(t)", "+ cloturer(t)", "+ actionsPossibles() : Set<ActionDemande>",
+              "+ retirerEvenements() : List<…>"])
+    d.classe(40, 560, 420, "Intervention", "entité JPA, interne à l'agrégat",
              ["- ordre : int", "- corpsDeMetier : CorpsDeMetier", "- statut : StatutIntervention",
               "- creneau : Creneau", "- intervenant : IntervenantId"],
              ["~ planifier(creneau, intervenant)", "~ demarrer()", "~ terminer()", "~ signalerAbsence()"])

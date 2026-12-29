@@ -23,9 +23,9 @@ Le niveau 4 du modèle C4 descend jusqu'au code. Il est réservé aux parties qu
 
 ## Choix de conception
 
-- **Les instants sont fournis par l'appelant** (paramètre `t`) : le domaine ne lit jamais l'horloge, ce qui rend chaque règle testable de façon déterministe. Le service d'application lira l'horloge (bean `Clock`).
+- **Les instants sont fournis par l'appelant** (paramètre `t`) : le domaine ne lit jamais l'horloge, ce qui rend chaque règle testable de façon déterministe. Les services d'application lisent l'horloge (bean `Clock`), injectée et remplaçable dans les tests.
 - **On planifie toujours l'intervention courante**, la première non terminée : la règle « pas avant la fin de la précédente » est garantie par la structure, pas par une vérification à ne pas oublier.
 - **Le rapport d'intervention signé** n'appartient pas à l'agrégat : il relève du contexte Preuve d'intervention, qui ne connaît l'intervention que par son identifiant (voir la modélisation DDD).
-- **Aucune annotation JPA dans le domaine pour l'instant** : la façon d'enregistrer l'agrégat sera décidée avec la couche infrastructure.
+- **Les entités portent les annotations JPA** (`@Entity`, `@Version` pour le verrou optimiste) : compromis assumé par l'ADR-0001, qui évite de doubler chaque entité d'un modèle de persistance. Le domaine reste indépendant de Spring, ce que vérifient les tests d'architecture.
 
 > Ce diagramme correspond au code du package `fr.kernelis.illico.demandes.domain`.
