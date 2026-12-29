@@ -22,7 +22,7 @@ Option 2 : un monolithe modulaire, avec dans chaque module quatre couches :
 
 - `api` : contrôleurs REST et objets échangés avec l'application Angular ;
 - `application` : cas d'usage, orchestration et transactions ;
-- `domain` : entités et règles métier, sans dépendance à une technologie ;
+- `domain` : entités et règles métier, sans dépendance à Spring (les entités portent les annotations JPA, voir les conséquences) ;
 - `infrastructure` : accès aux données et implémentations techniques.
 
 Les dépendances vont dans un seul sens : `api` → `application` → `domain`, et `application` → `infrastructure`.
