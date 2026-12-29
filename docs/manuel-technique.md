@@ -37,8 +37,7 @@ L'application est servie sur http://localhost:8000 ; elle transmet les appels `/
 L'API démarre avec le profil `dev`, qui crée un **compte de démonstration** (gestionnaire). Son identifiant, un mot de passe nouveau à chaque démarrage et la clé du second facteur s'affichent dans les journaux de l'API :
 
 ```bash
-docker compose logs api | grep -B2 -A6 "demo@illico.local"                  # Linux, macOS
-docker compose logs api | Select-String -Context 2,6 "demo@illico.local"   # Windows (PowerShell)
+docker compose logs api | grep -A6 "Compte de démonstration"
 ```
 
 Saisissez la clé une fois dans l'application d'authentification ; elle est conservée d'un démarrage à l'autre.
@@ -115,13 +114,27 @@ Ces règles sont vérifiées à chaque build par `ArchitectureTest` (ArchUnit) :
 
 Les règles métier lèvent des exceptions du domaine (`TransitionInterditeException`…). `ErreursDemandes` les traduit en réponses HTTP au format *Problem Details* : 400 pour une donnée invalide, 404 pour une demande introuvable, 409 pour une action interdite ou une modification concurrente. Aucune trace technique n'est renvoyée au navigateur.
 
+### Rôles et autorisations
+
+Cinq rôles existent (`securite/domain/Role`) : locataire, gestionnaire, responsable de résidence, technicien, administrateur. Chaque route est réservée par `@PreAuthorize` dans son contrôleur ; sans session, l'API répond 401, et avec un rôle non autorisé, 403.
+
+| Route | Gestionnaire | Technicien | Locataire, responsable de résidence, administrateur |
+| --- | --- | --- | --- |
+| Saisir, lister, consulter une demande | Oui | Non | Non |
+| Qualifier, ajouter une intervention, planifier, clôturer | Oui | Non | Non |
+| Démarrer, terminer l'intervention courante, signaler l'absence | Oui | Oui | Non |
+
+Cette matrice est vérifiée règle par règle par `MatriceAutorisationsTest`, pour chaque rôle. Un dernier test échoue si une route des demandes est ajoutée sans règle : toute nouvelle route doit entrer dans la matrice, ici et dans le test. Les rôles encore sans écran (locataire, responsable de résidence, administrateur) recevront leurs droits avec leurs user stories ; le cloisonnement par résidence et par entreprise vient avec US-03.
+
+Le front-end applique la même matrice pour l'affichage : la garde `roleGuard` réserve chaque page à ses rôles, et la navigation ne montre que les pages du rôle connecté. C'est un confort, pas une protection : l'API reste seule juge.
+
 ## 5. Organisation du front-end
 
 ```
 frontend/src/app/
 ├── accueil/, connexion/, espace/     Un dossier par écran (composant autonome)
 ├── demandes/                         Saisie, fiche, service d'appel à l'API, modèles
-├── core/auth/                        Service d'authentification, garde des routes
+├── core/auth/                        Service d'authentification, gardes des routes (connexion, rôle)
 ├── core/supervision/                 Configuration de Sentry
 └── app.routes.ts                     Routes, avec un titre de page pour chacune (RGAA 8.6)
 ```
@@ -130,7 +143,7 @@ frontend/src/app/
 - **Les actions affichées viennent de l'API** : la fiche d'une demande n'affiche que les actions listées dans `actionsPossibles`. Le front-end ne duplique pas les règles du domaine.
 - **Les messages d'erreur sont écrits pour l'utilisateur** dans les services (`demandes.service.ts`), à partir du statut HTTP et du message du domaine.
 - **Accessibilité** : chaque champ a son libellé, chaque erreur est reliée à son champ, le focus est placé sur le message après une action. Chaque nouvel écran est ajouté au test `e2e/accessibilite.spec.ts`.
-- **Styles** : SCSS ; les styles communs des formulaires sont dans `src/styles/_formulaires.scss`.
+- **Styles** : SCSS. La charte graphique (couleurs, cartes, boutons, pastilles d'urgence et de statut) est dans `src/styles/_charte.scss`, les styles communs des formulaires dans `src/styles/_formulaires.scss`. Le prototype de conception réalisé avec Figma Make sert de référence visuelle ; chaque nouvel écran reprend ces classes plutôt que de redéfinir ses couleurs.
 
 ## 6. Ajouter une fonctionnalité
 

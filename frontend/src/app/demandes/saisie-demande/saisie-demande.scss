@@ -1,14 +1,7 @@
-.saisie {
-  max-width: 40rem;
-  color: var(--mat-sys-on-surface);
-  line-height: 1.5;
-}
-
 .champ input,
 .champ textarea,
 .champ select {
   width: 100%;
-  box-sizing: border-box;
 }
 
 .groupe__option label .champ__aide {
@@ -16,7 +9,16 @@
 }
 
 .confirmation {
-  padding: 1rem 1.25rem;
-  border-left: 4px solid var(--mat-sys-primary);
-  background: var(--mat-sys-surface-container);
+  border-left: 6px solid #246542;
+
+  h2 {
+    margin-top: 0;
+  }
+}
+
+.confirmation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
 }

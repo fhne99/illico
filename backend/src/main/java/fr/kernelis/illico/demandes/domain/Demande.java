@@ -54,7 +54,7 @@ public class Demande {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    /** Verrou optimiste : deux agents qui modifient la même demande en même temps ne s'écrasent pas. */
+    /** Verrou optimiste : deux gestionnaires qui modifient la même demande en même temps ne s'écrasent pas. */
     @Version
     private long version;
 
@@ -128,8 +128,8 @@ public class Demande {
     }
 
     /**
-     * Pattern Factory : demande saisie par un agent pour le compte d'un locataire
-     * qui a appelé, s'est présenté à l'accueil ou a prévenu son responsable de résidence.
+     * Pattern Factory : demande saisie par un gestionnaire pour le compte d'un locataire
+     * qui a appelé, s'est présenté à l'agence ou a prévenu son responsable de résidence.
      */
     public static Demande saisirPourLeCompte(NumeroDemande numero, Signalement signalement, Canal canal,
                                              CalculEcheance calcul, Instant maintenant) {

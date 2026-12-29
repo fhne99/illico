@@ -1,11 +1,19 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { libelleRole } from '../core/auth/auth.models';
 import { AuthService } from '../core/auth/auth.service';
+import { PAGES_RESERVEES, aLeRole } from '../core/auth/autorisations';
 
-/** Espace provisoire de l'utilisateur connecté, enrichi par les prochaines user stories. */
+const FORMAT_NUMERO = /^\d{4}-\d{6}$/;
+
+/**
+ * Page d'arrivée après la connexion. Elle ne propose que les fonctions du rôle connecté (US-02) ;
+ * les rôles encore sans écran voient un espace d'attente, enrichi par les prochaines user stories.
+ */
 @Component({
   selector: 'app-espace',
-  imports: [RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './espace.html',
   styleUrl: './espace.scss',
 })
@@ -13,11 +21,29 @@ export class Espace {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly estGestionnaire = computed(() => this.auth.profil()?.role === 'GESTIONNAIRE');
+  protected readonly role = computed(() => libelleRole(this.auth.profil()?.role ?? ''));
+  protected readonly peutSaisir = computed(() =>
+    aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.saisieDemande),
+  );
+  protected readonly peutConsulter = computed(() =>
+    aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.ficheDemande),
+  );
 
-  protected seDeconnecter(): void {
-    this.auth.deconnexion().subscribe(() => {
-      void this.router.navigateByUrl('/');
-    });
+  protected readonly recherche = new FormGroup({
+    numero: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(FORMAT_NUMERO)],
+    }),
+  });
+  protected readonly numeroInvalide = signal(false);
+
+  protected ouvrirLaDemande(): void {
+    const numero = this.recherche.controls.numero.value.trim();
+    if (!FORMAT_NUMERO.test(numero)) {
+      this.numeroInvalide.set(true);
+      return;
+    }
+    this.numeroInvalide.set(false);
+    void this.router.navigate(['/demandes', numero]);
   }
 }

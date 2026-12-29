@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import {
   ActionDemande,
@@ -36,7 +36,7 @@ const FORMAT_IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
  */
 @Component({
   selector: 'app-fiche-demande',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './fiche-demande.html',
   styleUrl: './fiche-demande.scss',
 })
@@ -153,7 +153,7 @@ export class FicheDemande {
     const { date, heureDebut, heureFin, intervenantId } = this.planification.getRawValue();
     this.executer(
       this.demandes.planifier(numero, {
-        // Heure saisie par l'agent, dans le fuseau de son navigateur (Paris pour le bailleur)
+        // Heure saisie par le gestionnaire, dans le fuseau de son navigateur (Paris pour le bailleur)
         debut: new Date(`${date}T${heureDebut}:00`).toISOString(),
         fin: new Date(`${date}T${heureFin}:00`).toISOString(),
         intervenantId: intervenantId.trim(),

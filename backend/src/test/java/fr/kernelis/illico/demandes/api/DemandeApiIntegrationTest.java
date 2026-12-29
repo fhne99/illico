@@ -71,7 +71,7 @@ class DemandeApiIntegrationTest {
         assertThat(consultation.body()).contains("Fuite sous l'évier");
     }
 
-    /** La règle du domaine est appliquée, et son message aide l'agent à corriger sa saisie. */
+    /** La règle du domaine est appliquée, et son message aide le gestionnaire à corriger sa saisie. */
     @Test
     void une_demande_sans_logement_ni_partie_commune_est_refusee_avec_une_explication() throws Exception {
         connecter(GESTIONNAIRE, Role.GESTIONNAIRE);

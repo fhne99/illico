@@ -4,10 +4,10 @@ package fr.kernelis.illico.demandes.domain;
 public enum Canal {
     /** Saisie par le locataire lui-même, dans l'application. */
     APPLICATION,
-    /** Appel au service, saisi par un agent. */
+    /** Appel au service, saisi par un gestionnaire. */
     TELEPHONE,
-    /** Passage à l'accueil, saisi par un agent. */
-    ACCUEIL,
+    /** Passage en agence, saisi par un gestionnaire. */
+    AGENCE,
     /** Signalement du responsable de résidence, pour lui ou pour un locataire. */
     RESPONSABLE_RESIDENCE
 }

@@ -36,9 +36,9 @@ class DemandeTest {
         assertThat(demande.echeance()).isEqualTo(CALCUL.calculer(Urgence.URGENTE, T0));
     }
 
-    /** Les grands-parents qui appellent : l'agent saisit à leur place et note par où ils ont prévenu. */
+    /** Les grands-parents qui appellent : le gestionnaire saisit à leur place et note par où ils ont prévenu. */
     @Test
-    void un_agent_saisit_une_demande_pour_le_compte_d_un_locataire_qui_a_telephone() {
+    void un_gestionnaire_saisit_une_demande_pour_le_compte_d_un_locataire_qui_a_telephone() {
         Demande demande = Demande.saisirPourLeCompte(NUMERO, fuiteSousEvier(Urgence.NORMALE), Canal.TELEPHONE,
             CALCUL, T0);
 

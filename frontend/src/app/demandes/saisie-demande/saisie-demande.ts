@@ -154,7 +154,7 @@ export class SaisieDemande {
     });
   }
 
-  /** Après une saisie, l'agent enchaîne souvent avec l'appel suivant. */
+  /** Après une saisie, le gestionnaire enchaîne souvent avec l'appel suivant. */
   protected saisirUneAutreDemande(): void {
     this.formulaire.reset();
     this.demandeCreee.set(null);

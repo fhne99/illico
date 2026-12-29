@@ -181,11 +181,12 @@ Ces termes apparaissent dans plusieurs contextes, avec un sens et un modèle dif
 
 ### Écarts entre le langage et le code
 
-Le langage omniprésent impose que le code porte les mots du métier. Trois écarts restent à corriger, chacun dans la user story qui touche le code concerné :
+Le langage omniprésent impose que le code porte les mots du métier. Deux écarts restent à corriger, chacun dans la user story qui touche le code concerné :
 
-- **« Passage en agence »** : le code dit `ACCUEIL` (« passage à l'accueil, saisi par un agent »), reste d'un « agent d'accueil » qui n'existe pas chez Logis de l'Estuaire. À renommer en `AGENCE`, avec la migration de la base, dans la PR de US-02.
 - **« À replanifier »** : le critère de US-30 dit « à reprogrammer », le modèle « à planifier ». Le terme est à trancher avec le Product Owner avant de terminer US-30 (voir l'Example Mapping).
 - **Le demandeur** : une demande ne garde pas qui l'a signalée, seulement sa localisation. US-14 (suivi de ses demandes par le locataire) en aura besoin : à modéliser dans cette story.
+
+Un écart a déjà été corrigé : le canal `ACCUEIL` (« passage à l'accueil, saisi par un agent »), reste d'un « agent d'accueil » qui n'existe pas chez Logis de l'Estuaire, est devenu `AGENCE` dans US-02, avec la migration V4 de la base.
 
 ## 2. Sous-domaines
 
@@ -262,7 +263,7 @@ Objets immuables, définis uniquement par leurs attributs : deux value objects a
 | Signalement | Localisation, description, catégorie et urgence estimées | Une description de 2 000 caractères au plus |
 | LogementId, ResidenceId, IntervenantId | Identifiant d'un objet d'un autre contexte | Référence par identifiant, jamais par objet |
 | Localisation | Un logement, ou une partie commune d'une résidence | Exactement l'un des deux |
-| Canal | En ligne, téléphone, passage en agence (`ACCUEIL` dans le code, à renommer), responsable de résidence | Valeur parmi une liste fermée |
+| Canal | En ligne, téléphone, passage en agence (`AGENCE`), responsable de résidence | Valeur parmi une liste fermée |
 | Categorie | Plomberie, chauffage, électricité… | Valeur parmi une liste fermée |
 | Urgence | Immédiate, urgente, normale | Détermine le calcul de l'échéance |
 | Echeance | Date limite de résolution | Calculée, jamais saisie |

@@ -23,7 +23,7 @@ public sealed interface StatutDemande {
     StatutDemande TERMINEE = new Terminee();
     StatutDemande CLOSE = new Close();
 
-    /** Libellé affiché au locataire et aux agents. */
+    /** Libellé affiché au locataire et aux gestionnaires. */
     String libelle();
 
     /** Code stable, enregistré en base et échangé avec l'application : il ne change jamais. */

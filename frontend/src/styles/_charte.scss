@@ -1,0 +1,202 @@
+// Charte graphique d'Illico, reprise du prototype de conception.
+// Toutes les couleurs de texte respectent un contraste d'au moins 4,5:1 sur leur fond (RGAA 3.2).
+
+:root {
+  --illico-bleu: #0058b8;
+  --illico-bleu-fonce: #00438e;
+  --illico-bleu-pale: #eaf3ff;
+  --illico-encre: #17253c;
+  --illico-texte-secondaire: #526179;
+  --illico-etiquette: #35445d;
+  --illico-fond: #f9f8fc;
+  --illico-carte: #ffffff;
+  --illico-bordure: #e1e5ee;
+  --illico-bordure-champ: #8592a8;
+  --illico-entete-tableau: #f2f5fa;
+  --illico-retard: #a31831;
+  --illico-rayon-carte: 16px;
+  --illico-rayon-champ: 8px;
+}
+
+// ----- Mise en page des pages -----
+
+.page {
+  width: 100%;
+  max-width: 84rem;
+  margin: 0 auto;
+}
+
+.page--etroite {
+  max-width: 44rem;
+}
+
+.fil-ariane {
+  margin: 0 0 1rem;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 500;
+    color: var(--illico-texte-secondaire);
+  }
+
+  li + li::before {
+    content: '›';
+    margin-right: 0.5rem;
+  }
+
+  a {
+    color: var(--illico-texte-secondaire);
+  }
+
+  [aria-current='page'] {
+    color: var(--illico-bleu);
+  }
+}
+
+.page-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+}
+
+.page-entete__sous-titre {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  color: var(--illico-texte-secondaire);
+}
+
+.surtitre {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  color: var(--illico-bleu);
+}
+
+// ----- Cartes -----
+
+.carte {
+  padding: 1.5rem;
+  background: var(--illico-carte);
+  border: 1px solid var(--illico-bordure);
+  border-radius: var(--illico-rayon-carte);
+  box-shadow: 0 2px 5px rgb(23 37 60 / 3%);
+
+  > h2:first-child,
+  > h3:first-child {
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 600px) {
+  .carte {
+    padding: 1rem;
+  }
+}
+
+// ----- Pastilles d'urgence et de statut : le texte porte toujours l'information (RGAA 3.1) -----
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  background: #eaf0f7;
+  color: #405673;
+
+  &::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.pastille--IMMEDIATE {
+  background: #ffebee;
+  color: #a31831;
+}
+
+.pastille--URGENTE {
+  background: #fff1dd;
+  color: #894200;
+}
+
+.pastille--NOUVELLE {
+  background: #e8f2ff;
+  color: #0053a9;
+}
+
+.pastille--QUALIFIEE {
+  background: #f1eafe;
+  color: #6335a4;
+}
+
+.pastille--PLANIFIEE {
+  background: #e5f6f4;
+  color: #14645d;
+}
+
+.pastille--EN_COURS {
+  background: #fff3d8;
+  color: #814a00;
+}
+
+.pastille--TERMINEE {
+  background: #e7f6ec;
+  color: #246542;
+}
+
+.pastille--CLOSE,
+.pastille--A_PLANIFIER {
+  background: #edf0f5;
+  color: #495972;
+}
+
+.retard {
+  font-weight: 700;
+  color: var(--illico-retard);
+}
+
+.texte-secondaire {
+  color: var(--illico-texte-secondaire);
+}
+
+// Masqué à l'écran, lu par les lecteurs d'écran
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -9,7 +9,7 @@ import AxeBuilder from '@axe-core/playwright';
 const ecrans = [
   { nom: 'accueil', chemin: '/', connecte: false },
   { nom: 'connexion', chemin: '/connexion', connecte: false }, // US-01
-  { nom: 'mon espace', chemin: '/espace', connecte: true },
+  { nom: 'mon espace', chemin: '/espace', connecte: true }, // US-02
   { nom: 'saisie d’une demande', chemin: '/demandes/nouvelle', connecte: true }, // US-11
   { nom: 'fiche d’une demande', chemin: '/demandes/2027-000142', connecte: true }, // US-22
 ];

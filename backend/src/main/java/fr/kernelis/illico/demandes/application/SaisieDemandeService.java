@@ -35,7 +35,7 @@ public class SaisieDemandeService {
         this.horloge = horloge;
     }
 
-    /** US-11 : un agent saisit une demande pour le compte d'un locataire qui a appelé ou s'est déplacé. */
+    /** US-11 : un gestionnaire saisit une demande pour le compte d'un locataire qui a appelé ou s'est déplacé. */
     @Transactional
     public DemandeVue saisirPourLeCompte(Signalement signalement, Canal canal) {
         Instant maintenant = horloge.instant();

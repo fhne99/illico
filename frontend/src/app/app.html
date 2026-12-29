@@ -2,10 +2,71 @@
 <a class="lien-evitement" href="#contenu">Aller au contenu principal</a>
 
 <header class="entete">
-  <span class="entete__nom">{{ nomApplication }}</span>
+  <div class="entete__interieur">
+    <a class="marque" [routerLink]="auth.estConnecte() ? '/espace' : '/'">
+      <span class="marque__logo" aria-hidden="true">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z" />
+        </svg>
+      </span>
+      <span class="marque__textes">
+        <span class="marque__nom">{{ nomApplication }}</span>
+        <span class="marque__bailleur">Logis de l’Estuaire</span>
+      </span>
+    </a>
+
+    @if (auth.profil(); as profil) {
+      <div class="entete__compte">
+        <p class="entete__profil">
+          <span class="entete__initiales" aria-hidden="true">{{ initiales() }}</span>
+          <span class="entete__qui">
+            <span class="entete__role">{{ role() }}</span>
+            <span class="entete__identifiant">{{ profil.identifiant }}</span>
+          </span>
+        </p>
+        <button type="button" class="entete__deconnexion" (click)="seDeconnecter()">
+          Se déconnecter
+        </button>
+      </div>
+    }
+  </div>
 </header>
+
+@if (navigation().length > 0) {
+  <nav class="navigation" aria-label="Navigation principale">
+    <ul class="navigation__liste">
+      @for (entree of navigation(); track entree.lien) {
+        <li>
+          <a
+            class="navigation__lien"
+            [routerLink]="entree.lien"
+            routerLinkActive="navigation__lien--actif"
+            ariaCurrentWhenActive="page"
+            >{{ entree.libelle }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+}
 
 <!-- tabindex="-1" : la zone peut recevoir le focus quand on active le lien d'évitement -->
 <main id="contenu" class="contenu" tabindex="-1">
   <router-outlet />
 </main>
+
+<footer class="pied">
+  <div class="pied__interieur">
+    <span>Illico · Logis de l’Estuaire</span>
+    <span>Service de gestion des demandes d’intervention</span>
+  </div>
+</footer>

@@ -11,3 +11,16 @@ export interface ProfilConnecte {
   identifiant: string;
   role: string;
 }
+
+/** Libellés des rôles affichés dans l'en-tête (US-02 : locataire, gestionnaire, responsable de résidence, technicien, administrateur). */
+const LIBELLES_ROLES: Readonly<Record<string, string>> = {
+  LOCATAIRE: 'Locataire',
+  GESTIONNAIRE: 'Gestionnaire',
+  RESPONSABLE_RESIDENCE: 'Responsable de résidence',
+  TECHNICIEN: 'Technicien',
+  ADMINISTRATEUR: 'Administrateur',
+};
+
+export function libelleRole(role: string): string {
+  return LIBELLES_ROLES[role] ?? role;
+}
