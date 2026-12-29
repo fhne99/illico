@@ -83,37 +83,108 @@ La décision sur les délais ne change pas le code tout de suite : le code appli
 
 ## 1. Langage omniprésent
 
-Ce glossaire fixe le sens de chaque terme métier : il est utilisé tel quel dans les échanges avec le bailleur, dans les user stories et dans le code (noms de classes, de méthodes et de tables). Il évolue avec la compréhension du domaine.
+Le langage omniprésent (*ubiquitous language*) est le langage partagé par les experts métier et l'équipe technique : les mêmes mots, avec le même sens, dans les échanges avec le bailleur, dans les user stories et dans le code (noms de classes, de méthodes, de tables). Un terme n'a de sens que dans son bounded context : le glossaire est donc organisé **par bounded context**. Il évolue avec la compréhension du domaine.
 
-**Hypothèse d'organisation du bailleur.** Logis de l'Estuaire a des gestionnaires de secteur pour toutes ses résidences, et des responsables de résidence seulement dans les plus grandes. Il n'a pas de centre de relation client. Un locataire peut signaler un problème de trois façons : en saisissant lui-même sa demande en ligne (canal application, US-10), en appelant son gestionnaire ou en passant le voir (saisie pour le compte, US-11), ou en prévenant son responsable de résidence quand il y en a un. Un centre d'appels, présent chez certains bailleurs, serait une évolution (un rôle supplémentaire, qui saisit sans qualifier).
+**Hypothèse d'organisation du bailleur.** Logis de l'Estuaire a des gestionnaires de secteur pour toutes ses résidences, et des responsables de résidence seulement dans les plus grandes. Il n'a pas de centre de relation client. Un locataire peut signaler un problème de trois façons : en saisissant lui-même sa demande en ligne (canal application, US-10), en appelant son gestionnaire ou en passant le voir en agence (saisie pour le compte, US-11), ou en prévenant son responsable de résidence quand il y en a un. Un centre d'appels, présent chez certains bailleurs, serait une évolution (un rôle supplémentaire, qui saisit sans qualifier).
+
+### Un même mot, un sens par contexte
+
+Ces termes apparaissent dans plusieurs contextes, avec un sens et un modèle différents. Chaque contexte ne garde que ce dont il a besoin, et ne connaît les objets des autres que par leur identifiant.
+
+| Terme | Patrimoine | Prestataires | Traitement des demandes | Preuve d'intervention | Notifications | Identité et accès |
+| --- | --- | --- | --- | --- | --- | --- |
+| Locataire | Le titulaire d'un bail, avec ses coordonnées, importé du logiciel de gestion locative | — | La personne concernée par une demande, retrouvée par le logement | Celui qui signe le compte rendu | Le destinataire d'un message, avec sa préférence de contact | Un compte au rôle `LOCATAIRE`, s'il en a un (Mme Lemoine n'en a pas) |
+| Logement | L'objet complet : adresse, étage, résidence, bail en cours | — | Un identifiant (`LogementId`) dans la localisation de la demande | L'adresse imprimée sur le rapport | — | — |
+| Intervenant | — | La fiche complète : entreprise, contrat, corps de métier, techniciens | Un identifiant (`IntervenantId`) sur l'intervention planifiée | L'entreprise et le technicien qui ont réalisé les travaux | Le nom annoncé dans l'avis de passage | Des comptes au rôle `TECHNICIEN`, rattachés à leur entreprise |
+| Intervention | — | — | Une étape de travaux d'une demande, avec son ordre, son statut et son créneau | Les travaux dont on prouve la réalisation | Un rendez-vous à annoncer | — |
+
+### Traitement des demandes (core domain)
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| Demande | Signalement d'un problème dans un logement ou une partie commune, suivi jusqu'à sa résolution complète | `Demande` |
+| Numéro de demande | Identifiant lisible d'une demande, par année : 2027-000142 | `NumeroDemande` |
+| Signalement | Ce que le locataire décrit : où, quoi, et la catégorie et l'urgence qu'il estime | `Signalement` |
+| Localisation | Le logement, ou la partie commune d'une résidence, où se trouve le problème | `Localisation` |
+| Canal | Moyen par lequel la demande est arrivée : en ligne, téléphone, passage en agence, responsable de résidence | `Canal` |
+| Saisie en ligne | Création d'une demande par le locataire lui-même | `Demande.saisirEnLigne` |
+| Saisie pour le compte | Création d'une demande par un gestionnaire, ou par un responsable de résidence pour un locataire de sa résidence, à la place d'un locataire qui appelle ou se déplace | `Demande.saisirPourLeCompte` |
+| Catégorie | Nature du problème : plomberie, chauffage, électricité, menuiserie… | `Categorie` |
+| Qualification | Vérification d'une demande par un gestionnaire : il confirme ou corrige la catégorie et l'urgence | `Demande.qualifier` |
+| Urgence | Niveau de gravité : immédiate, urgente, normale. Elle fixe le délai | `Urgence` |
+| Délai | Durée accordée selon l'urgence : 24 h, 72 h, 30 jours, comptés en jours calendaires | `RegleEcheance` |
+| Échéance | Date limite de résolution : la qualification plus le délai. À ne pas confondre avec le délai, qui est une durée | `Echeance` |
+| En retard | Se dit d'une demande non close dont l'échéance est dépassée | `DemandeResume.enRetard` |
+| Doublon | Demande qui signale le même problème qu'une autre, regroupée avec elle | À venir (US-21) |
+| Intervention | Étape de travaux confiée à un corps de métier, au sein d'une demande | `Intervention` |
+| Corps de métier | Spécialité d'une intervention : plombier, plaquiste, peintre, électricien… | `CorpsDeMetier` |
+| Interventions en chaîne | Suite ordonnée d'interventions d'une même demande ; une intervention ne se planifie que lorsque la précédente est terminée | `Demande.ajouterIntervention` |
+| Intervention courante | La première intervention non terminée : la seule que l'on peut planifier ou réaliser | `Demande.planifier`, `demarrerIntervention` |
+| Créneau | Plage horaire du rendez-vous : un début et une fin | `Creneau` |
+| Absence | Locataire absent au rendez-vous : l'intervention est à replanifier | `Demande.signalerAbsence` |
+| Clôture | Fin d'une demande, possible seulement quand toutes ses interventions sont terminées | `Demande.cloturer` |
+| Rappel promis | Engagement d'un gestionnaire à rappeler un locataire à une heure donnée | À venir (US-25) |
+
+### Preuve d'intervention
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| Compte rendu | Ce que le technicien a constaté et fait, saisi à la fin de l'intervention | À venir (US-28) |
+| Signature | Accord du locataire sur le compte rendu, recueilli sur le téléphone du technicien | À venir (US-29) |
+| Rapport d'intervention | Document PDF qui réunit le compte rendu et la signature. Une fois signé, il ne se modifie plus : c'est la preuve du passage | À venir (US-31) |
+
+### Patrimoine
 
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
 | Bailleur | Organisme propriétaire des logements, ici Logis de l'Estuaire | (contexte de l'application) |
-| Résidence | Ensemble d'immeubles géré par le bailleur, avec un responsable de résidence | `Residence` |
-| Logement | Appartement ou maison occupé par un locataire au titre d'un bail | `Logement` |
-| Partie commune | Espace partagé d'une résidence : hall, ascenseur, escalier, parking, extérieurs | `PartieCommune` |
-| Locataire | Personne titulaire d'un bail, avec ou sans compte en ligne | `Locataire` |
-| Gestionnaire | Salarié du bailleur, en agence, responsable d'un secteur de plusieurs résidences. Il reçoit les appels quand il n'y a pas de responsable de résidence, qualifie les demandes, organise et planifie les interventions, clôture. C'est lui qui décide | Rôle `GESTIONNAIRE` |
-| Responsable de résidence | Personne présente sur place dans une résidence (le « gardien »). Il constate les problèmes ou les reçoit des locataires et les signale ; il donne accès aux locaux et vérifie les travaux. Il ne qualifie pas et ne planifie pas : il signale, le gestionnaire décide | Rôle `RESPONSABLE_RESIDENCE`, canal `RESPONSABLE_RESIDENCE` |
-| Demande | Signalement d'un problème dans un logement ou une partie commune, suivi jusqu'à sa résolution complète | `Demande` |
-| Canal | Moyen par lequel la demande est arrivée : application, téléphone, accueil, responsable de résidence | `Canal` |
-| Saisie pour le compte | Création d'une demande par un gestionnaire, ou par un responsable de résidence pour un locataire de sa résidence, à la place d'un locataire qui appelle ou se déplace | `Demande.saisirPourLeCompte` |
-| Catégorie | Nature du problème : plomberie, chauffage, électricité, menuiserie… | `Categorie` |
-| Urgence | Niveau de gravité d'une demande, qui détermine son délai d'intervention | `Urgence` |
-| Délai d'intervention | Temps maximal entre la qualification et la résolution, selon l'urgence | `Echeance` |
-| Qualification | Vérification d'une demande par un gestionnaire : correction de la catégorie, de l'urgence, regroupement des doublons | `Demande.qualifier` |
-| Doublon | Demande qui signale le même problème qu'une autre, regroupée avec elle | `Demande.regrouperAvec` |
-| Intervention | Étape de travaux confiée à un corps de métier, au sein d'une demande | `Intervention` |
-| Corps de métier | Spécialité d'une intervention : plombier, plaquiste, peintre, électricien… | `CorpsDeMetier` |
-| Interventions en chaîne | Suite ordonnée d'interventions d'une même demande ; une intervention ne se planifie que lorsque la précédente est terminée | `Demande.ajouterIntervention` |
-| Intervenant | Celui qui réalise l'intervention : la régie ou une entreprise prestataire | `Intervenant` |
-| Régie | Techniciens salariés du bailleur | `Regie` |
-| Prestataire | Entreprise extérieure sous contrat avec le bailleur | `Prestataire` |
-| Rappel promis | Engagement d'un gestionnaire à rappeler un locataire avant une échéance | `Rappel` |
-| Rapport d'intervention | Compte rendu des travaux, signé par le locataire, qui prouve le passage | `RapportIntervention` |
-| Absence | Locataire absent au rendez-vous : l'intervention est à reprogrammer | `Intervention.signalerAbsence` |
-| Clôture | Fin d'une demande, possible seulement quand toutes ses interventions sont terminées | `Demande.cloturer` |
+| Résidence | Ensemble d'immeubles géré par le bailleur, parfois avec un responsable de résidence | `Residence` (à venir, US-06) |
+| Logement | Appartement ou maison occupé par un locataire au titre d'un bail | `Logement` (à venir, US-06) |
+| Partie commune | Espace partagé d'une résidence : hall, ascenseur, escalier, parking, extérieurs | `PartieCommune` (à venir, US-06) |
+| Locataire | Personne titulaire d'un bail | `Locataire` (à venir, US-06) |
+| Import | Reprise chaque nuit des logements et des locataires depuis le logiciel de gestion locative, qui en reste la source | À venir (US-06) |
+
+### Prestataires
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| Intervenant | Celui qui réalise une intervention : la régie ou une entreprise prestataire | `Intervenant` (à venir, US-08) |
+| Régie | Techniciens salariés du bailleur | À venir (US-08) |
+| Prestataire | Entreprise extérieure sous contrat avec le bailleur | À venir (US-08) |
+| Contrat | Engagement d'un prestataire : corps de métier couverts, délais contractuels | À venir (US-08) |
+| Technicien | Personne de la régie ou d'un prestataire qui se rend sur place | À venir (US-08) |
+
+### Notifications
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| Destinataire | Personne à prévenir, avec sa préférence de contact | À venir (US-15) |
+| Préférence de contact | Canal choisi par le locataire pour être prévenu : e-mail, SMS, courrier | À venir (US-15) |
+| Avis de passage | Message qui annonce au locataire le rendez-vous d'une intervention | À venir (US-15) |
+| Rappel la veille | Message envoyé la veille d'une intervention | À venir (US-16) |
+
+### Identité et accès
+
+| Terme | Définition | Dans le code |
+| --- | --- | --- |
+| Compte | Accès personnel à Illico : un identifiant, un mot de passe, un rôle | `Utilisateur` |
+| Identifiant | Nom de connexion, comparé sans tenir compte des majuscules ni des espaces | `IdentifiantNormalise` |
+| Rôle | Ce que le compte a le droit de faire : locataire, gestionnaire, responsable de résidence, technicien, administrateur | `Role` |
+| Gestionnaire | Salarié du bailleur, en agence, responsable d'un secteur de plusieurs résidences. Il reçoit les appels, qualifie les demandes, organise et planifie les interventions, clôture. C'est lui qui décide | Rôle `GESTIONNAIRE` |
+| Responsable de résidence | Personne présente sur place dans une résidence (le « gardien »). Il constate les problèmes ou les reçoit des locataires et les signale ; il ne qualifie pas et ne planifie pas : il signale, le gestionnaire décide | Rôle `RESPONSABLE_RESIDENCE` |
+| Connexion forte | Connexion en deux étapes : le mot de passe, puis un code à usage unique | `ConnexionService` |
+| Code à usage unique | Code à six chiffres, renouvelé toutes les 30 secondes, produit par une application d'authentification | `Totp` |
+| Verrouillage | Blocage temporaire d'un compte après plusieurs échecs | `Utilisateur.estVerrouille` |
+| Journal de sécurité | Trace des connexions réussies et refusées | `JournalSecurite` |
+| Cloisonnement | Restriction de ce qu'un compte voit : sa résidence, son entreprise | À venir (US-03) |
+
+### Écarts entre le langage et le code
+
+Le langage omniprésent impose que le code porte les mots du métier. Trois écarts restent à corriger, chacun dans la user story qui touche le code concerné :
+
+- **« Passage en agence »** : le code dit `ACCUEIL` (« passage à l'accueil, saisi par un agent »), reste d'un « agent d'accueil » qui n'existe pas chez Logis de l'Estuaire. À renommer en `AGENCE`, avec la migration de la base, dans la PR de US-02.
+- **« À replanifier »** : le critère de US-30 dit « à reprogrammer », le modèle « à planifier ». Le terme est à trancher avec le Product Owner avant de terminer US-30 (voir l'Example Mapping).
+- **Le demandeur** : une demande ne garde pas qui l'a signalée, seulement sa localisation. US-14 (suivi de ses demandes par le locataire) en aura besoin : à modéliser dans cette story.
 
 ## 2. Sous-domaines
 
