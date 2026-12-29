@@ -25,6 +25,9 @@ export class Espace {
   protected readonly peutSaisir = computed(() =>
     aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.saisieDemande),
   );
+  protected readonly peutImporter = computed(() =>
+    aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.imports),
+  );
   protected readonly peutConsulter = computed(() =>
     aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.ficheDemande),
   );

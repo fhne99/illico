@@ -38,6 +38,13 @@ describe('Mon espace, selon le rôle (US-02)', () => {
     expect(page.textContent).toContain('Votre espace arrive bientôt');
   });
 
+  it('mène l’administrateur aux imports du patrimoine, sans les fonctions du gestionnaire', async () => {
+    const page = await afficherPour('ADMINISTRATEUR');
+
+    expect(page.querySelector('a[href="/administration/imports"]')).not.toBeNull();
+    expect(page.querySelector('a[href="/demandes/nouvelle"]')).toBeNull();
+  });
+
   it('signale un numéro mal formé, relié à son champ', async () => {
     const page = await afficherPour('GESTIONNAIRE');
     const champ = page.querySelector<HTMLInputElement>('#numero-demande');

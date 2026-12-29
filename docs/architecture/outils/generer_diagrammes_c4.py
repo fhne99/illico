@@ -323,11 +323,11 @@ def niveau_3(dossier):
 
     d.composant(*pos(1, 2), "AuthentificationController", "[Composant : Spring MVC]", ["/api/auth : connexion,", "second facteur, déconnexion"])
     d.composant(*pos(2, 2), "Contrôleurs des demandes", "[Composant : Spring MVC]", ["DemandeController : saisir, consulter", "SuiviDemandeController : qualifier,", "planifier, clôturer"])
-    prevu(4, 2, "Import du patrimoine", "[Prévu, US-06 : @Scheduled]", ["Couche anticorruption : lit,", "valide, traduit le CSV"])
+    d.composant(*pos(4, 2), "Import du patrimoine", "[Composant : @Scheduled, ImportController]", ["Couche anticorruption : lit,", "valide, traduit le CSV"])
     d.composant(*pos(1, 3), "ConnexionService", "[Composant : Spring, @Transactional]", ["Mot de passe Argon2id, TOTP,", "verrouillage, JournalSecurite"])
     d.composant(*pos(2, 3), "Services d'application", "[Composant : Spring, @Transactional]", ["Saisie, Consultation, Suivi,", "EnregistrementDemande"])
     d.composant(*pos(3, 3), "Domaine Demandes", "[Composant : Java, entités JPA]", ["Agrégat Demande, State,", "Strategy, événements"], coeur=True)
-    prevu(4, 3, "Dépôts du patrimoine", "[Prévu, US-06 : Spring Data JPA]", ["Résidences, logements,", "locataires"])
+    d.composant(*pos(4, 3), "Dépôts du patrimoine", "[Composant : Spring Data JPA]", ["Résidences, logements,", "locataires, rapports"])
     d.composant(*pos(1, 4), "Dépôts de la sécurité", "[Composant : Spring Data JPA]", ["UtilisateurRepository,", "EvenementSecuriteRepository"])
     d.composant(*pos(2, 4), "DemandeRepository", "[Composant : Spring Data JPA]", ["Un repository par agrégat"])
     prevu(3, 4, "Écouteur de notifications", "[Prévu, US-15 : @EventListener]", ["Choisit le message selon", "le nouveau statut"])

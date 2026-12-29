@@ -38,6 +38,14 @@ management:
   health:
     mail:
       enabled: false              # évite un état DOWN quand aucun serveur SMTP n'est joignable (tests, développement)
+illico:
+  import:
+    # Dossier où l'éditeur du logiciel de gestion locative dépose son export (docs/import-patrimoine.md)
+    dossier: ${ILLICO_IMPORT_DOSSIER:./echanges/import}
+    # Chaque nuit à 2 h, heure de Paris (secondes, minutes, heures, jour, mois, jour de la semaine)
+    horaire: ${ILLICO_IMPORT_HORAIRE:0 0 2 * * *}
+    alerte-destinataire: ${ILLICO_IMPORT_ALERTE:exploitation@logis-estuaire.fr}
+
 sentry:
   dsn: ${SENTRY_DSN:}
   environment: ${ILLICO_ENVIRONNEMENT:developpement}

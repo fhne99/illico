@@ -9,7 +9,7 @@
     </div>
   </div>
 
-  @if (peutSaisir() || peutConsulter()) {
+  @if (peutSaisir() || peutConsulter() || peutImporter()) {
     <div class="raccourcis">
       @if (peutSaisir()) {
         <section class="carte raccourci" aria-labelledby="titre-saisir">
@@ -18,6 +18,15 @@
             Un locataire vous appelle ou se présente à l’agence : enregistrez sa demande.
           </p>
           <a class="bouton-principal" routerLink="/demandes/nouvelle">Saisir une demande</a>
+        </section>
+      }
+      @if (peutImporter()) {
+        <section class="carte raccourci" aria-labelledby="titre-imports">
+          <h2 id="titre-imports">Imports du patrimoine</h2>
+          <p class="texte-secondaire">
+            Suivez l’import nocturne des logements et des locataires, et lancez-le si besoin.
+          </p>
+          <a class="bouton-principal" routerLink="/administration/imports">Voir les imports</a>
         </section>
       }
       @if (peutConsulter()) {

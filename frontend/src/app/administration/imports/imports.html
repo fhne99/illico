@@ -1,0 +1,126 @@
+<div class="page">
+  <div class="page-entete">
+    <div>
+      <p class="surtitre">Espace administrateur</p>
+      <h1>Imports du patrimoine</h1>
+      <p class="page-entete__sous-titre">
+        Chaque nuit à 2 h, Illico reprend les logements et les locataires du logiciel de gestion
+        locative.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="bouton-principal"
+      [disabled]="lancementEnCours()"
+      [attr.aria-busy]="lancementEnCours()"
+      (click)="lancer()"
+    >
+      {{ lancementEnCours() ? 'Import en cours…' : 'Lancer l’import maintenant' }}
+    </button>
+  </div>
+
+  <!-- Toujours présente : une zone d'annonce doit exister avant que son contenu change (RGAA 7.5) -->
+  <p class="message-succes imports__annonce" role="status">{{ annonce() }}</p>
+  @if (erreurLancement(); as message) {
+    <div class="message-erreur" role="alert">{{ message }}</div>
+  }
+
+  <section class="carte imports__liste" aria-labelledby="titre-historique">
+    <div class="imports__entete">
+      <h2 id="titre-historique">Historique des imports</h2>
+      <p class="texte-secondaire">
+        Un import est refusé si l’export est vide ou si plus de 5 % de ses lignes sont en anomalie :
+        le patrimoine de la veille reste alors en service, et l’exploitation est prévenue par mail.
+      </p>
+    </div>
+
+    @if (erreurChargement(); as message) {
+      <div class="message-erreur imports__marge" role="alert">{{ message }}</div>
+    } @else if (rapports(); as liste) {
+      @if (liste.length === 0) {
+        <p class="imports__vide">Aucun import pour l’instant.</p>
+      } @else {
+        <div class="imports__defilement">
+          <table class="tableau">
+            <caption class="visuellement-cache">
+              Imports du patrimoine, du plus récent au plus ancien
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Issue</th>
+                <th scope="col">Fichier</th>
+                <th scope="col" class="nombre">Lues</th>
+                <th scope="col" class="nombre">Créées</th>
+                <th scope="col" class="nombre">Mises à jour</th>
+                <th scope="col" class="nombre">Rejetées</th>
+                <th scope="col"><span class="visuellement-cache">Détail</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (rapport of liste; track rapport.id) {
+                <tr>
+                  <th scope="row">{{ date(rapport.demarreLe) }}</th>
+                  <td>
+                    <span [class]="'pastille pastille--' + rapport.statut">{{
+                      rapport.statutLibelle
+                    }}</span>
+                  </td>
+                  <td class="texte-secondaire">{{ rapport.fichier ?? 'Aucun fichier' }}</td>
+                  <td class="nombre">{{ rapport.lignesLues }}</td>
+                  <td class="nombre">{{ rapport.lignesCreees }}</td>
+                  <td class="nombre">{{ rapport.lignesMisesAJour }}</td>
+                  <td class="nombre">{{ rapport.lignesRejetees }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="bouton-discret"
+                      [attr.aria-expanded]="rapportOuvert() === rapport.id"
+                      aria-controls="detail-import"
+                      (click)="basculer(rapport)"
+                    >
+                      {{ rapportOuvert() === rapport.id ? 'Masquer' : 'Voir le détail' }}
+                      <span class="visuellement-cache"
+                        >de l’import du {{ date(rapport.demarreLe) }}</span
+                      >
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <p class="imports__vide" role="status">Chargement des imports…</p>
+    }
+  </section>
+
+  <section id="detail-import" class="imports__detail" aria-live="polite">
+    @if (detail(); as rapport) {
+      <div class="carte">
+        <h2 #titreDetail tabindex="-1">Import du {{ date(rapport.demarreLe) }}</h2>
+        @if (rapport.motif) {
+          <p><strong>Motif :</strong> {{ rapport.motif }}</p>
+        }
+        @if (rapport.anomalies.length === 0) {
+          <p class="texte-secondaire">Aucune ligne écartée.</p>
+        } @else {
+          <h3>Lignes écartées</h3>
+          <p class="texte-secondaire">
+            À corriger dans le logiciel de gestion locative : elles seront reprises au prochain
+            import.
+          </p>
+          <ul class="imports__anomalies">
+            @for (anomalie of rapport.anomalies; track anomalie.numeroLigne) {
+              <li>
+                <span class="imports__ligne">Ligne {{ anomalie.numeroLigne }}</span>
+                {{ anomalie.motif }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </section>
+</div>

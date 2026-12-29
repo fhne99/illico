@@ -139,11 +139,13 @@ Ces termes apparaissent dans plusieurs contextes, avec un sens et un modèle dif
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
 | Bailleur | Organisme propriétaire des logements, ici Logis de l'Estuaire | (contexte de l'application) |
-| Résidence | Ensemble d'immeubles géré par le bailleur, parfois avec un responsable de résidence | `Residence` (à venir, US-06) |
-| Logement | Appartement ou maison occupé par un locataire au titre d'un bail | `Logement` (à venir, US-06) |
-| Partie commune | Espace partagé d'une résidence : hall, ascenseur, escalier, parking, extérieurs | `PartieCommune` (à venir, US-06) |
-| Locataire | Personne titulaire d'un bail | `Locataire` (à venir, US-06) |
-| Import | Reprise chaque nuit des logements et des locataires depuis le logiciel de gestion locative, qui en reste la source | À venir (US-06) |
+| Résidence | Ensemble d'immeubles géré par le bailleur, parfois avec un responsable de résidence | `Residence` |
+| Logement | Appartement ou maison occupé par un locataire au titre d'un bail | `Logement`, `TypeLogement`, `Emplacement` |
+| Partie commune | Espace partagé d'une résidence : hall, ascenseur, escalier, parking, extérieurs | Nommée à la saisie de la demande ; absente de l'export de gestion locative |
+| Locataire | Personne titulaire d'un bail ; il est « en place » ou « parti », et un locataire parti reste lié à ses anciennes demandes | `Locataire`, `StatutLocataire`, `Coordonnees` |
+| Code | Identifiant attribué par le logiciel de gestion locative : il relie Illico à sa source | `CodeExterne` |
+| Import | Reprise chaque nuit des logements et des locataires depuis le logiciel de gestion locative, qui en reste la source. Tout ou rien : refusé au-delà de 5 % de lignes en anomalie | `ImportPatrimoineService`, `DecisionImport` |
+| Rapport d'import | Ce qu'un import a fait : lignes créées, mises à jour, rejetées, et pourquoi | `RapportImport` |
 
 ### Prestataires
 
@@ -322,7 +324,7 @@ Classes sans état de la couche domaine, pour une logique métier qui touche plu
 
 ## 5. Design patterns retenus
 
-Chaque pattern répond à un problème concret du domaine ; aucun n'est ajouté pour lui-même. Chacun est décrit par le problème qu'il résout, sa solution et l'endroit du code où il se trouve, et il est couvert par des tests. Cinq sont déjà dans le code (State, Strategy, Factory, Command, Observer côté publication) ; l'Adapter arrive avec les premiers services externes.
+Chaque pattern répond à un problème concret du domaine ; aucun n'est ajouté pour lui-même. Chacun est décrit par le problème qu'il résout, sa solution et l'endroit du code où il se trouve, et il est couvert par des tests. Six sont dans le code : State, Strategy, Factory, Command, Observer côté publication, et Adapter avec l'import du patrimoine.
 
 | Pattern | Famille | Problème dans Illico | Solution | Où dans le code |
 | --- | --- | --- | --- | --- |
@@ -330,7 +332,7 @@ Chaque pattern répond à un problème concret du domaine ; aucun n'est ajouté 
 | Strategy | Comportement | Le délai d'intervention dépend de l'urgence (24 h, 72 h, 30 jours, en jours calendaires ; le code applique encore 15 jours ouvrés jusqu'à US-24) et pourra changer selon le contrat d'entretien. | Une interface `RegleEcheance`, une implémentation par urgence, choisie par `CalculEcheance`. Ajouter une règle ne modifie pas le code existant (principe ouvert/fermé). | `domain/echeance` |
 | Observer | Comportement | Quand le statut d'une demande change, le locataire doit être prévenu, mais le domaine ne doit pas dépendre du mail. | La demande publie un événement du domaine (`StatutDemandeChange`) ; les contextes Notifications et Preuve d'intervention l'écoutent. Spring fournit le mécanisme de publication. | Publication : `StatutDemandeChange`, `EnregistrementDemande` ; écoute : à venir (US-15) |
 | Command | Comportement | Chaque action sur une demande (qualifier, planifier, clôturer…) répète les mêmes étapes : retrouver la demande, appliquer l'action à l'instant présent, enregistrer et publier les événements. | Chaque action est un objet `ActionSurDemande`, exécuté par une seule méthode qui porte les étapes communes. | `SuiviDemandeService.ActionSurDemande` |
-| Adapter | Structure | Le service de mail (SMTP, Mailpit en développement) et l'export CSV du logiciel de gestion locative ont leur propre interface technique. | L'application définit une interface dans son langage (`Notificateur`) ; un adaptateur l'implémente (ADR-0002). La couche anticorruption de l'import suit le même principe. | À venir : `NotificateurMail` (US-15), import (US-06) |
+| Adapter | Structure | Le service de mail (SMTP, Mailpit en développement) et l'export CSV du logiciel de gestion locative ont leur propre interface technique. | L'application définit une interface dans son langage (`Notificateur`) ; un adaptateur l'implémente (ADR-0002). La couche anticorruption de l'import suit le même principe. | `DossierEchange` (export de gestion locative) et `AlerteImportParMail`, branchés sur les ports `ExportGestionLocative` et `AlerteImport` (US-06) ; à venir : `NotificateurMail` (US-15) |
 | Factory | Création | Une demande doit être valide dès sa création : canal cohérent, échéance calculée, statut initial. | Méthodes de fabrique nommées selon le langage métier, constructeur privé. Aussi appliqué à `Utilisateur.creer`. | `Demande.saisirEnLigne`, `Demande.saisirPourLeCompte` |
 
 ### Patterns fournis par le framework
@@ -367,7 +369,7 @@ Le domaine est développé en TDD : les règles de l'agrégat se testent sans ba
 | --- | --- | --- |
 | Traitement des demandes | Agrégat `Demande` complet (saisie, qualification, interventions en chaîne, délais, clôture), API, écrans de saisie et de fiche | Saisie en ligne (US-10), doublons (US-21), affectation (US-23), rappels (US-25), suivi par le locataire (US-14) |
 | Identité et accès | Connexion forte, verrouillage, journal de sécurité (US-01) | Rôles (US-02), cloisonnement (US-03), journal d'audit (US-04), données personnelles (US-05), utilisateurs (US-07) |
-| Patrimoine | — | Import nocturne et couche anticorruption (US-06, Sprint 1) |
+| Patrimoine | Résidences, logements, locataires ; import nocturne tout ou rien, couche anticorruption `TraducteurExportCsv`, rapports et écran Imports (US-06) | Recherche d'un locataire par nom ou adresse pour la saisie (US-11) |
 | Prestataires | — | Entreprises prestataires (US-08, Sprint 1) |
 | Notifications | — | Changements de statut (US-15), rappel la veille (US-16) |
 | Preuve d'intervention | — | Compte rendu, signature, rapport PDF (US-28, US-29, US-31) |

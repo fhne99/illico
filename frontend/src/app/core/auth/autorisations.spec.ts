@@ -75,6 +75,15 @@ describe('Pages réservées selon le rôle (US-02)', () => {
     ]);
   });
 
+  it('réserve les imports à l’administrateur', () => {
+    const avecImports = TOUS_LES_ROLES.filter((role) =>
+      NAVIGATION.some(
+        (entree) => entree.lien === '/administration/imports' && aLeRole(role, entree.roles),
+      ),
+    );
+    expect(avecImports).toEqual(['ADMINISTRATEUR']);
+  });
+
   it('ne reconnaît aucun rôle à un utilisateur sans profil', () => {
     expect(aLeRole(undefined, ['GESTIONNAIRE'])).toBe(false);
   });

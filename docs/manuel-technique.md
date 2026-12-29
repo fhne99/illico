@@ -123,6 +123,7 @@ Cinq rôles existent (`securite/domain/Role`) : locataire, gestionnaire, respons
 | Saisir, lister, consulter une demande | Oui | Non | Non |
 | Qualifier, ajouter une intervention, planifier, clôturer | Oui | Non | Non |
 | Démarrer, terminer l'intervention courante, signaler l'absence | Oui | Oui | Non |
+| Consulter les imports du patrimoine, lancer un import (US-06) | Non | Non | Administrateur seulement |
 
 Cette matrice est vérifiée règle par règle par `MatriceAutorisationsTest`, pour chaque rôle. Un dernier test échoue si une route des demandes est ajoutée sans règle : toute nouvelle route doit entrer dans la matrice, ici et dans le test. Les rôles encore sans écran (locataire, responsable de résidence, administrateur) recevront leurs droits avec leurs user stories ; le cloisonnement par résidence et par entreprise vient avec US-03.
 
@@ -203,7 +204,12 @@ L'API se configure par variables d'environnement ; les valeurs par défaut convi
 | `ILLICO_SMTP_HOST`, `ILLICO_SMTP_PORT` | Serveur de mail | `localhost`, `1025` |
 | `SENTRY_DSN` | Suivi des erreurs ; vide, Sentry est désactivé | vide |
 | `ILLICO_ENVIRONNEMENT` | Nom de l'environnement dans Sentry | `developpement` |
-| `SPRING_PROFILES_ACTIVE` | `dev` crée le compte de démonstration | aucun |
+| `SPRING_PROFILES_ACTIVE` | `dev` crée les comptes de démonstration (gestionnaire et administrateur) | aucun |
+| `ILLICO_IMPORT_DOSSIER` | Dossier d'échange où l'éditeur dépose l'export du patrimoine | `./echanges/import` |
+| `ILLICO_IMPORT_HORAIRE` | Horaire de l'import nocturne, au format cron de Spring, heure de Paris | `0 0 2 * * *` (2 h) |
+| `ILLICO_IMPORT_ALERTE` | Destinataire des alertes quand un import ne modifie rien | `exploitation@logis-estuaire.fr` |
+
+L'import du patrimoine, son format et ses règles sont décrits dans [import-patrimoine.md](import-patrimoine.md). En conteneurs, le dossier `donnees-de-test/import` est monté en lecture seule comme dossier d'échange : il contient le fichier de test qui sert de plan de repli tant que l'éditeur n'a pas livré son export.
 
 **Les secrets ne sont jamais écrits dans le code ni commités** : ils passent par les variables d'environnement ou les secrets GitHub (`SONAR_TOKEN`). Le fichier `.env` est ignoré par Git. Le mot de passe `illico_dev` ne sert qu'au développement.
 
