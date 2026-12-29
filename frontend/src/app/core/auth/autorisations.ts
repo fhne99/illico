@@ -15,6 +15,7 @@ export type Role =
 export const PAGES_RESERVEES = {
   saisieDemande: ['GESTIONNAIRE'],
   ficheDemande: ['GESTIONNAIRE'],
+  imports: ['ADMINISTRATEUR'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export interface EntreeNavigation {
@@ -35,6 +36,7 @@ export const NAVIGATION: readonly EntreeNavigation[] = [
     lien: '/demandes/nouvelle',
     roles: PAGES_RESERVEES.saisieDemande,
   },
+  { libelle: 'Imports', lien: '/administration/imports', roles: PAGES_RESERVEES.imports },
 ];
 
 export function aLeRole(role: string | undefined, roles: readonly Role[]): boolean {

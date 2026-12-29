@@ -46,7 +46,12 @@ services:
       ILLICO_SMTP_HOST: mails
       ILLICO_SMTP_PORT: "1025"
       ILLICO_ENVIRONNEMENT: local
-      SPRING_PROFILES_ACTIVE: dev      # crée le compte de démonstration, affiché dans les journaux de l'API
+      SPRING_PROFILES_ACTIVE: dev      # crée les comptes de démonstration, affichés dans les journaux de l'API
+      ILLICO_IMPORT_DOSSIER: /echanges/import
+    volumes:
+      # US-06 : dossier d'échange avec le logiciel de gestion locative, en lecture seule ;
+      # il contient le fichier de test qui sert de plan de repli tant que l'éditeur n'a pas livré son export
+      - ./donnees-de-test/import:/echanges/import:ro
     depends_on:
       postgres:
         condition: service_healthy

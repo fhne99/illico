@@ -14,6 +14,7 @@ GMAO légère pour bailleur social : Illico centralise les demandes d'interventi
 | [Modélisation DDD](docs/architecture/modelisation-ddd.md) | Développeurs | Ateliers, sous-domaines, bounded contexts, langage omniprésent, agrégat |
 | [Décisions d'architecture](docs/adr/README.md) | Développeurs | Les ADR, une par décision structurante |
 | [Stratégie de tests](docs/strategie-de-tests.md) | Développeurs | Ce qu'on teste, comment, et les seuils de qualité |
+| [Import du patrimoine](docs/import-patrimoine.md) | Développeurs, DSI | Format de l'export CSV (hypothèse à valider), règles d'import |
 
 ## Démarrage rapide
 
@@ -23,11 +24,11 @@ Prérequis : Docker et Docker Compose.
 docker compose --profile application up -d --build
 ```
 
-L'application est sur http://localhost:8000. Le compte de démonstration (gestionnaire) s'affiche dans les journaux de l'API :
+L'application est sur http://localhost:8000. Les comptes de démonstration s'affichent dans les journaux de l'API : `demo@illico.local` (gestionnaire) et `admin@illico.local` (administrateur, écran Imports).
 
 ```bash
-docker compose logs api | grep -B2 -A6 "demo@illico.local"                  # Linux, macOS
-docker compose logs api | Select-String -Context 2,6 "demo@illico.local"   # Windows (PowerShell)
+docker compose logs api | grep -B2 -A6 "@illico.local"                  # Linux, macOS
+docker compose logs api | Select-String -Context 2,6 "@illico.local"   # Windows (PowerShell)
 ```
 
 Pour développer, lancer les tests ou configurer l'application : voir le [manuel technique](docs/manuel-technique.md).

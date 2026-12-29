@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Accueil } from './accueil/accueil';
+import { Imports } from './administration/imports/imports';
 import { Connexion } from './connexion/connexion';
 import { FicheDemande } from './demandes/fiche-demande/fiche-demande';
 import { SaisieDemande } from './demandes/saisie-demande/saisie-demande';
@@ -25,6 +26,13 @@ export const routes: Routes = [
     component: FicheDemande,
     canActivate: [roleGuard(PAGES_RESERVEES.ficheDemande)],
     title: 'Demande – Illico',
+  },
+  // US-06 : historique et lancement des imports du patrimoine
+  {
+    path: 'administration/imports',
+    component: Imports,
+    canActivate: [roleGuard(PAGES_RESERVEES.imports)],
+    title: 'Imports du patrimoine – Illico',
   },
   { path: '**', redirectTo: '' },
 ];

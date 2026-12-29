@@ -200,3 +200,19 @@
   white-space: nowrap;
   border: 0;
 }
+
+// Issues d'un import (US-06)
+.pastille--REUSSI {
+  background: #e7f6ec;
+  color: #246542;
+}
+
+.pastille--REFUSE {
+  background: #fff1dd;
+  color: #894200;
+}
+
+.pastille--ECHEC {
+  background: #ffebee;
+  color: #a31831;
+}

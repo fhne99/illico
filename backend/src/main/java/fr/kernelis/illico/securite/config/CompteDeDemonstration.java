@@ -5,6 +5,7 @@ import fr.kernelis.illico.securite.domain.Role;
 import fr.kernelis.illico.securite.domain.Totp;
 import fr.kernelis.illico.securite.domain.Utilisateur;
 import fr.kernelis.illico.securite.infrastructure.UtilisateurRepository;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Compte de démonstration, créé au démarrage UNIQUEMENT avec le profil « dev »,
+ * Comptes de démonstration, créés au démarrage UNIQUEMENT avec le profil « dev »,
  * en attendant le parcours de création des comptes (US-07).
  * Aucun mot de passe n'est écrit dans le code : un nouveau mot de passe aléatoire est généré à chaque démarrage
  * et affiché dans la console. Le secret du second facteur est conservé d'un démarrage à l'autre,
@@ -25,7 +26,10 @@ import org.springframework.stereotype.Component;
 @Profile("dev")
 class CompteDeDemonstration implements ApplicationRunner {
 
-    static final String IDENTIFIANT = "demo@illico.local";
+    /** Un compte par rôle doté d'écrans : le gestionnaire (demandes) et l'administrateur (imports, US-06). */
+    static final Map<String, Role> COMPTES = Map.of(
+        "demo@illico.local", Role.GESTIONNAIRE,
+        "admin@illico.local", Role.ADMINISTRATEUR);
 
     private static final Logger JOURNAL = LoggerFactory.getLogger(CompteDeDemonstration.class);
 
@@ -39,14 +43,18 @@ class CompteDeDemonstration implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments arguments) {
+        COMPTES.forEach(this::preparer);
+    }
+
+    private void preparer(String identifiant, Role role) {
         String motDePasse = UUID.randomUUID().toString();
-        Utilisateur compte = depot.findByIdentifiant(new IdentifiantNormalise(IDENTIFIANT))
+        Utilisateur compte = depot.findByIdentifiant(new IdentifiantNormalise(identifiant))
             .map(existant -> {
                 existant.remplacerMotDePasse(encodeur.encode(motDePasse));
                 return existant;
             })
             .orElseGet(() -> {
-                Utilisateur nouveau = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
+                Utilisateur nouveau = Utilisateur.creer(identifiant, role);
                 nouveau.activer(encodeur.encode(motDePasse), Totp.genererSecret());
                 return nouveau;
             });
@@ -55,13 +63,13 @@ class CompteDeDemonstration implements ApplicationRunner {
         JOURNAL.warn("""
 
             ================ Compte de démonstration (profil dev uniquement) ================
-              Identifiant  : {}
+              Identifiant  : {}   (rôle {})
               Mot de passe : {}   (nouveau à chaque démarrage)
               Clé du second facteur, à saisir une fois dans l'application d'authentification
               (Google Authenticator, Microsoft Authenticator...), type « basée sur l'heure » :
                 {}
               Adresse d'enrôlement : otpauth://totp/Illico:{}?secret={}&issuer=Illico
             ==================================================================================
-            """, IDENTIFIANT, motDePasse, compte.getSecretTotp(), IDENTIFIANT, compte.getSecretTotp());
+            """, identifiant, role, motDePasse, compte.getSecretTotp(), identifiant, compte.getSecretTotp());
     }
 }

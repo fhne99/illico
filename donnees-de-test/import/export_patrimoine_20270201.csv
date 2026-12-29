@@ -1,0 +1,21 @@
+code_residence;nom_residence;adresse;code_postal;ville;code_logement;batiment;etage;porte;type_logement;code_locataire;civilite;nom;prenom;telephone;email
+CLF;Le Clos Fleuri;12 rue des Lilas;33700;Mérignac;CLF-023;;2;23;T3;LOC-0142;Mme;Lemoine;Odette;06 39 98 00 01;odette.lemoine@exemple.fr
+CLF;Le Clos Fleuri;12 rue des Lilas;33700;Mérignac;CLF-021;;2;21;T2;LOC-0151;M.;Bernard;Paul;06 39 98 00 02;
+CLF;Le Clos Fleuri;12 rue des Lilas;33700;Mérignac;CLF-022;;2;22;T4;LOC-0152;Mme;Diallo;Aminata;06 39 98 00 03;aminata.diallo@exemple.fr
+CLF;Le Clos Fleuri;12 rue des Lilas;33700;Mérignac;CLF-024;;2;24;T2;LOC-0153;M.;Garcia;Luis;;luis.garcia@exemple.fr
+CLF;Le Clos Fleuri;12 rue des Lilas;33700;Mérignac;CLF-031;;3;31;T3;LOC-0154;Mme;Rousseau;Claire;06 39 98 00 05;
+CLF;Le Clos Fleuri;12 rue des Lilas;33700;Mérignac;CLF-032;;3;32;T3;LOC-0155;M.;Haddad;Karim;06 39 98 00 06;karim.haddad@exemple.fr
+CLF;Le Clos Fleuri;12 rue des Lilas;33700;Mérignac;CLF-033;;3;33;T1;;;;;;
+TIL;Les Tilleuls;4 allée des Tilleuls;33600;Pessac;TIL-A03;A;0;03;T3;LOC-0156;Mme;Petit;Sophie;06 39 98 00 07;sophie.petit@exemple.fr
+TIL;Les Tilleuls;4 allée des Tilleuls;33600;Pessac;TIL-A07;A;1;07;T4;LOC-0157;M.;Moreau;Jean;;
+TIL;Les Tilleuls;4 allée des Tilleuls;33600;Pessac;TIL-A12;A;2;12;T2;LOC-0158;Mme;Robin;Elise;06 39 98 00 09;elise.robin@exemple.fr
+TIL;Les Tilleuls;4 allée des Tilleuls;33600;Pessac;TIL-B07;B;1;07;T3;LOC-0159;M.;Muller;Thomas;06 39 98 00 10;thomas.muller@exemple.fr
+TIL;Les Tilleuls;4 allée des Tilleuls;33600;Pessac;TIL-B11;B;2;11;T5;LOC-0160;Mme;Nguyen;Linh;06 39 98 00 11;
+TIL;Les Tilleuls;4 allée des Tilleuls;33600;Pessac;TIL-B14;B;2;14;T2;LOC-0161;M.;Fontaine;Marc;;marc.fontaine@exemple.fr
+TIL;Les Tilleuls;4 allée des Tilleuls;33600;Pessac;TIL-B15;B;3;15;T3;;;;;;
+PRT;Résidence du Port;27 quai des Chartrons;33000;Bordeaux;PRT-04;;0;04;T2;LOC-0162;Mme;Laurent;Julie;06 39 98 00 13;julie.laurent@exemple.fr
+PRT;Résidence du Port;27 quai des Chartrons;33000;Bordeaux;PRT-15;;3;15;T3;LOC-0163;M.;Chevalier;Hugo;06 39 98 00 14;
+PRT;Résidence du Port;27 quai des Chartrons;33000;Bordeaux;PRT-16;;3;16;T4;LOC-0164;Mme;Girard;Nadia;06 39 98 00 15;nadia.girard@exemple.fr
+PRT;Résidence du Port;27 quai des Chartrons;33000;Bordeaux;PRT-21;;4;21;T1;LOC-0165;M.;Lefebvre;Paul;;paul.lefebvre@exemple.fr
+PRT;Résidence du Port;27 quai des Chartrons;33000;Bordeaux;PRT-22;;4;22;T2;LOC-0166;Mme;Mercier;Anne;06 39 98 00 17;
+PRT;Résidence du Port;27 quai des Chartrons;33000;Bordeaux;PRT-30;;6;30;Studio;;;;;;
