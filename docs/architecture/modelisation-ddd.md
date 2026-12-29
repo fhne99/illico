@@ -4,9 +4,88 @@
 
 Ce document modélise le domaine d'Illico selon le Domain-Driven Design. La décision de suivre cette démarche est consignée dans l'[ADR-0007](../adr/0007-modelisation-ddd-et-bounded-contexts.md).
 
+Il suit le cycle du DDD : **explorer** le métier avec des ateliers (partie 0), **découper** le domaine et définir les frontières entre contextes (DDD stratégique, parties 1 à 3), puis **concevoir** le code du domaine cœur (DDD tactique, parties 4 et 5).
+
+## 0. Exploration du domaine (DDD exploratoire)
+
+Les trois ateliers portent sur le même scénario fil rouge, tiré d'une situation réelle : une locataire âgée, qui n'utilise pas d'application, constate une tache au plafond. Une fuite chez le voisin du dessus demande trois corps de métier dans l'ordre : plombier, plaquiste, puis peintre.
+
+> **Conditions de réalisation.** Le commanditaire est fictif : les ateliers ont été menés à partir de témoignages de locataires (appels au gestionnaire, rappels promis non tenus, interventions qui s'enchaînent mal) et d'un dégât des eaux vécu. Ils sont à rejouer avec un gestionnaire et un responsable de résidence du bailleur ; les questions ouvertes (post-it roses) sont préparées pour cette rencontre.
+
+### Event Storming
+
+Objectif : comprendre le processus de bout en bout et faire apparaître les questions oubliées, avant toute conception. L'atelier est mené au niveau **conception logicielle**, le troisième niveau de la méthode (après la vue d'ensemble et la modélisation du processus). Chaque commande (bleu), décidée par un acteur (petit post-it jaune), est reçue par un **agrégat** (grand post-it jaune pâle) qui vérifie les règles et produit un événement (orange, au passé). Les policies (violet) disent ce qui doit suivre, les read models (vert) ce dont l'acteur a besoin pour décider, les systèmes externes (rose) ce qui échappe à Illico. Les points chauds (rouge) sont les questions sans réponse.
+
+![Event Storming du scénario du plafond : commandes, agrégats Demande et Rappel, événements, policies, read models, service de mail, deux chemins alternatifs et six hot spots.](atelier-event-storming.svg)
+
+Ce que l'atelier a apporté au modèle :
+
+- **Les agrégats apparaissent d'eux-mêmes** : toutes les commandes du cycle de vie (qualifier, ajouter, planifier, démarrer, terminer, signaler une absence, clôturer) arrivent sur le même post-it, **Demande**. C'est la racine de l'agrégat de la partie 4. « Promettre un rappel » arrive ailleurs, sur **Rappel** : d'où le choix d'en faire un agrégat distinct.
+- **Les événements deviennent le cycle de vie** de la demande (pattern State, partie 5) et les événements du domaine publiés vers les notifications.
+- **Les policies révèlent des règles** : « s'il reste une intervention, la planifier » et « une absence remet l'intervention à planifier » sont aujourd'hui garanties par l'agrégat.
+- **Les frontières apparaissent** : prévenir le locataire passe par un système externe, le service de mail, au travers du contexte Notifications.
+- **Deux entrées mènent au même événement « Demande saisie »** : la commande « Saisir pour le compte » du gestionnaire, quand la locataire appelle, et la commande « Signaler en ligne » de la locataire elle-même. Mme Lemoine, sans application, passe par la première : son appel est un événement du métier, hors d'Illico. D'où l'importance de la saisie pour le compte (US-11) à côté du signalement en ligne (US-10).
+- **Deux chemins alternatifs** se greffent sur le scénario : le gestionnaire qui promet de rappeler, quand il ne peut pas traiter l'appel tout de suite, et la locataire absente au rendez-vous, à la place du démarrage de l'intervention. Chacun est collé sous l'élément d'où il part, comme sur un mur d'atelier. La frise chronologique, elle, est repliée sur plusieurs lignes pour tenir sur une page : elle se lit de gauche à droite, puis ligne après ligne.
+- **Six hot spots** (points chauds) sont à trancher avec le bailleur. Celui des jours fériés est tranché (voir l'Example Mapping de US-24) ; celui de la confirmation de la résolution est noté dans US-18.
+
+### Domain Storytelling
+
+Objectif : raconter, avec les mots du métier, comment une demande est traitée, pour fixer le vocabulaire et repérer les objets métier. Le cours en donne le déroulement (réunir métier et technique, définir le scope, raconter, dessiner, découper en bounded contexts) et le langage : l'acteur (la personne qui agit), le work object (ce sur quoi porte l'action), l'activité et son numéro de séquence.
+
+- **Scope** : le traitement d'une demande, du signalement à la clôture, c'est-à-dire le core domain. Les comptes, l'import du référentiel et le pilotage sont hors scope.
+- **Règles appliquées** : chaque acteur n'est dessiné qu'une fois ; un work object est redessiné à chaque activité qui porte sur lui ; pas de conditionnel, donc un récit pour le cas nominal et un autre pour l'absence au rendez-vous.
+- **Langage du métier seulement** : le logiciel n'apparaît pas dans les récits. Ils décrivent ce que font les personnes ; c'est le modèle, ensuite, qui décide de ce qu'Illico automatise.
+
+![Domain Storytelling, récit 1 : Mme Lemoine signale une tache au plafond à M. Bernard, son gestionnaire, qui enregistre, qualifie, ajoute deux interventions, les planifie l'une après l'autre avec le plombier puis le plaquiste, envoie les avis de passage et clôture la demande.](atelier-domain-storytelling-1-plafond.svg)
+
+![Domain Storytelling, récit 2 : le plombier trouve porte close et signale l'absence ; M. Bernard propose un nouveau créneau à Mme Lemoine, replanifie l'intervention et envoie un nouvel avis de passage.](atelier-domain-storytelling-2-absence.svg)
+
+Ce que les récits ont apporté au modèle :
+
+- **Les work objects sont les objets du modèle** : la demande, l'intervention, le créneau et l'avis de passage deviennent l'agrégat `Demande`, son entité `Intervention`, le value object `Creneau` et une notification du contexte Notifications.
+- **La saisie pour le compte est un cas à part entière** (récit 1, phrases 1 et 2) : la locataire signale par téléphone, c'est le gestionnaire qui enregistre. D'où la fabrique `Demande.saisirPourLeCompte` et le value object `Canal`.
+- **Une intervention n'existe qu'au sein de sa demande** (phrases 4, 5 et 8) : le gestionnaire ajoute les interventions à la demande, puis les planifie l'une après l'autre. Dans le code, il passe donc par la demande (`demande.planifier(...)`) : c'est le rôle de la racine d'agrégat.
+- **L'absence ne crée pas une nouvelle intervention** (récit 2) : c'est la même intervention du plombier qui est replanifiée. Dans le modèle, l'absence remet l'intervention « à planifier » (`signalerAbsence`).
+- **L'envoi de l'avis de passage revient à chaque planification** (récit 1, phrases 6 et 9 ; récit 2, phrases 2 et 6) : c'est la policy « prévenir le locataire du rendez-vous » de l'Event Storming, qu'Illico automatise.
+- **Découper en bounded contexts**, la dernière étape du cours, est traité avec la revue du DDD stratégique (parties 2 et 3).
+
+### Example Mapping
+
+Objectif : préciser une user story par des exemples concrets avant de la terminer. Le cours en donne le déroulement : écrire la story, ses règles déjà connues (ses critères d'acceptation), un ou plusieurs exemples par règle écrits en Given / When / Then, et noter les questions en suspens au fil de l'eau.
+
+L'atelier porte sur **deux petites user stories**, comme le cours le permet : US-24 Délais selon l'urgence et US-30 Gestion de l'absence du locataire (3 points chacune). Elles suivent les deux récits du Domain Storytelling (une demande qualifiée urgente, une locataire absente) et ne sont pas encore terminées : l'atelier joue donc son vrai rôle, préciser avant de finir le développement.
+
+![Example Mapping de US-24 : trois règles, huit exemples en Given / When / Then et quatre questions en suspens.](atelier-example-mapping-us24.svg)
+
+![Example Mapping de US-30 : trois règles, six exemples en Given / When / Then et quatre questions en suspens.](atelier-example-mapping-us30.svg)
+
+Ce que l'atelier a apporté :
+
+- **Une règle implicite devenue explicite** (US-24) : le délai court à partir de la qualification, et une requalification sans changement d'urgence ne déplace pas l'échéance. Le modèle l'appliquait déjà ; c'est maintenant une règle écrite de la story.
+- **Deux écarts de vocabulaire entre le backlog et le modèle**, que l'atelier a fait apparaître : « 30 jours » contre « 15 jours ouvrés » pour une demande courante (US-24), et « à reprogrammer » contre « à planifier » pour une intervention manquée (US-30). Le langage omniprésent impose un seul terme, partagé par le métier et le code. Le premier est tranché (voir ci-dessous) ; le second reste en suspens.
+- **Des stories de bonne taille** : trois règles chacune, deux à trois exemples par règle. Le cours conseille de redécouper au-delà.
+- **Des exemples prêts à devenir des tests** : chaque exemple vert deviendra un test automatisé, nommé d'après lui, quand la story sera terminée (sprint 3 pour US-24, sprint 4 pour US-30), puis un scénario du cahier de recettes.
+
+Les questions en suspens sont à trancher avec le Product Owner avant de terminer chaque story :
+
+| Story | Question | Origine | Décision |
+| --- | --- | --- | --- |
+| US-24 | Demande courante : 30 jours ou 15 jours ouvrés ? | Écart entre le critère de la story et le modèle | **Tranchée le 9 décembre 2026 : 30 jours.** Tous les délais se comptent en jours calendaires. Valeurs par défaut : 24 h (immédiate), 72 h (urgente), 30 jours (normale) |
+| US-24 | Les jours fériés comptent-ils dans les délais ? | Point chaud de l'Event Storming | **Tranchée par la décision précédente** : en jours calendaires, week-ends et jours fériés comptent |
+| US-24 | Si un délai change, les demandes en cours gardent-elles leur échéance ? | Exemple du changement de délai | En suspens |
+| US-24 | Une demande en retard, encore non qualifiée, est-elle en alerte ? | Exemple de l'alerte | En suspens |
+| US-30 | « À reprogrammer » ou « à planifier » : quel terme unique ? | Écart entre le critère de la story et le modèle | En suspens |
+| US-30 | Le déplacement inutile est-il facturé au locataire ? | Point chaud de l'Event Storming | En suspens |
+| US-30 | Comment le gestionnaire est-il alerté : dans Illico, par e-mail, les deux ? | Exemple de l'alerte | En suspens |
+| US-30 | Le locataire est-il prévenu que son absence a été constatée ? | Récit 2 du Domain Storytelling | En suspens |
+
+La décision sur les délais ne change pas le code tout de suite : le code applique encore 15 jours ouvrés pour l'urgence normale. Il sera mis en conformité quand US-24 sera terminée, au sprint 3, avec les exemples de l'Example Mapping comme tests ; on ne rouvre pas une story hors de son sprint.
+
 ## 1. Langage omniprésent
 
 Ce glossaire fixe le sens de chaque terme métier : il est utilisé tel quel dans les échanges avec le bailleur, dans les user stories et dans le code (noms de classes, de méthodes et de tables). Il évolue avec la compréhension du domaine.
+
+**Hypothèse d'organisation du bailleur.** Logis de l'Estuaire a des gestionnaires de secteur pour toutes ses résidences, et des responsables de résidence seulement dans les plus grandes. Il n'a pas de centre de relation client. Un locataire peut signaler un problème de trois façons : en saisissant lui-même sa demande en ligne (canal application, US-10), en appelant son gestionnaire ou en passant le voir (saisie pour le compte, US-11), ou en prévenant son responsable de résidence quand il y en a un. Un centre d'appels, présent chez certains bailleurs, serait une évolution (un rôle supplémentaire, qui saisit sans qualifier).
 
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
@@ -15,9 +94,11 @@ Ce glossaire fixe le sens de chaque terme métier : il est utilisé tel quel dan
 | Logement | Appartement ou maison occupé par un locataire au titre d'un bail | `Logement` |
 | Partie commune | Espace partagé d'une résidence : hall, ascenseur, escalier, parking, extérieurs | `PartieCommune` |
 | Locataire | Personne titulaire d'un bail, avec ou sans compte en ligne | `Locataire` |
+| Gestionnaire | Salarié du bailleur, en agence, responsable d'un secteur de plusieurs résidences. Il reçoit les appels quand il n'y a pas de responsable de résidence, qualifie les demandes, organise et planifie les interventions, clôture. C'est lui qui décide | Rôle `GESTIONNAIRE` |
+| Responsable de résidence | Personne présente sur place dans une résidence (le « gardien »). Il constate les problèmes ou les reçoit des locataires et les signale ; il donne accès aux locaux et vérifie les travaux. Il ne qualifie pas et ne planifie pas : il signale, le gestionnaire décide | Rôle `RESPONSABLE_RESIDENCE`, canal `RESPONSABLE_RESIDENCE` |
 | Demande | Signalement d'un problème dans un logement ou une partie commune, suivi jusqu'à sa résolution complète | `Demande` |
 | Canal | Moyen par lequel la demande est arrivée : application, téléphone, accueil, responsable de résidence | `Canal` |
-| Saisie pour le compte | Création d'une demande par un agent, à la place d'un locataire qui appelle ou se déplace | `Demande.saisirPourLeCompte` |
+| Saisie pour le compte | Création d'une demande par un gestionnaire, ou par un responsable de résidence pour un locataire de sa résidence, à la place d'un locataire qui appelle ou se déplace | `Demande.saisirPourLeCompte` |
 | Catégorie | Nature du problème : plomberie, chauffage, électricité, menuiserie… | `Categorie` |
 | Urgence | Niveau de gravité d'une demande, qui détermine son délai d'intervention | `Urgence` |
 | Délai d'intervention | Temps maximal entre la qualification et la résolution, selon l'urgence | `Echeance` |
@@ -29,44 +110,49 @@ Ce glossaire fixe le sens de chaque terme métier : il est utilisé tel quel dan
 | Intervenant | Celui qui réalise l'intervention : la régie ou une entreprise prestataire | `Intervenant` |
 | Régie | Techniciens salariés du bailleur | `Regie` |
 | Prestataire | Entreprise extérieure sous contrat avec le bailleur | `Prestataire` |
-| Rappel promis | Engagement d'un agent à rappeler un locataire avant une échéance | `Rappel` |
+| Rappel promis | Engagement d'un gestionnaire à rappeler un locataire avant une échéance | `Rappel` |
 | Rapport d'intervention | Compte rendu des travaux, signé par le locataire, qui prouve le passage | `RapportIntervention` |
 | Absence | Locataire absent au rendez-vous : l'intervention est à reprogrammer | `Intervention.signalerAbsence` |
 | Clôture | Fin d'une demande, possible seulement quand toutes ses interventions sont terminées | `Demande.cloturer` |
 
 ## 2. Sous-domaines
 
-Le domaine cœur d'Illico est le suivi des demandes jusqu'à leur résolution complète : c'est ce qui le distingue d'un simple formulaire de contact ou d'une GMAO du marché, et c'est là que la modélisation DDD est la plus poussée.
+Première étape du DDD stratégique : **découper** le domaine en sous-domaines et décider où mettre l'effort (context distillation). Le découpage part des fonctions du cadrage : chaque fonction principale (FP) ou secondaire (FS) du backlog est rattachée à un sous-domaine, et chaque sous-domaine aura son bounded context (partie 3).
 
-| Sous-domaine | Type | Pourquoi | Investissement |
-| --- | --- | --- | --- |
-| Suivi des demandes et des interventions | **Core domain** | Raison d'être d'Illico : saisie multicanal, interventions en chaîne, délais selon l'urgence, rappels tenus. Aucune solution du marché ne le couvre (étude comparative du cadrage) | DDD complet : agrégats, value objects, patterns |
-| Patrimoine (résidences, logements, locataires) | **Supporting subdomain** | Indispensable aux demandes, mais sans valeur différenciante : ses données viennent du logiciel de gestion locative | Modèle simple, alimenté par l'import |
-| Notifications aux locataires | **Supporting subdomain** | Nécessaire pour informer, mais le contenu métier est simple | Événements du domaine et adaptateur d'envoi |
-| Identité et accès | **Generic subdomain** | Authentification, rôles, sessions : un besoin standard, résolu par des pratiques reconnues (Spring Security, TOTP) | Solutions éprouvées, pas de modélisation métier particulière |
-| Suivi des erreurs | **Generic subdomain** | Besoin technique commun à toute application | Service externe (Sentry, ADR-0006) |
+| Sous-domaine | Type | Fonctions du cadrage | Pourquoi ce type | Budget et ressources |
+| --- | --- | --- | --- | --- |
+| Demandes et interventions | **Core domain** | FP1 Recueillir les demandes, FP2 Coordonner les interventions, FP3 Prouver l'intervention, et le suivi par le locataire (US-14, US-17, US-18 de FP4) | La raison d'être d'Illico : saisie multicanal, interventions en chaîne, délais selon l'urgence, rappels tenus, preuve du passage. Aucune solution du marché ne le couvre (étude comparative du cadrage). La preuve d'intervention en fait partie : les ateliers ont montré qu'une intervention n'existe qu'au sein de sa demande | Élevé : développeuse principale du projet, avec un gestionnaire du bailleur comme expert métier |
+| Notifications | **Supporting subdomain** | FP4 Informer le locataire : changements de statut (US-15), rappel la veille (US-16), avis de passage | Indispensable pour informer, mais simple : choisir le canal selon la préférence du locataire et envoyer le message | Modéré : Thomas (développeur junior), avec Léa (UX) pour les messages |
+| Référentiel | **Supporting subdomain** | FS2 Administrer le référentiel : import des logements et locataires (US-06), entreprises prestataires (US-08) | Nécessaire aux demandes, sans valeur différenciante : les logements et les locataires viennent du logiciel de gestion locative, les intervenants sont une simple liste administrée | Modéré : Thomas, avec relecture |
+| Identité et accès | **Generic subdomain** | FS1 Sécuriser l'accès et les données (US-01 à US-05), gestion des utilisateurs (US-07) | Un besoin standard, résolu par des pratiques reconnues : authentification forte, rôles, cloisonnement, journal d'audit | Faible : briques existantes (Spring Security, Argon2 de Bouncy Castle), revue de sécurité |
 
-Conséquence pour le planning : la priorité va au domaine cœur. C'est ce qui justifie de développer la tranche « demande et interventions » avant l'import du référentiel.
+![Context distillation d'Illico : Demandes et interventions dans le core domain, Identité et accès dans le generic subdomain, Référentiel et Notifications dans les supporting subdomains.](ddd-context-distillation.svg)
+
+Le schéma reprend la grille du cours : la différenciation métier en abscisse, la complexité du modèle en ordonnée. Le generic subdomain occupe une bande à gauche : ce qui ne différencie pas Illico, quelle que soit sa complexité, est couvert par des briques existantes. Le core domain, complexe et différenciant, est en haut à droite : il reçoit le budget et les meilleures ressources. Les supporting subdomains, entre les deux, reçoivent un budget modéré.
+
+**Hors des sous-domaines : FS3 Exploiter le service.** Le contrôle de santé et les métriques (US-32), l'activation progressive des fonctionnalités (US-33) et le signalement d'un problème (US-34, avec Sentry, ADR-0006) sont des capacités techniques communes à toute l'application. Ils ne relèvent d'aucun métier : ils n'ont ni sous-domaine ni bounded context, et vivent dans le module technique `exploitation`.
+
+**Un écart assumé.** Le calcul des codes TOTP a été écrit dans le projet plutôt que repris d'une bibliothèque, pour en maîtriser et en tester chaque étape (RFC 6238). Dans un projet sans visée pédagogique, une bibliothèque éprouvée serait préférable pour un sous-domaine générique.
 
 ## 3. Bounded contexts et context map
 
 Illico est découpé en quatre bounded contexts, chacun avec son propre modèle et son propre module dans le code ; le contexte Demandes, cœur du domaine, ne dépend d'aucun format extérieur.
 
-![Context map d'Illico : le progiciel de gestion locative alimente le Patrimoine au travers d'une couche anticorruption ; le Patrimoine et Identité et accès fournissent le contexte Demandes et interventions, qui publie des événements écoutés par Notifications.](ddd-context-map.svg)
+![Context map d'Illico : le progiciel de gestion locative alimente le Référentiel au travers d'une couche anticorruption ; le Référentiel et Identité et accès fournissent le contexte Demandes et interventions, qui publie des événements écoutés par Notifications.](ddd-context-map.svg)
 
 | Bounded context | Type | Module du code | Responsabilité |
 | --- | --- | --- | --- |
 | Demandes et interventions | Core | `demandes` | Cycle de vie d'une demande, de la saisie à la clôture |
-| Patrimoine | Supporting | `patrimoine` | Résidences, logements, parties communes, locataires |
+| Référentiel | Supporting | `referentiel` | Résidences, logements, parties communes, locataires, intervenants |
 | Notifications | Supporting | `notifications` | Informer le locataire selon sa préférence de contact |
 | Identité et accès | Generic | `securite` | Comptes, connexion forte, rôles, journal de sécurité |
 
 ### Les relations (patterns de context map)
 
-- **Patrimoine → Demandes : Customer / Supplier.** Le Patrimoine fournit les logements et locataires ; le contexte Demandes ne conserve que leurs identifiants et les informations utiles à l'intervention (adresse, accès), sans dépendre du modèle complet.
-- **Gestion locative → Patrimoine : Anticorruption Layer.** Le progiciel de l'éditeur est un système externe, de type legacy, dont le format peut changer. La couche anticorruption lit son export CSV, le valide et le traduit dans le langage d'Illico. Un changement de format n'affecte que cette couche (risque R2 du registre des risques).
+- **Référentiel → Demandes : Customer / Supplier.** Le Référentiel fournit les logements, les locataires et les intervenants ; le contexte Demandes ne conserve que leurs identifiants et les informations utiles à l'intervention (adresse, accès), sans dépendre du modèle complet.
+- **Gestion locative → Référentiel : Anticorruption Layer.** Le progiciel de l'éditeur est un système externe, de type legacy, dont le format peut changer. La couche anticorruption lit son export CSV, le valide et le traduit dans le langage d'Illico. Un changement de format n'affecte que cette couche (risque R2 du registre des risques).
 - **Demandes → Notifications : événements.** Le contexte Demandes publie des événements (« statut changé ») sans connaître ceux qui les reçoivent ; le contexte Notifications les écoute (pattern Observer).
-- **Identité et accès → tous : Shared Kernel minimal.** Seuls l'identifiant de l'utilisateur connecté et son rôle sont partagés ; aucun contexte n'accède aux données d'authentification.
+- **Identité et accès → Demandes (et les autres contextes) : Customer / Supplier.** Identité et accès fournit l'utilisateur connecté, réduit à son identifiant et à son rôle ; les autres contextes s'appuient sur ce que ce contexte expose, sans partager son modèle ni accéder aux données d'authentification. Ce n'est pas un Shared Kernel : aucune partie du modèle n'est co-détenue.
 - **Notifications → Service de mail : adaptateur.** L'envoi passe par une interface du domaine, implémentée par un adaptateur SMTP (ADR-0002).
 
 Ce découpage est vérifié par les tests d'architecture : aucun cycle entre modules, et un domaine indépendant de la technique (ADR-0001).
@@ -84,7 +170,8 @@ Objets ayant une identité propre, qui évoluent dans le temps.
 | Demande | Numéro de demande | Statut, catégorie, urgence après qualification, interventions |
 | Intervention | Identifiant, interne à la demande | Statut, créneau, intervenant, rapport |
 | Rappel | Identifiant | Fait ou à faire, en retard ou non |
-| Intervenant (régie ou prestataire) | Identifiant | Corps de métier, techniciens, délais contractuels |
+
+L'intervenant (régie ou prestataire) est une entité du contexte Référentiel : le contexte Demandes ne le connaît que par son identifiant (`IntervenantId`), comme le logement (`LogementId`).
 
 ### Value objects
 
@@ -117,24 +204,39 @@ Un agrégat est un ensemble d'objets traité comme un tout, dont toutes les modi
 | Rappel | `Rappel` | Échéance, responsable, identifiant de la demande visée | Un rappel en retard est signalé ; il ne se réalise qu'une fois |
 | Intervenant | `Intervenant` | Corps de métier, délais contractuels | Un technicien appartient à un seul intervenant |
 
-Pourquoi le rappel est un agrégat distinct : il a son propre responsable et son propre cycle de vie, et un agent peut le marquer comme fait sans modifier la demande. Les références entre agrégats se font par identifiant, jamais par objet : la demande connaît l'identifiant de son logement et de ses intervenants, pas leurs objets.
+### Invariants
+
+Un invariant est une règle que l'objet respecte en permanence. Ils sont garantis au plus près des données : à la création pour les value objects (aucun objet invalide ne peut exister), dans les méthodes de la racine pour l'agrégat.
+
+| Invariant | Où il est garanti |
+| --- | --- |
+| Une demande concerne soit un logement, soit une partie commune désignée par sa résidence et son nom | `Localisation` (création), contrainte `ck_demande_localisation` en base |
+| Une demande a toujours une description, de 2 000 caractères au plus | `Signalement` (création) |
+| Une demande est dans un seul statut à la fois, et n'en change que par une transition autorisée | `StatutDemande` (pattern State) |
+| Une intervention n'est planifiée qu'après la fin de la précédente | `Demande.planifier` : seule l'intervention courante peut l'être |
+| Une demande n'est close que lorsque toutes ses interventions sont terminées | `StatutDemande` : la clôture n'est possible qu'au statut Terminée |
+| Une demande a toujours une échéance, calculée et jamais saisie | Fabriques de `Demande`, `CalculEcheance` |
+| Un créneau commence avant de finir | `Creneau` (création), contrainte `ck_intervention_creneau` en base |
+| Un numéro de demande est unique et au format AAAA-NNNNNN | `NumeroDemande` (création), séquence et contrainte d'unicité en base |
+
+Pourquoi le rappel est un agrégat distinct : il a son propre responsable et son propre cycle de vie, et un gestionnaire peut le marquer comme fait sans modifier la demande. Les références entre agrégats se font par identifiant, jamais par objet : la demande connaît l'identifiant de son logement et de ses intervenants, pas leurs objets.
 
 Le détail des classes de l'agrégat figure dans le [diagramme C4 de niveau 4](c4-niveau-4-agregat-demande.md).
 
-### Service objects
+### Domain services (service objects)
 
-Opérations du domaine qui n'appartiennent naturellement à aucune entité. Comme le précise le cours, chacun n'existe qu'en une seule instance : c'est le comportement par défaut des composants Spring (portée singleton).
+Classes sans état de la couche domaine, pour une logique métier qui touche plusieurs agrégats, a besoin de données externes, ou représente un concept qui n'est ni une entité ni un value object. N'ayant pas d'état, chacun n'existe qu'en une seule instance : c'est le comportement par défaut des composants Spring (portée singleton).
 
 | Service | Rôle |
 | --- | --- |
-| CalculEcheance | Calcule l'échéance d'une demande selon son urgence (pattern Strategy) |
+| CalculEcheance | Calcule l'échéance d'une demande selon son urgence (pattern Strategy). Concept du domaine à part entière : la politique de délais du contrat d'entretien |
 | AffectationIntervention | Vérifie que l'intervenant choisi exerce le corps de métier de l'intervention, puis l'affecte : la règle porte sur deux agrégats |
 | DetectionDoublons | Propose les demandes de même résidence et de même catégorie sur 48 heures (US-21, hors périmètre du cours) |
 
 ### Repositories et factories
 
 - **Repositories** : un par agrégat, et seulement par agrégat (`DemandeRepository`, `RappelRepository`, `IntervenantRepository`). On ne charge jamais une intervention seule : on charge sa demande.
-- **Factories** : `Demande.saisirEnLigne(…)` pour un locataire connecté et `Demande.saisirPourLeCompte(…)` pour un agent, qui garantissent une demande valide dès sa création, avec le bon canal et une échéance calculée.
+- **Factories** : `Demande.saisirEnLigne(…)` pour un locataire connecté et `Demande.saisirPourLeCompte(…)` pour un gestionnaire ou un responsable de résidence, qui garantissent une demande valide dès sa création, avec le bon canal et une échéance calculée.
 
 ## 5. Design patterns retenus
 
@@ -143,7 +245,7 @@ Chaque pattern répond à un problème concret du domaine ; aucun n'est ajouté 
 | Pattern | Famille | Problème dans Illico | Solution | Où dans le code |
 | --- | --- | --- | --- | --- |
 | State | Comportement | Une demande n'accepte pas les mêmes actions selon son statut : on ne clôture pas une demande nouvelle, on ne qualifie pas une demande close. Des `if` sur le statut se répéteraient dans chaque méthode. | Chaque statut est un objet qui sait quelles transitions il autorise ; la demande délègue à son état courant. | `StatutDemande` et ses états : nouvelle, qualifiée, planifiée, en cours, terminée, close |
-| Strategy | Comportement | Le délai d'intervention dépend de l'urgence (24 h, 72 h, 15 jours ouvrés) et pourra changer selon le contrat d'entretien. | Une interface `RegleEcheance`, une implémentation par urgence, choisie par `CalculEcheance`. Ajouter une règle ne modifie pas le code existant (principe ouvert/fermé). | `domain/echeance` |
+| Strategy | Comportement | Le délai d'intervention dépend de l'urgence (24 h, 72 h, 30 jours, en jours calendaires ; le code applique encore 15 jours ouvrés jusqu'à US-24) et pourra changer selon le contrat d'entretien. | Une interface `RegleEcheance`, une implémentation par urgence, choisie par `CalculEcheance`. Ajouter une règle ne modifie pas le code existant (principe ouvert/fermé). | `domain/echeance` |
 | Observer | Comportement | Quand le statut d'une demande change, le locataire doit être prévenu, mais le domaine ne doit pas dépendre du mail. | La demande publie un événement du domaine (`StatutDemandeChange`) ; le contexte Notifications l'écoute. Spring fournit le mécanisme de publication. | `demandes/domain/StatutDemandeChange`, `notifications/application` |
 | Adapter | Structure | Le service de mail (SMTP, Mailpit en développement) a sa propre interface technique. | Le domaine définit `Notificateur` ; un adaptateur l'implémente avec le client mail (ADR-0002). | `notifications/infrastructure/NotificateurMail` |
 | Factory | Création | Une demande doit être valide dès sa création : canal cohérent, échéance calculée, statut initial. | Méthodes de fabrique nommées selon le langage métier, constructeur privé. Déjà appliqué à `Utilisateur.creer`. | `Demande.saisirEnLigne`, `Demande.saisirPourLeCompte` |
@@ -167,8 +269,8 @@ Ces patterns ne sont pas écrits à la main, mais leur présence est assumée et
 
 ### Ce que ce modèle change dans le dépôt
 
-- **Nouveaux modules** `demandes`, `patrimoine` et `notifications`, chacun découpé en `api`, `application`, `domain`, `infrastructure`, comme le module `securite` existant (ADR-0001).
-- **Nouvelles règles ArchUnit** : le module `demandes` ne dépend ni de `notifications` ni de l'infrastructure d'un autre module ; les autres modules n'accèdent qu'aux identifiants exposés par `patrimoine`.
+- **Nouveaux modules** `demandes`, `referentiel` et `notifications`, chacun découpé en `api`, `application`, `domain`, `infrastructure`, comme le module `securite` existant (ADR-0001).
+- **Nouvelles règles ArchUnit** : le module `demandes` ne dépend ni de `notifications` ni de l'infrastructure d'un autre module ; les autres modules n'accèdent qu'aux identifiants exposés par `referentiel`.
 - **Un repository par agrégat**, et aucun repository pour `Intervention`.
 - **ADR-0007** : consigne le choix de la modélisation DDD et du découpage en bounded contexts.
 - **Refactoring** : extraire `IdentifiantNormalise` de l'entité `Utilisateur`, ce qui retire une règle de normalisation de l'entité et la rend testable seule.

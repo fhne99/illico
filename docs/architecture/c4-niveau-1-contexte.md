@@ -8,8 +8,8 @@ Ce diagramme montre Illico comme une seule boîte, avec les personnes qui l'util
 
 | Élément | Type | Rôle |
 | --- | --- | --- |
-| Locataire | Personne | Crée une demande en ligne, la suit, est notifié des changements de statut. Peut aussi appeler l'agent, qui saisit pour son compte. |
-| Agent du bailleur | Personne | Saisit les demandes reçues par téléphone ou à l'accueil, les qualifie, planifie les interventions et tient les rappels promis. |
+| Locataire | Personne | Crée une demande en ligne, la suit, est notifié des changements de statut. Peut aussi appeler le gestionnaire, qui saisit pour son compte. |
+| Gestionnaire | Personne | Saisit les demandes reçues par téléphone ou à l'accueil, les qualifie, planifie les interventions et tient les rappels promis. |
 | Responsable de résidence | Personne | Signale les problèmes des parties communes, ou ceux d'un locataire qui ne peut pas le faire. |
 | Technicien | Personne | Agent de la régie ou d'un prestataire. Consulte ses interventions sur mobile et rédige le rapport. |
 | Logiciel de gestion locative | Système externe | Source du patrimoine et des locataires. Illico lit son export CSV au travers d'une couche anticorruption (voir la modélisation DDD). |

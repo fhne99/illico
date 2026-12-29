@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" width="1000" height="720" font-family="'Segoe UI', 'Open Sans', Arial, sans-serif" role="img" aria-labelledby="titre desc">
+<title id="titre">Illico – context distillation</title>
+<desc id="desc">Les quatre sous-domaines d'Illico placés selon deux axes : la différenciation métier en abscisse, la complexité du modèle en ordonnée. Demandes et interventions est le core domain, en haut à droite : budget élevé. Identité et accès est un generic subdomain, dans la bande de gauche : complexe mais sans valeur différenciante, couvert par des briques existantes. Référentiel et Notifications sont des supporting subdomains, entre les deux : budget modéré.</desc>
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#707070"/></marker><marker id="triangle" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L12 6L0 12z" fill="#ffffff" stroke="#707070" stroke-width="1.2"/></marker><marker id="losange" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto"><path d="M1 5L8 1L15 5L8 9z" fill="#707070"/></marker></defs>
+<rect width="1000" height="720" fill="#ffffff"/>
+<text x="40" y="40" font-size="17" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Context distillation : où mettre l'effort</text>
+<rect x="325.0" y="80" width="615.0" height="520" fill="#ebfbee" stroke="#ced4da"/>
+<rect x="120" y="80" width="205.0" height="520" fill="#f1f3f5" stroke="#ced4da"/>
+<rect x="530.0" y="80" width="410.0" height="390.0" fill="#dbe4ff" stroke="#ced4da"/>
+<text x="132" y="104" font-size="13" font-weight="bold" font-style="normal" fill="#495057" text-anchor="start">GENERIC</text>
+<text x="132" y="122" font-size="11" font-weight="normal" font-style="normal" fill="#495057" text-anchor="start">Budget faible</text>
+<text x="132" y="137" font-size="11" font-weight="normal" font-style="normal" fill="#495057" text-anchor="start">Partenaires externes,</text>
+<text x="132" y="152" font-size="11" font-weight="normal" font-style="normal" fill="#495057" text-anchor="start">briques existantes</text>
+<text x="544.0" y="104" font-size="13" font-weight="bold" font-style="normal" fill="#495057" text-anchor="start">CORE</text>
+<text x="544.0" y="122" font-size="11" font-weight="normal" font-style="normal" fill="#495057" text-anchor="start">Budget élevé</text>
+<text x="544.0" y="137" font-size="11" font-weight="normal" font-style="normal" fill="#495057" text-anchor="start">Métier expérimenté, développeur senior</text>
+<text x="339.0" y="562" font-size="13" font-weight="bold" font-style="normal" fill="#495057" text-anchor="start">SUPPORTING</text>
+<text x="339.0" y="580" font-size="11" font-weight="normal" font-style="normal" fill="#495057" text-anchor="start">Budget modéré · métier et développeur intermédiaires ou juniors</text>
+<line x1="120" y1="600" x2="960" y2="600" stroke="#0b1f33" stroke-width="1.4" marker-end="url(#fleche)"/>
+<line x1="120" y1="600" x2="120" y2="60" stroke="#0b1f33" stroke-width="1.4" marker-end="url(#fleche)"/>
+<text x="530.0" y="640" font-size="12.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Différenciation métier</text>
+<text x="120" y="622" font-size="11" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">faible</text>
+<text x="940" y="622" font-size="11" font-weight="normal" font-style="normal" fill="#404040" text-anchor="end">forte</text>
+<text x="70" y="340.0" font-size="12.5" font-weight="bold" fill="#0b1f33" text-anchor="middle" transform="rotate(-90 70 340.0)">Complexité du modèle</text>
+<text x="110" y="596" font-size="11" font-weight="normal" font-style="normal" fill="#404040" text-anchor="end">faible</text>
+<text x="110" y="92" font-size="11" font-weight="normal" font-style="normal" fill="#404040" text-anchor="end">forte</text>
+<circle cx="640" cy="170" r="9" fill="#08427b" stroke="#ffffff" stroke-width="2"/>
+<text x="656" y="171" font-size="13" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="start">Demandes et interventions</text>
+<text x="656" y="188" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">Saisie multicanal, interventions en</text>
+<text x="656" y="203" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">chaîne, délais, preuve d'intervention</text>
+<circle cx="132" cy="250" r="9" fill="#08427b" stroke="#ffffff" stroke-width="2"/>
+<text x="148" y="251" font-size="13" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="start">Identité et accès</text>
+<text x="148" y="268" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">Connexion forte, rôles,</text>
+<text x="148" y="283" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">cloisonnement, journal</text>
+<text x="148" y="298" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">d'audit</text>
+<circle cx="338" cy="360" r="9" fill="#08427b" stroke="#ffffff" stroke-width="2"/>
+<text x="354" y="361" font-size="13" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="start">Référentiel</text>
+<text x="354" y="378" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">Logements, locataires,</text>
+<text x="354" y="393" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">intervenants, alimentés</text>
+<text x="354" y="408" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">par l'import</text>
+<circle cx="338" cy="470" r="9" fill="#08427b" stroke="#ffffff" stroke-width="2"/>
+<text x="354" y="471" font-size="13" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="start">Notifications</text>
+<text x="354" y="488" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">Avis de passage,</text>
+<text x="354" y="503" font-size="11" font-weight="normal" font-style="normal" fill="#343a40" text-anchor="start">changements de statut</text>
+</svg>

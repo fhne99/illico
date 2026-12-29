@@ -55,7 +55,7 @@
 <text x="150" y="164" font-size="11.5" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">sa demande, reçoit les e-mails</text>
 <circle cx="390" cy="52" r="32" fill="#08427b"/>
 <rect x="280" y="78" width="220" height="112" rx="26" fill="#08427b"/>
-<text x="390" y="108" font-size="15" font-weight="bold" font-style="normal" fill="#ffffff" text-anchor="middle">Agent du bailleur</text>
+<text x="390" y="108" font-size="15" font-weight="bold" font-style="normal" fill="#ffffff" text-anchor="middle">Gestionnaire</text>
 <text x="390" y="125" font-size="10.5" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">[Personne]</text>
 <text x="390" y="148" font-size="11.5" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">Saisit les appels, qualifie,</text>
 <text x="390" y="164" font-size="11.5" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">planifie les interventions</text>

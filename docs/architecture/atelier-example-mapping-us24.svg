@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1434 634" width="1434" height="634" font-family="'Segoe UI', 'Open Sans', Arial, sans-serif" role="img" aria-labelledby="titre desc">
+<title id="titre">Illico – Example Mapping de US-24 : délais selon l'urgence</title>
+<desc id="desc">Example Mapping de US-24. Trois règles : un délai paramétrable par niveau d'urgence ; un délai qui court à partir de la qualification ; une alerte en tête du tableau pour les demandes en retard. Huit exemples en Given / When / Then. Quatre questions en suspens, dont l'écart entre 30 jours et 15 jours ouvrés pour une demande courante et la prise en compte des jours fériés.</desc>
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#707070"/></marker><marker id="triangle" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L12 6L0 12z" fill="#ffffff" stroke="#707070" stroke-width="1.2"/></marker><marker id="losange" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto"><path d="M1 5L8 1L15 5L8 9z" fill="#707070"/></marker></defs>
+<rect width="1434" height="634" fill="#ffffff"/>
+<text x="30" y="32" font-size="17" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Example Mapping de US-24 : délais selon l'urgence</text>
+<text x="30" y="52" font-size="11.5" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">Une story (jaune), ses règles (bleu), un ou plusieurs exemples par règle en Given / When / Then (vert), les questions en suspens (rouge)</text>
+<rect x="30" y="72" width="1374" height="32" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="40" y="94" font-size="12.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">US-24 Délais selon l'urgence · En tant que responsable du service technique, je veux que chaque demande ait un délai selon son urgence afin que les urgences ne soient jamais oubliées.</text>
+<rect x="30" y="170" width="330" height="32" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="40" y="192" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Chaque niveau d'urgence a un délai paramétrable</text>
+<rect x="42" y="214" width="318" height="80" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="52" y="236" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> le délai « immédiate » est de 24 h</text>
+<text x="52" y="252" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> une fuite d&#x27;eau est qualifiée immédiate</text>
+<text x="52" y="268" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">lundi à 10 h</text>
+<text x="52" y="284" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> l&#x27;échéance est mardi à 10 h</text>
+<rect x="42" y="306" width="318" height="80" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="52" y="328" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> le délai « urgente » est de 72 h</text>
+<text x="52" y="344" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> le plafond taché est qualifié urgent</text>
+<text x="52" y="360" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">lundi à 10 h</text>
+<text x="52" y="376" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> l&#x27;échéance est jeudi à 10 h</text>
+<rect x="42" y="398" width="318" height="96" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="52" y="420" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> le responsable passe le délai</text>
+<text x="52" y="436" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">« urgente » de 72 h à 48 h</text>
+<text x="52" y="452" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> une demande est qualifiée urgente lundi à</text>
+<text x="52" y="468" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">10 h</text>
+<text x="52" y="484" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> l&#x27;échéance est mercredi à 10 h</text>
+<rect x="382" y="170" width="330" height="32" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="392" y="192" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Le délai court à partir de la qualification</text>
+<rect x="394" y="214" width="318" height="64" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="404" y="236" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> une demande saisie lundi à 10 h</text>
+<text x="404" y="252" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> elle est qualifiée urgente mardi à 9 h</text>
+<text x="404" y="268" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> l&#x27;échéance est vendredi à 9 h</text>
+<rect x="394" y="290" width="318" height="80" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="404" y="312" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> une demande déjà qualifiée urgente</text>
+<text x="404" y="328" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> elle est requalifiée urgente, sans</text>
+<text x="404" y="344" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">changer d'urgence</text>
+<text x="404" y="360" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> son échéance ne bouge pas</text>
+<rect x="734" y="170" width="330" height="48" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="744" y="192" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Une demande en retard apparaît en alerte, en</text>
+<text x="744" y="208" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">tête du tableau</text>
+<rect x="746" y="230" width="318" height="80" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="756" y="252" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> une demande non close dont l&#x27;échéance</text>
+<text x="756" y="268" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">était hier à 18 h</text>
+<text x="756" y="284" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> le gestionnaire ouvre le tableau</text>
+<text x="756" y="300" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> elle est en tête, signalée « en retard »</text>
+<rect x="746" y="322" width="318" height="80" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="756" y="344" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> deux demandes en retard, de 3 jours et</text>
+<text x="756" y="360" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">de 1 jour</text>
+<text x="756" y="376" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> le gestionnaire ouvre le tableau</text>
+<text x="756" y="392" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> celle de 3 jours est la première</text>
+<rect x="746" y="414" width="318" height="64" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="756" y="436" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> une demande close après son échéance</text>
+<text x="756" y="452" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> le gestionnaire ouvre le tableau</text>
+<text x="756" y="468" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> elle n&#x27;est pas en alerte</text>
+<text x="1104" y="160" font-size="12" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Questions en suspens</text>
+<rect x="1104" y="170" width="300" height="64" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="1114" y="192" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Demande courante : « 30 jours » (critère de</text>
+<text x="1114" y="208" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">la story) ou « 15 jours ouvrés » (règle du</text>
+<text x="1114" y="224" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">modèle) ?</text>
+<rect x="1104" y="246" width="300" height="48" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="1114" y="268" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Les jours fériés comptent-ils dans les</text>
+<text x="1114" y="284" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">délais ?</text>
+<rect x="1104" y="306" width="300" height="48" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="1114" y="328" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Si un délai change, les demandes en cours</text>
+<text x="1114" y="344" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">gardent-elles leur échéance ?</text>
+<rect x="1104" y="366" width="300" height="48" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="1114" y="388" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Une demande en retard non qualifiée (encore</text>
+<text x="1114" y="404" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">« nouvelle ») est-elle en alerte ?</text>
+<text x="30" y="556" font-size="11.5" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">Trois règles et huit exemples : la story est de bonne taille. Les quatre questions sont à trancher avec le Product Owner avant de terminer la story.</text>
+<rect x="30" y="584" width="18" height="18" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="56" y="598" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">User story</text>
+<rect x="152" y="584" width="18" height="18" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="178" y="598" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Règle (critère d'acceptation)</text>
+<rect x="407" y="584" width="18" height="18" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="433" y="598" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Exemple (Given / When / Then)</text>
+<rect x="662" y="584" width="18" height="18" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="688" y="598" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Question en suspens</text>
+</svg>

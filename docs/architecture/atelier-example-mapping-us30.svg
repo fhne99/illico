@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1434 682" width="1434" height="682" font-family="'Segoe UI', 'Open Sans', Arial, sans-serif" role="img" aria-labelledby="titre desc">
+<title id="titre">Illico – Example Mapping de US-30 : absence du locataire</title>
+<desc id="desc">Example Mapping de US-30. Trois règles : l'absence se signale avec un commentaire ou une photo et l'intervention passe à reprogrammer ; le gestionnaire est alerté ; l'absence est comptée pour le taux d'absence. Six exemples en Given / When / Then. Quatre questions en suspens, dont le terme à retenir entre « à reprogrammer » et « à planifier » et la facturation du déplacement.</desc>
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#707070"/></marker><marker id="triangle" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L12 6L0 12z" fill="#ffffff" stroke="#707070" stroke-width="1.2"/></marker><marker id="losange" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto"><path d="M1 5L8 1L15 5L8 9z" fill="#707070"/></marker></defs>
+<rect width="1434" height="682" fill="#ffffff"/>
+<text x="30" y="32" font-size="17" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Example Mapping de US-30 : absence du locataire</text>
+<text x="30" y="52" font-size="11.5" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">Une story (jaune), ses règles (bleu), un ou plusieurs exemples par règle en Given / When / Then (vert), les questions en suspens (rouge)</text>
+<rect x="30" y="72" width="1374" height="32" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="40" y="94" font-size="12.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">US-30 Gestion de l'absence du locataire · En tant que technicien, je veux signaler que le locataire est absent afin que l'intervention soit reprogrammée.</text>
+<rect x="30" y="170" width="330" height="64" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="40" y="192" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">L'absence se signale avec un commentaire ou une</text>
+<text x="40" y="208" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">photo, et l'intervention passe</text>
+<text x="40" y="224" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">« à reprogrammer »</text>
+<rect x="42" y="246" width="318" height="96" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="52" y="268" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> l&#x27;intervention du plombier est planifiée</text>
+<text x="52" y="284" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">mardi à 9 h</text>
+<text x="52" y="300" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> le plombier signale l&#x27;absence avec le</text>
+<text x="52" y="316" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">commentaire « porte close, pas de réponse »</text>
+<text x="52" y="332" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> l&#x27;intervention passe « à reprogrammer »</text>
+<rect x="42" y="354" width="318" height="80" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="52" y="376" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> la même intervention</text>
+<text x="52" y="392" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> le plombier signale l&#x27;absence avec la</text>
+<text x="52" y="408" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">photo de l'avis de passage laissé sur la porte</text>
+<text x="52" y="424" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> l&#x27;intervention passe « à reprogrammer »</text>
+<rect x="42" y="446" width="318" height="96" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="52" y="468" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> la même intervention</text>
+<text x="52" y="484" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> le plombier signale l&#x27;absence sans</text>
+<text x="52" y="500" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">commentaire ni photo</text>
+<text x="52" y="516" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> le signalement est refusé, avec un</text>
+<text x="52" y="532" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">message qui dit quoi ajouter</text>
+<rect x="382" y="170" width="330" height="32" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="392" y="192" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Le gestionnaire est alerté</text>
+<rect x="394" y="214" width="318" height="80" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="404" y="236" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> une absence signalée mardi à 9 h 20</text>
+<text x="404" y="252" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> M. Bernard ouvre Illico</text>
+<text x="404" y="268" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> il voit l&#x27;alerte : Mme Lemoine absente,</text>
+<text x="404" y="284" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">intervention du plombier à reprogrammer</text>
+<rect x="734" y="170" width="330" height="48" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="744" y="192" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">L'absence est comptée pour l'indicateur de taux</text>
+<text x="744" y="208" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">d'absence</text>
+<rect x="746" y="230" width="318" height="96" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="756" y="252" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> 20 rendez-vous en mars, dont 2 où le</text>
+<text x="756" y="268" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">locataire était absent</text>
+<text x="756" y="284" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> le responsable consulte l&#x27;indicateur de</text>
+<text x="756" y="300" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">mars</text>
+<text x="756" y="316" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> le taux d&#x27;absence est de 10 %</text>
+<rect x="746" y="338" width="318" height="80" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="756" y="360" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Given</tspan> une intervention manquée puis réalisée</text>
+<text x="756" y="376" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">au rendez-vous suivant</text>
+<text x="756" y="392" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">When</tspan> on compte les absences</text>
+<text x="756" y="408" font-size="11.5" fill="#0b1f33"><tspan font-weight="bold">Then</tspan> elle compte 1 absence pour 2 rendez-vous</text>
+<text x="1104" y="160" font-size="12" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Questions en suspens</text>
+<rect x="1104" y="170" width="300" height="64" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="1114" y="192" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">« À reprogrammer » (critère de la story) ou</text>
+<text x="1114" y="208" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">« à planifier » (statut du modèle) : quel</text>
+<text x="1114" y="224" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">terme unique ?</text>
+<rect x="1104" y="246" width="300" height="48" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="1114" y="268" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Le déplacement inutile est-il facturé au</text>
+<text x="1114" y="284" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">locataire ?</text>
+<rect x="1104" y="306" width="300" height="48" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="1114" y="328" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Comment le gestionnaire est-il alerté :</text>
+<text x="1114" y="344" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">dans Illico, par e-mail, les deux ?</text>
+<rect x="1104" y="366" width="300" height="48" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="1114" y="388" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">Le locataire est-il prévenu que son absence</text>
+<text x="1114" y="404" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="start">a été constatée ?</text>
+<text x="30" y="604" font-size="11.5" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">Trois règles et six exemples : la story est de bonne taille. Les quatre questions sont à trancher avec le Product Owner avant de terminer la story.</text>
+<rect x="30" y="632" width="18" height="18" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="56" y="646" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">User story</text>
+<rect x="152" y="632" width="18" height="18" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="178" y="646" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Règle (critère d'acceptation)</text>
+<rect x="407" y="632" width="18" height="18" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="433" y="646" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Exemple (Given / When / Then)</text>
+<rect x="662" y="632" width="18" height="18" rx="3" fill="#ffc9c9" stroke="#868e96"/>
+<text x="688" y="646" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Question en suspens</text>
+</svg>
