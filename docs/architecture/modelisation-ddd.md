@@ -78,8 +78,9 @@ Les questions en suspens sont à trancher avec le Product Owner avant de termine
 | US-30 | Le déplacement inutile est-il facturé au locataire ? | Point chaud de l'Event Storming | En suspens |
 | US-30 | Comment le gestionnaire est-il alerté : dans Illico, par e-mail, les deux ? | Exemple de l'alerte | En suspens |
 | US-30 | Le locataire est-il prévenu que son absence a été constatée ? | Récit 2 du Domain Storytelling | En suspens |
+| US-22, US-24 | Toutes les interventions d'une demande ont-elles la même urgence ? | Revue de l'application, 29 décembre 2026 : la fuite est urgente, le placo et la peinture peuvent attendre | **Tranchée le 29 décembre 2026 : non.** Chaque intervention a sa propre urgence et sa propre échéance ; la demande affiche l'échéance la plus proche de ses interventions non terminées. Les délais restent comptés en jours calendaires (les urgences relèvent de l'astreinte, qui intervient aussi les jours fériés) |
 
-La décision sur les délais ne change pas le code tout de suite : le code applique encore 15 jours ouvrés pour l'urgence normale. Il sera mis en conformité quand US-24 sera terminée, au sprint 3, avec les exemples de l'Example Mapping comme tests ; on ne rouvre pas une story hors de son sprint.
+Les décisions sur les délais ne changent pas le code tout de suite : le code applique encore 15 jours ouvrés pour l'urgence normale, et une seule urgence par demande. Il sera mis en conformité quand US-24 sera terminée, au sprint 3, avec les exemples de l'Example Mapping comme tests ; on ne rouvre pas une story hors de son sprint.
 
 ## 1. Langage omniprésent
 
@@ -111,9 +112,9 @@ Ces termes apparaissent dans plusieurs contextes, avec un sens et un modèle dif
 | Saisie pour le compte | Création d'une demande par un gestionnaire, ou par un responsable de résidence pour un locataire de sa résidence, à la place d'un locataire qui appelle ou se déplace | `Demande.saisirPourLeCompte` |
 | Catégorie | Nature du problème : plomberie, chauffage, électricité, menuiserie… | `Categorie` |
 | Qualification | Vérification d'une demande par un gestionnaire : il confirme ou corrige la catégorie et l'urgence | `Demande.qualifier` |
-| Urgence | Niveau de gravité : immédiate, urgente, normale. Elle fixe le délai | `Urgence` |
+| Urgence | Niveau de gravité : immédiate, urgente, normale. Elle fixe le délai. Décidé le 29 décembre 2026 : chaque intervention a sa propre urgence (la mise en sécurité est urgente, la remise en état peut attendre) | `Urgence`, portée par la demande jusqu'à US-24 |
 | Délai | Durée accordée selon l'urgence : 24 h, 72 h, 30 jours, comptés en jours calendaires | `RegleEcheance` |
-| Échéance | Date limite de résolution : la qualification plus le délai. À ne pas confondre avec le délai, qui est une durée | `Echeance` |
+| Échéance | Date limite : la qualification plus le délai. À ne pas confondre avec le délai, qui est une durée. Chaque intervention a la sienne ; celle de la demande est la plus proche des interventions non terminées | `Echeance` |
 | En retard | Se dit d'une demande non close dont l'échéance est dépassée | `DemandeResume.enRetard` |
 | Doublon | Demande qui signale le même problème qu'une autre, regroupée avec elle | À venir (US-21) |
 | Intervention | Étape de travaux confiée à un corps de métier, au sein d'une demande | `Intervention` |
@@ -246,7 +247,7 @@ Objets ayant une identité propre, qui évoluent dans le temps.
 | Entité | Identité | Ce qui évolue |
 | --- | --- | --- |
 | Demande | Numéro de demande | Statut, catégorie, urgence après qualification, interventions |
-| Intervention | Identifiant, interne à la demande | Statut, créneau, intervenant |
+| Intervention | Identifiant, interne à la demande | Statut, créneau, intervenant ; urgence et échéance à partir de US-24 |
 | Rappel (à venir, US-25) | Identifiant | Fait ou à faire, en retard ou non |
 
 L'intervenant (régie ou prestataire) est une entité du contexte Prestataires, le logement une entité du contexte Patrimoine, et le rapport d'intervention appartient au contexte Preuve d'intervention : le contexte Traitement des demandes ne les connaît que par leurs identifiants (`IntervenantId`, `LogementId`), et le rapport ne connaît l'intervention que par le sien.
@@ -295,7 +296,7 @@ Un invariant est une règle que l'objet respecte en permanence. Ils sont garanti
 | Une demande est dans un seul statut à la fois, et n'en change que par une transition autorisée | `StatutDemande` (pattern State) |
 | Une intervention n'est planifiée qu'après la fin de la précédente | `Demande.planifier` : seule l'intervention courante peut l'être |
 | Une demande n'est close que lorsque toutes ses interventions sont terminées | `StatutDemande` : la clôture n'est possible qu'au statut Terminée |
-| Une demande a toujours une échéance, calculée et jamais saisie | Fabriques de `Demande`, `CalculEcheance` |
+| Une demande a toujours une échéance, calculée et jamais saisie ; à partir de US-24, c'est la plus proche de ses interventions non terminées | Fabriques de `Demande`, `CalculEcheance` |
 | Un créneau commence avant de finir | `Creneau` (création), contrainte `ck_intervention_creneau` en base |
 | Un numéro de demande est unique et au format AAAA-NNNNNN | `NumeroDemande` (création), séquence et contrainte d'unicité en base |
 
