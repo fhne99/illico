@@ -436,35 +436,48 @@ TRADUCTION = "#e4e4e4"
 
 def context_map(dossier):
     d = Diagramme(
-        1020, 690,
+        1090, 780,
         "Illico – context map",
-        "Quatre bounded contexts. Le progiciel de gestion locative alimente le Référentiel au travers d'une couche "
-        "anticorruption. Le Référentiel fournit logements, locataires et intervenants au contexte Demandes et interventions, coeur du "
-        "domaine. Identité et accès lui fournit l'utilisateur et son rôle (Customer / Supplier). Demandes publie des événements écoutés par "
-        "Notifications, qui envoie les e-mails par un adaptateur.",
+        "Six bounded contexts. Le progiciel de gestion locative alimente le Patrimoine au travers d'une couche "
+        "anticorruption. Le Patrimoine fournit logements et locataires, et les Prestataires fournissent les "
+        "intervenants, au contexte Traitement des demandes, coeur du domaine (Customer / Supplier). Les Prestataires "
+        "fournissent aussi à Identité et accès l'entreprise de chaque technicien. Identité et accès fournit "
+        "l'utilisateur et son rôle. Traitement des demandes publie des événements écoutés par Preuve d'intervention "
+        "et par Notifications, qui envoie les e-mails par un adaptateur.",
     )
-    d.texte(40, 40, "Le contexte Demandes est au centre et se protège de l'import externe", 17, True, "#1f1f1f", "start")
-    d.fleche(240, 130, 290, 130)
-    d.fleche(490, 130, 540, 130)
-    d.fleche(650, 180, 650, 260)
-    d.etiquette(760, 212, ["logement, locataire,", "intervenant"], "Customer / Supplier")
-    d.fleche(280, 340, 440, 340)
-    d.etiquette(360, 322, ["utilisateur, rôle"], "Customer / Supplier")
-    d.fleche(600, 420, 600, 500)
-    d.etiquette(680, 456, ["événements"], "Observer")
-    d.fleche(700, 550, 780, 550)
-    d.etiquette(740, 532, ["Adapter"], "[SMTP]")
+    d.texte(40, 40, "Le contexte Traitement des demandes est au centre et se protège de l'import externe", 17, True,
+            "#1f1f1f", "start")
+    # relations
+    d.fleche(530, 140, 580, 140)
+    d.fleche(780, 140, 830, 140)
+    d.fleche(900, 190, 740, 320)
+    d.etiquette(895, 258, ["logement, locataire"], "Customer / Supplier")
+    d.fleche(230, 190, 400, 320)
+    d.etiquette(300, 238, ["intervenant"], "Customer / Supplier")
+    d.fleche(110, 190, 110, 330)
+    d.etiquette(110, 252, ["entreprise", "du technicien"], "Customer / Supplier")
+    d.fleche(260, 400, 400, 400)
+    d.etiquette(330, 382, ["utilisateur, rôle"], "Customer / Supplier")
+    d.fleche(740, 420, 830, 420)
+    d.etiquette(785, 470, ["intervention", "terminée"], "Événements")
+    d.fleche(570, 460, 570, 570)
+    d.etiquette(650, 508, ["changement", "de statut"], "Événements · Observer")
+    d.fleche(670, 620, 780, 620)
+    d.etiquette(725, 602, ["Adapter"], "[SMTP]")
 
-    d.externe(40, 80, 200, 100, "Gestion locative", ["Progiciel du bailleur", "(legacy)"])
-    d.boite(290, 80, 200, 100, "Anticorruption Layer", "[Couche de traduction]", ["Lit, valide, traduit", "l'export CSV"],
+    d.composant(40, 90, 220, 100, "Prestataires", "[Supporting · prestataires]", ["Entreprises, contrats,", "techniciens"])
+    d.externe(330, 90, 200, 100, "Gestion locative", ["Progiciel du bailleur", "(legacy)"])
+    d.boite(580, 90, 200, 100, "Anticorruption Layer", "[Couche de traduction]", ["Lit, valide, traduit", "l'export CSV"],
             fond=TRADUCTION, bord=TRAIT, couleur=FONCE)
-    d.composant(540, 80, 220, 100, "Référentiel", "[Supporting · referentiel]", ["Logements, locataires,", "intervenants"])
-    d.composant(40, 285, 240, 110, "Identité et accès", "[Generic · securite]", ["Comptes, connexion forte,", "rôles, journal"])
-    d.boite(440, 260, 320, 160, "Demandes et interventions", "[Core domain · demandes]",
-            ["Saisie multicanal, qualification,", "interventions en chaîne, délais,", "rappels, rapports, clôture"], epaisseur=3)
-    d.composant(500, 500, 200, 100, "Notifications", "[Supporting · notifications]", ["Informe le locataire"])
-    d.externe(780, 500, 200, 100, "Service de mail", ["SMTP"])
-    d.legende(40, 650, [(SYSTEME, BORD, "Domaine cœur", False), (COMPOSANT, BORD, "Bounded context", False),
+    d.composant(830, 90, 220, 100, "Patrimoine", "[Supporting · patrimoine]", ["Résidences, logements,", "locataires"])
+    d.composant(40, 330, 220, 110, "Identité et accès", "[Generic · securite]", ["Comptes, connexion forte,", "rôles, journal"])
+    d.boite(400, 300, 340, 160, "Traitement des demandes", "[Core domain · demandes]",
+            ["Saisie multicanal, qualification,", "interventions en chaîne, délais,", "rappels, clôture"], epaisseur=3)
+    d.composant(830, 360, 220, 110, "Preuve d'intervention", "[Supporting · preuves]",
+                ["Compte rendu, signature,", "rapport PDF immuable"])
+    d.composant(470, 570, 200, 100, "Notifications", "[Supporting · notifications]", ["Informe le locataire"])
+    d.externe(780, 570, 200, 100, "Service de mail", ["SMTP"])
+    d.legende(40, 740, [(SYSTEME, BORD, "Domaine cœur", False), (COMPOSANT, BORD, "Bounded context", False),
                         (TRADUCTION, TRAIT, "Couche de traduction", False), (EXTERNE, EXTERNE, "Système externe", False)])
     d.enregistrer(dossier / "ddd-context-map.svg")
 
@@ -478,11 +491,11 @@ def distillation(dossier):
     d = Diagramme(
         W, H,
         "Illico – context distillation",
-        "Les quatre sous-domaines d'Illico placés selon deux axes : la différenciation métier en abscisse, la "
-        "complexité du modèle en ordonnée. Demandes et interventions est le core domain, en haut à droite : budget "
+        "Les six sous-domaines d'Illico placés selon deux axes : la différenciation métier en abscisse, la "
+        "complexité du modèle en ordonnée. Traitement des demandes est le core domain, en haut à droite : budget "
         "élevé. Identité et accès est un generic subdomain, dans la bande de gauche : complexe mais sans valeur "
-        "différenciante, couvert par des briques existantes. Référentiel et Notifications sont des supporting "
-        "subdomains, entre les deux : budget modéré.",
+        "différenciante, couvert par des briques existantes. Patrimoine, Prestataires, Notifications et Preuve "
+        "d'intervention sont des supporting subdomains : budget modéré.",
     )
     d.texte(40, 40, "Context distillation : où mettre l'effort", 17, True, "#1f1f1f", "start")
     x0, y0, x1, y1 = 120, 80, 940, 600   # zone du graphique (y croît vers le bas)
@@ -520,10 +533,12 @@ def distillation(dossier):
         for i, ligne in enumerate(detail):
             d.texte(x + 16, y + 18 + i * 15, ligne, 11, couleur="#343a40", ancre="start")
 
-    point(640, 170, "Demandes et interventions", ["Saisie multicanal, interventions en", "chaîne, délais, preuve d'intervention"])
+    point(640, 170, "Traitement des demandes", ["Saisie multicanal, qualification,", "interventions en chaîne, délais"])
     point(132, 250, "Identité et accès", ["Connexion forte, rôles,", "cloisonnement, journal", "d'audit"])
-    point(338, 360, "Référentiel", ["Logements, locataires,", "intervenants, alimentés", "par l'import"])
-    point(338, 470, "Notifications", ["Avis de passage,", "changements de statut"])
+    point(338, 300, "Patrimoine", ["Logements, locataires,", "importés chaque nuit"])
+    point(338, 390, "Prestataires", ["Entreprises, contrats,", "techniciens"])
+    point(338, 480, "Notifications", ["Avis de passage,", "changements de statut"])
+    point(560, 505, "Preuve d'intervention", ["Compte rendu, signature,", "rapport PDF immuable"])
     d.enregistrer(dossier / "ddd-context-distillation.svg")
 
 # =========================================================================

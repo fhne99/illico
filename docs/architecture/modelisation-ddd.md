@@ -121,12 +121,14 @@ Première étape du DDD stratégique : **découper** le domaine en sous-domaines
 
 | Sous-domaine | Type | Fonctions du cadrage | Pourquoi ce type | Budget et ressources |
 | --- | --- | --- | --- | --- |
-| Demandes et interventions | **Core domain** | FP1 Recueillir les demandes, FP2 Coordonner les interventions, FP3 Prouver l'intervention, et le suivi par le locataire (US-14, US-17, US-18 de FP4) | La raison d'être d'Illico : saisie multicanal, interventions en chaîne, délais selon l'urgence, rappels tenus, preuve du passage. Aucune solution du marché ne le couvre (étude comparative du cadrage). La preuve d'intervention en fait partie : les ateliers ont montré qu'une intervention n'existe qu'au sein de sa demande | Élevé : développeuse principale du projet, avec un gestionnaire du bailleur comme expert métier |
-| Notifications | **Supporting subdomain** | FP4 Informer le locataire : changements de statut (US-15), rappel la veille (US-16), avis de passage | Indispensable pour informer, mais simple : choisir le canal selon la préférence du locataire et envoyer le message | Modéré : Thomas (développeur junior), avec Léa (UX) pour les messages |
-| Référentiel | **Supporting subdomain** | FS2 Administrer le référentiel : import des logements et locataires (US-06), entreprises prestataires (US-08) | Nécessaire aux demandes, sans valeur différenciante : les logements et les locataires viennent du logiciel de gestion locative, les intervenants sont une simple liste administrée | Modéré : Thomas, avec relecture |
+| Traitement des demandes | **Core domain** | FP1 Recueillir les demandes, FP2 Coordonner les interventions, la vie des interventions sur le terrain (US-26, US-27, US-30 de FP3) et le suivi par le locataire (US-14, US-17, US-18 de FP4) | La raison d'être d'Illico : saisie multicanal, interventions en chaîne, délais selon l'urgence, rappels tenus. Aucune solution du marché ne le couvre (étude comparative du cadrage). Les interventions en font partie : les ateliers ont montré qu'une intervention n'existe qu'au sein de sa demande | Élevé : développeuse principale du projet, avec un gestionnaire du bailleur comme expert métier |
+| Preuve d'intervention | **Supporting subdomain** | FP3 Prouver l'intervention : compte rendu (US-28), signature du locataire (US-29), rapport PDF (US-31) | Son propre langage (compte rendu, signature, preuve) et une règle forte : un rapport signé ne se modifie plus. Important pour le bailleur en cas de litige, mais un document signé et horodaté est un besoin assez standard | Modéré : Thomas (développeur junior), avec relecture |
+| Notifications | **Supporting subdomain** | FP4 Informer le locataire : changements de statut (US-15), rappel la veille (US-16), avis de passage | Indispensable pour informer, mais simple : choisir le canal selon la préférence du locataire et envoyer le message | Modéré : Thomas, avec Léa (UX) pour les messages |
+| Patrimoine | **Supporting subdomain** | FS2 Administrer le référentiel : import nocturne des logements et des locataires (US-06) | Nécessaire aux demandes, sans valeur différenciante. Les données viennent du logiciel de gestion locative, qui en reste la source : Illico les importe et ne les modifie pas | Modéré : Thomas, avec relecture |
+| Prestataires | **Supporting subdomain** | FS2 Administrer le référentiel : entreprises prestataires (US-08) | Une liste administrée dans Illico, qui en est la source : entreprises, contrats, corps de métier, techniciens. Elle sert aussi au cloisonnement par prestataire (US-03) | Modéré : Thomas |
 | Identité et accès | **Generic subdomain** | FS1 Sécuriser l'accès et les données (US-01 à US-05), gestion des utilisateurs (US-07) | Un besoin standard, résolu par des pratiques reconnues : authentification forte, rôles, cloisonnement, journal d'audit | Faible : briques existantes (Spring Security, Argon2 de Bouncy Castle), revue de sécurité |
 
-![Context distillation d'Illico : Demandes et interventions dans le core domain, Identité et accès dans le generic subdomain, Référentiel et Notifications dans les supporting subdomains.](ddd-context-distillation.svg)
+![Context distillation d'Illico : Traitement des demandes dans le core domain, Identité et accès dans le generic subdomain, Patrimoine, Prestataires, Notifications et Preuve d'intervention dans les supporting subdomains.](ddd-context-distillation.svg)
 
 Le schéma reprend la grille du cours : la différenciation métier en abscisse, la complexité du modèle en ordonnée. Le generic subdomain occupe une bande à gauche : ce qui ne différencie pas Illico, quelle que soit sa complexité, est couvert par des briques existantes. Le core domain, complexe et différenciant, est en haut à droite : il reçoit le budget et les meilleures ressources. Les supporting subdomains, entre les deux, reçoivent un budget modéré.
 
@@ -136,28 +138,33 @@ Le schéma reprend la grille du cours : la différenciation métier en abscisse,
 
 ## 3. Bounded contexts et context map
 
-Illico est découpé en quatre bounded contexts, chacun avec son propre modèle et son propre module dans le code ; le contexte Demandes, cœur du domaine, ne dépend d'aucun format extérieur.
+Illico est découpé en six bounded contexts, chacun avec son propre modèle et son propre module dans le code ; le contexte Traitement des demandes, cœur du domaine, ne dépend d'aucun format extérieur.
 
-![Context map d'Illico : le progiciel de gestion locative alimente le Référentiel au travers d'une couche anticorruption ; le Référentiel et Identité et accès fournissent le contexte Demandes et interventions, qui publie des événements écoutés par Notifications.](ddd-context-map.svg)
+![Context map d'Illico : le progiciel de gestion locative alimente le Patrimoine au travers d'une couche anticorruption ; le Patrimoine, les Prestataires et Identité et accès fournissent le contexte Traitement des demandes, qui publie des événements écoutés par Preuve d'intervention et par Notifications.](ddd-context-map.svg)
 
 | Bounded context | Type | Module du code | Responsabilité |
 | --- | --- | --- | --- |
-| Demandes et interventions | Core | `demandes` | Cycle de vie d'une demande, de la saisie à la clôture |
-| Référentiel | Supporting | `referentiel` | Résidences, logements, parties communes, locataires, intervenants |
+| Traitement des demandes | Core | `demandes` | Cycle de vie d'une demande et de ses interventions, de la saisie à la clôture |
+| Preuve d'intervention | Supporting | `preuves` | Compte rendu, signature du locataire, rapport PDF ; un rapport signé ne se modifie plus |
+| Patrimoine | Supporting | `patrimoine` | Résidences, logements, parties communes, locataires, importés du logiciel de gestion locative |
+| Prestataires | Supporting | `prestataires` | Entreprises, contrats, corps de métier, techniciens |
 | Notifications | Supporting | `notifications` | Informer le locataire selon sa préférence de contact |
 | Identité et accès | Generic | `securite` | Comptes, connexion forte, rôles, journal de sécurité |
 
 ### Les relations (patterns de context map)
 
-- **Référentiel → Demandes : Customer / Supplier.** Le Référentiel fournit les logements, les locataires et les intervenants ; le contexte Demandes ne conserve que leurs identifiants et les informations utiles à l'intervention (adresse, accès), sans dépendre du modèle complet.
-- **Gestion locative → Référentiel : Anticorruption Layer.** Le progiciel de l'éditeur est un système externe, de type legacy, dont le format peut changer. La couche anticorruption lit son export CSV, le valide et le traduit dans le langage d'Illico. Un changement de format n'affecte que cette couche (risque R2 du registre des risques).
-- **Demandes → Notifications : événements.** Le contexte Demandes publie des événements (« statut changé ») sans connaître ceux qui les reçoivent ; le contexte Notifications les écoute (pattern Observer).
-- **Identité et accès → Demandes (et les autres contextes) : Customer / Supplier.** Identité et accès fournit l'utilisateur connecté, réduit à son identifiant et à son rôle ; les autres contextes s'appuient sur ce que ce contexte expose, sans partager son modèle ni accéder aux données d'authentification. Ce n'est pas un Shared Kernel : aucune partie du modèle n'est co-détenue.
+- **Patrimoine → Traitement des demandes : Customer / Supplier.** Le Patrimoine fournit les logements et les locataires ; le contexte Traitement des demandes ne conserve que leurs identifiants et les informations utiles à l'intervention (adresse, accès), sans dépendre du modèle complet.
+- **Gestion locative → Patrimoine : Anticorruption Layer.** Le progiciel de l'éditeur est un système externe, de type legacy, dont le format peut changer. La couche anticorruption lit son export CSV, le valide et le traduit dans le langage d'Illico. Un changement de format n'affecte que cette couche (risque R2 du registre des risques).
+- **Prestataires → Traitement des demandes : Customer / Supplier.** Les Prestataires fournissent les intervenants ; une intervention ne connaît son intervenant que par son identifiant (`IntervenantId`).
+- **Prestataires → Identité et accès : Customer / Supplier.** Chaque compte de technicien est rattaché à son entreprise, ce qui permet le cloisonnement par prestataire (US-03).
+- **Traitement des demandes → Preuve d'intervention : événements.** Quand une intervention est terminée, le contexte Traitement des demandes le publie ; Preuve d'intervention prépare alors le compte rendu à signer. Il ne connaît l'intervention que par son identifiant, et ne modifie jamais la demande.
+- **Traitement des demandes → Notifications : événements.** Le contexte Traitement des demandes publie des événements (« statut changé ») sans connaître ceux qui les reçoivent ; le contexte Notifications les écoute (pattern Observer).
+- **Identité et accès → Traitement des demandes (et les autres contextes) : Customer / Supplier.** Identité et accès fournit l'utilisateur connecté, réduit à son identifiant et à son rôle ; les autres contextes s'appuient sur ce que ce contexte expose, sans partager son modèle ni accéder aux données d'authentification. Ce n'est pas un Shared Kernel : aucune partie du modèle n'est co-détenue.
 - **Notifications → Service de mail : adaptateur.** L'envoi passe par une interface du domaine, implémentée par un adaptateur SMTP (ADR-0002).
 
 Ce découpage est vérifié par les tests d'architecture : aucun cycle entre modules, et un domaine indépendant de la technique (ADR-0001).
 
-## 4. Modèle tactique du contexte Demandes et interventions
+## 4. Modèle tactique du contexte Traitement des demandes
 
 Le modèle s'organise autour d'un agrégat principal, `Demande`, dont la racine garantit les règles métier : on ne clôture pas une demande tant qu'une intervention reste ouverte, et on ne planifie une intervention que lorsque la précédente est terminée.
 
@@ -171,7 +178,7 @@ Objets ayant une identité propre, qui évoluent dans le temps.
 | Intervention | Identifiant, interne à la demande | Statut, créneau, intervenant, rapport |
 | Rappel | Identifiant | Fait ou à faire, en retard ou non |
 
-L'intervenant (régie ou prestataire) est une entité du contexte Référentiel : le contexte Demandes ne le connaît que par son identifiant (`IntervenantId`), comme le logement (`LogementId`).
+L'intervenant (régie ou prestataire) est une entité du contexte Prestataires, et le logement une entité du contexte Patrimoine : le contexte Traitement des demandes ne les connaît que par leurs identifiants (`IntervenantId`, `LogementId`).
 
 ### Value objects
 
@@ -269,8 +276,8 @@ Ces patterns ne sont pas écrits à la main, mais leur présence est assumée et
 
 ### Ce que ce modèle change dans le dépôt
 
-- **Nouveaux modules** `demandes`, `referentiel` et `notifications`, chacun découpé en `api`, `application`, `domain`, `infrastructure`, comme le module `securite` existant (ADR-0001).
-- **Nouvelles règles ArchUnit** : le module `demandes` ne dépend ni de `notifications` ni de l'infrastructure d'un autre module ; les autres modules n'accèdent qu'aux identifiants exposés par `referentiel`.
+- **Nouveaux modules** `demandes`, `patrimoine`, `prestataires`, `preuves` et `notifications`, chacun découpé en `api`, `application`, `domain`, `infrastructure`, comme le module `securite` existant (ADR-0001).
+- **Nouvelles règles ArchUnit** : le module `demandes` ne dépend ni de `notifications` ni de l'infrastructure d'un autre module ; les autres modules n'accèdent qu'aux identifiants exposés par `patrimoine` et `prestataires`.
 - **Un repository par agrégat**, et aucun repository pour `Intervention`.
 - **ADR-0007** : consigne le choix de la modélisation DDD et du découpage en bounded contexts.
 - **Refactoring** : extraire `IdentifiantNormalise` de l'entité `Utilisateur`, ce qui retire une règle de normalisation de l'entité et la rend testable seule.
