@@ -1,6 +1,7 @@
-# Environnement de développement local d'Illico.
-#   docker compose up -d                      -> base, stockage objet, mails
-#   docker compose --profile qualite up -d    -> ajoute SonarQube
+# Environnement local d'Illico.
+#   docker compose up -d                                  -> base, stockage objet, mails (développement)
+#   docker compose --profile application up -d --build    -> ajoute l'API et l'application : http://localhost:8000
+#   docker compose --profile qualite up -d                -> ajoute SonarQube
 services:
   postgres:
     image: postgres:17-alpine            # même version qu'en test (Testcontainers) et en production
@@ -12,6 +13,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    healthcheck:                         # l'API attend que la base accepte les connexions
+      test: ["CMD-SHELL", "pg_isready -U illico -d illico"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   stockage:
     # Stockage objet compatible S3 (remplace MinIO, dont les images ne sont plus publiées)
@@ -28,6 +34,33 @@ services:
     ports:
       - "1025:1025"   # SMTP
       - "8025:8025"   # interface web : http://localhost:8025
+
+  api:
+    # API Spring Boot, construite depuis backend/Dockerfile
+    build: ./backend
+    profiles: ["application"]
+    environment:
+      ILLICO_DB_URL: jdbc:postgresql://postgres:5432/illico
+      ILLICO_DB_USER: illico
+      ILLICO_DB_PASSWORD: illico_dev   # mot de passe de développement uniquement
+      ILLICO_SMTP_HOST: mails
+      ILLICO_SMTP_PORT: "1025"
+      ILLICO_ENVIRONNEMENT: local
+      SPRING_PROFILES_ACTIVE: dev      # crée le compte de démonstration, affiché dans les journaux de l'API
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mails:
+        condition: service_started
+
+  application:
+    # Application Angular servie par nginx, qui transmet /api à l'API
+    build: ./frontend
+    profiles: ["application"]
+    ports:
+      - "8000:8080"   # http://localhost:8000
+    depends_on:
+      - api
 
   sonarqube:
     image: sonarqube:community
