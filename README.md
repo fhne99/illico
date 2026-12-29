@@ -26,7 +26,8 @@ docker compose --profile application up -d --build
 L'application est sur http://localhost:8000. Le compte de démonstration (gestionnaire) s'affiche dans les journaux de l'API :
 
 ```bash
-docker compose logs api | grep -A6 "Compte de démonstration"
+docker compose logs api | grep -B2 -A6 "demo@illico.local"                  # Linux, macOS
+docker compose logs api | Select-String -Context 2,6 "demo@illico.local"   # Windows (PowerShell)
 ```
 
 Pour développer, lancer les tests ou configurer l'application : voir le [manuel technique](docs/manuel-technique.md).
