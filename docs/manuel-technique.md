@@ -37,7 +37,8 @@ L'application est servie sur http://localhost:8000 ; elle transmet les appels `/
 L'API démarre avec le profil `dev`, qui crée un **compte de démonstration** (gestionnaire). Son identifiant, un mot de passe nouveau à chaque démarrage et la clé du second facteur s'affichent dans les journaux de l'API :
 
 ```bash
-docker compose logs api | grep -A6 "Compte de démonstration"
+docker compose logs api | grep -B2 -A6 "demo@illico.local"                  # Linux, macOS
+docker compose logs api | Select-String -Context 2,6 "demo@illico.local"   # Windows (PowerShell)
 ```
 
 Saisissez la clé une fois dans l'application d'authentification ; elle est conservée d'un démarrage à l'autre.
