@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1744" width="1300" height="1744" font-family="'Segoe UI', 'Open Sans', Arial, sans-serif" role="img" aria-labelledby="titre desc">
+<title id="titre">Illico – séquence de la connexion en deux étapes</title>
+<desc id="desc">Au démarrage, l'application récupère un cookie XSRF-TOKEN. La première étape envoie identifiant et mot de passe ; l'API vérifie le jeton CSRF, puis le mot de passe avec Argon2id, change l'identifiant de session et mémorise l'étape pendant cinq minutes. La seconde étape vérifie le code TOTP, refuse un code déjà utilisé, change à nouveau l'identifiant de session et ouvre la session. L'application charge enfin le profil et affiche l'espace connecté.</desc>
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#707070"/></marker><marker id="triangle" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L12 6L0 12z" fill="#ffffff" stroke="#707070" stroke-width="1.2"/></marker><marker id="losange" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto"><path d="M1 5L8 1L15 5L8 9z" fill="#707070"/></marker></defs>
+<defs><marker id="pleine" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#404040"/></marker></defs>
+<rect width="1300" height="1744" fill="#ffffff"/>
+<text x="40" y="30" font-size="17" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Connexion en deux étapes</text>
+<text x="40" y="50" font-size="11.5" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">Entre l'application et l'API, le serveur web relaie /api : une seule origine, condition des cookies SameSite=Strict (ADR-0003).</text>
+<line x1="110" y1="130" x2="110" y2="1714" stroke="#707070" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="320" y1="130" x2="320" y2="1714" stroke="#707070" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="535" y1="130" x2="535" y2="1714" stroke="#707070" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="750" y1="130" x2="750" y2="1714" stroke="#707070" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="965" y1="130" x2="965" y2="1714" stroke="#707070" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="1180" y1="130" x2="1180" y2="1714" stroke="#707070" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="12" y="70" width="196" height="60" rx="6" fill="#08427b" stroke="#0b4884" stroke-width="1.2"/>
+<text x="110" y="95" font-size="12.5" font-weight="bold" font-style="normal" fill="#ffffff" text-anchor="middle">Utilisatrice</text>
+<text x="110" y="113" font-size="10" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">[Personne]</text>
+<rect x="222" y="70" width="196" height="60" rx="6" fill="#1168bd" stroke="#0b4884" stroke-width="1.2"/>
+<text x="320" y="95" font-size="12.5" font-weight="bold" font-style="normal" fill="#ffffff" text-anchor="middle">Application monopage</text>
+<text x="320" y="113" font-size="10" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">[Angular]</text>
+<rect x="437" y="70" width="196" height="60" rx="6" fill="#85bbf0" stroke="#0b4884" stroke-width="1.2"/>
+<text x="535" y="95" font-size="12.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Filtres de sécurité</text>
+<text x="535" y="113" font-size="10" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">[Spring Security]</text>
+<rect x="652" y="70" width="196" height="60" rx="6" fill="#85bbf0" stroke="#0b4884" stroke-width="1.2"/>
+<text x="750" y="95" font-size="12.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">AuthentificationController</text>
+<text x="750" y="113" font-size="10" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">[Spring MVC]</text>
+<rect x="867" y="70" width="196" height="60" rx="6" fill="#85bbf0" stroke="#0b4884" stroke-width="1.2"/>
+<text x="965" y="95" font-size="12.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">ConnexionService</text>
+<text x="965" y="113" font-size="10" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">[Spring, @Transactional]</text>
+<rect x="1082" y="70" width="196" height="60" rx="6" fill="#1168bd" stroke="#0b4884" stroke-width="1.2"/>
+<text x="1180" y="95" font-size="12.5" font-weight="bold" font-style="normal" fill="#ffffff" text-anchor="middle">Base de données</text>
+<text x="1180" y="113" font-size="10" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">[PostgreSQL]</text>
+<rect x="20" y="156" width="1260" height="26" fill="#eef3f8"/>
+<text x="30" y="174" font-size="12.5" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">1. Au chargement de l'application</text>
+<line x1="320" y1="224" x2="750" y2="224" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="473.3" y="204" width="123.39999999999999" height="16" fill="#ffffff"/>
+<text x="535.0" y="216" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">GET /api/auth/csrf</text>
+<line x1="750" y1="266" x2="320" y2="266" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="363.05" y="246" width="343.9" height="16" fill="#ffffff"/>
+<text x="535.0" y="258" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">200 · Set-Cookie : XSRF-TOKEN (lisible par le script)</text>
+<rect x="20" y="280" width="1260" height="26" fill="#eef3f8"/>
+<text x="30" y="298" font-size="12.5" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">2. Identifiant et mot de passe</text>
+<line x1="110" y1="348" x2="320" y2="348" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="131.25" y="328" width="167.5" height="16" fill="#ffffff"/>
+<text x="215.0" y="340" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">identifiant, mot de passe</text>
+<line x1="320" y1="406" x2="535" y2="406" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="346.9" y="370" width="161.2" height="16" fill="#ffffff"/>
+<text x="427.5" y="382" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">POST /api/auth/connexion</text>
+<rect x="359.5" y="386" width="136.0" height="16" fill="#ffffff"/>
+<text x="427.5" y="398" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">en-tête X-XSRF-TOKEN</text>
+<rect x="395.0" y="420" width="280.0" height="44" rx="4" fill="#fff8db" stroke="#b49b3c"/>
+<text x="535.0" y="438" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">Compare l'en-tête au cookie XSRF-TOKEN :</text>
+<text x="535.0" y="454" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">403 s'ils diffèrent (protection CSRF)</text>
+<line x1="535" y1="504" x2="750" y2="504" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="580.8" y="484" width="123.39999999999999" height="16" fill="#ffffff"/>
+<text x="642.5" y="496" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">connexion(demande)</text>
+<line x1="750" y1="546" x2="965" y2="546" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="732.8" y="526" width="249.4" height="16" fill="#ffffff"/>
+<text x="857.5" y="538" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">verifierMotDePasse(identifiant, …, ip)</text>
+<line x1="965" y1="588" x2="1180" y2="588" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="944.65" y="568" width="255.7" height="16" fill="#ffffff"/>
+<text x="1072.5" y="580" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">findByIdentifiant(IdentifiantNormalise)</text>
+<line x1="1180" y1="630" x2="965" y2="630" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="1020.25" y="610" width="104.5" height="16" fill="#ffffff"/>
+<text x="1072.5" y="622" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">compte, ou rien</text>
+<rect x="766.5" y="644" width="397.0" height="44" rx="4" fill="#fff8db" stroke="#b49b3c"/>
+<text x="965.0" y="662" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">Argon2id, toujours calculé (empreinte factice si le compte</text>
+<text x="965.0" y="678" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">est inconnu) · échec : journal, compteur, verrou à 5</text>
+<line x1="965" y1="728" x2="750" y2="728" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="758.0" y="708" width="199.0" height="16" fill="#ffffff"/>
+<text x="857.5" y="720" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">identifiant du compte, ou vide</text>
+<rect x="619.75" y="742" width="260.5" height="44" rx="4" fill="#fff8db" stroke="#b49b3c"/>
+<text x="750.0" y="760" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">changeSessionId() · en session :</text>
+<text x="750.0" y="776" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">EtapeMotDePasseValidee, valable 5 min</text>
+<line x1="750" y1="842" x2="320" y2="842" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="369.35" y="806" width="331.3" height="16" fill="#ffffff"/>
+<text x="535.0" y="818" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">200 SECOND_FACTEUR_REQUIS · Set-Cookie : JSESSIONID</text>
+<rect x="419.75" y="822" width="230.5" height="16" fill="#ffffff"/>
+<text x="535.0" y="834" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">(HttpOnly, Secure, SameSite=Strict)</text>
+<rect x="202.75" y="856" width="234.5" height="44" rx="4" fill="#fff8db" stroke="#b49b3c"/>
+<text x="320.0" y="874" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">Refus : 401 et message générique,</text>
+<text x="320.0" y="890" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">sans dire ce qui était faux</text>
+<rect x="20" y="912" width="1260" height="26" fill="#eef3f8"/>
+<text x="30" y="930" font-size="12.5" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">3. Code de l'application d'authentification</text>
+<line x1="110" y1="980" x2="320" y2="980" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="156.45" y="960" width="117.1" height="16" fill="#ffffff"/>
+<text x="215.0" y="972" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">code à 6 chiffres</text>
+<line x1="320" y1="1038" x2="535" y2="1038" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="331.15" y="1002" width="192.7" height="16" fill="#ffffff"/>
+<text x="427.5" y="1014" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">POST /api/auth/second-facteur</text>
+<rect x="321.7" y="1018" width="211.6" height="16" fill="#ffffff"/>
+<text x="427.5" y="1030" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">X-XSRF-TOKEN + cookie de session</text>
+<line x1="535" y1="1080" x2="750" y2="1080" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="568.2" y="1060" width="148.6" height="16" fill="#ffffff"/>
+<text x="642.5" y="1072" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">secondFacteur(demande)</text>
+<line x1="750" y1="1122" x2="965" y2="1122" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="732.8" y="1102" width="249.4" height="16" fill="#ffffff"/>
+<text x="857.5" y="1114" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">verifierSecondFacteur(étape, code, ip)</text>
+<line x1="965" y1="1164" x2="1180" y2="1164" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="995.05" y="1144" width="154.9" height="16" fill="#ffffff"/>
+<text x="1072.5" y="1156" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">findById(utilisateurId)</text>
+<line x1="1180" y1="1206" x2="965" y2="1206" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="1048.6" y="1186" width="47.8" height="16" fill="#ffffff"/>
+<text x="1072.5" y="1198" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">compte</text>
+<rect x="847.75" y="1220" width="234.5" height="44" rx="4" fill="#fff8db" stroke="#b49b3c"/>
+<text x="965.0" y="1238" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">TOTP RFC 6238, tolérance ± 30 s ·</text>
+<text x="965.0" y="1254" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">un code déjà utilisé est refusé</text>
+<line x1="965" y1="1304" x2="1180" y2="1304" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="954.1" y="1284" width="236.79999999999998" height="16" fill="#ffffff"/>
+<text x="1072.5" y="1296" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">dernier pas TOTP, connexion, journal</text>
+<line x1="965" y1="1346" x2="750" y2="1346" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="792.65" y="1326" width="129.7" height="16" fill="#ffffff"/>
+<text x="857.5" y="1338" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">UtilisateurConnecte</text>
+<rect x="639.25" y="1360" width="221.5" height="44" rx="4" fill="#fff8db" stroke="#b49b3c"/>
+<text x="750.0" y="1378" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">changeSessionId() · contexte de</text>
+<text x="750.0" y="1394" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">sécurité enregistré en session</text>
+<line x1="750" y1="1444" x2="320" y2="1444" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="492.2" y="1424" width="85.6" height="16" fill="#ffffff"/>
+<text x="535.0" y="1436" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">200 CONNECTE</text>
+<rect x="20" y="1458" width="1260" height="26" fill="#eef3f8"/>
+<text x="30" y="1476" font-size="12.5" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">4. Chargement du profil</text>
+<line x1="320" y1="1526" x2="750" y2="1526" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<rect x="476.45" y="1506" width="117.1" height="16" fill="#ffffff"/>
+<text x="535.0" y="1518" font-size="11" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="middle">GET /api/auth/moi</text>
+<line x1="750" y1="1568" x2="320" y2="1568" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="463.85" y="1548" width="142.29999999999998" height="16" fill="#ffffff"/>
+<text x="535.0" y="1560" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">{ identifiant, rôle }</text>
+<rect x="228.75" y="1582" width="182.5" height="44" rx="4" fill="#fff8db" stroke="#b49b3c"/>
+<text x="320.0" y="1600" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">profil mémorisé (signal),</text>
+<text x="320.0" y="1616" font-size="11" font-weight="normal" font-style="normal" fill="#3d3416" text-anchor="middle">navigation vers /espace</text>
+<line x1="320" y1="1666" x2="110" y2="1666" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<rect x="165.9" y="1646" width="98.2" height="16" fill="#ffffff"/>
+<text x="215.0" y="1658" font-size="11" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="middle">« Mon espace »</text>
+<path d="M40 1722 L90 1722" fill="none" stroke="#707070" stroke-width="1.4"/>
+<line x1="40" y1="1722" x2="90" y2="1722" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>
+<text x="100" y="1726" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Appel</text>
+<line x1="170" y1="1722" x2="220" y2="1722" stroke="#707070" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>
+<text x="230" y="1726" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Réponse</text>
+<rect x="310" y="1713" width="18" height="16" rx="3" fill="#fff8db" stroke="#b49b3c"/>
+<text x="336" y="1726" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Traitement interne</text>
+</svg>

@@ -10,7 +10,7 @@ Ce diagramme ouvre la boîte Illico du niveau 1 et montre les applications et le
 | --- | --- | --- |
 | Serveur web | Nginx | Livre les fichiers de l'application monopage et relaie `/api` vers l'API. Le navigateur ne voit qu'une seule origine, ce qui permet des cookies de session `SameSite=Strict` (ADR-0003). |
 | Application monopage | Angular 22, PWA | Interface de tous les profils, dans le navigateur ou installée sur mobile pour les techniciens. Ne contient aucune règle métier. |
-| API | Java 25, Spring Boot 4 | Règles métier (modules `demandes`, `patrimoine`, `notifications`, `securite`), authentification à deux facteurs, import nocturne. |
+| API | Java 25, Spring Boot 4 | Règles métier (modules `demandes`, `patrimoine`, `prestataires`, `preuves`, `notifications`, `securite`), authentification à deux facteurs, import nocturne. |
 | Base de données | PostgreSQL 17 | Demandes, patrimoine, comptes, journal des événements de sécurité (ADR-0005). |
 | Stockage de fichiers | SeaweedFS, API S3 | Photos jointes aux demandes et rapports d'intervention (ADR-0004). |
 

@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1710" width="1720" height="1710" font-family="'Segoe UI', 'Open Sans', Arial, sans-serif" role="img" aria-labelledby="titre desc">
+<title id="titre">Illico – Event Storming du scénario du plafond</title>
+<desc id="desc">Event Storming au niveau conception logicielle. Chaque commande, décidée par un acteur, est reçue par un agrégat qui produit un événement ; les policies disent ce qui doit suivre et les read models éclairent les décisions. L'agrégat Demande reçoit toutes les commandes du cycle de vie ; l'agrégat Rappel reçoit les rappels promis ; la locataire signale le problème par téléphone ou en ligne, et donne son avis après la clôture ; le service de mail est un système externe. La frise chronologique est repliée sur plusieurs lignes ; deux chemins alternatifs, le rappel promis et la locataire absente, sont collés sous l'élément d'où ils partent. Six points chauds restent à trancher.</desc>
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#707070"/></marker><marker id="triangle" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L12 6L0 12z" fill="#ffffff" stroke="#707070" stroke-width="1.2"/></marker><marker id="losange" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto"><path d="M1 5L8 1L15 5L8 9z" fill="#707070"/></marker></defs>
+<rect width="1720" height="1710" fill="#ffffff"/>
+<text x="30" y="34" font-size="18" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Event Storming : du plafond taché à la demande close</text>
+<text x="30" y="56" font-size="12" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">Niveau conception logicielle · acteur → commande → agrégat → événement → policy · le temps s'écoule de gauche à droite, puis ligne après ligne</text>
+<rect x="30" y="176" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="82.0" y="214.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Signaler par</text>
+<text x="82.0" y="230.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">téléphone</text>
+<rect x="40" y="130" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="82.0" y="151.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Locataire</text>
+<line x1="134" y1="218.0" x2="143" y2="218.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="146" y="176" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="198.0" y="222.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Appel reçu</text>
+<rect x="302" y="176" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="354.0" y="214.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Saisir pour</text>
+<text x="354.0" y="230.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">le compte</text>
+<rect x="312" y="130" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="354.0" y="151.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Gestionnaire</text>
+<line x1="406" y1="218.0" x2="415" y2="218.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="418" y="161" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="480.0" y="222.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="542" y1="218.0" x2="551" y2="218.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="554" y="176" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="606.0" y="214.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<text x="606.0" y="230.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">saisie</text>
+<rect x="710" y="176" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="762.0" y="214.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Signaler en</text>
+<text x="762.0" y="230.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">ligne</text>
+<rect x="720" y="130" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="762.0" y="151.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Locataire</text>
+<line x1="814" y1="218.0" x2="823" y2="218.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="826" y="161" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="888.0" y="222.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="950" y1="218.0" x2="959" y2="218.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="962" y="176" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="1014.0" y="214.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<text x="1014.0" y="230.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">saisie</text>
+<rect x="1118" y="176" width="104" height="84" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="1170.0" y="214.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Tableau des</text>
+<text x="1170.0" y="230.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">demandes</text>
+<line x1="1222" y1="218.0" x2="1231" y2="218.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1234" y="176" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="1286.0" y="222.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Qualifier</text>
+<rect x="1244" y="130" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="1286.0" y="151.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Gestionnaire</text>
+<g transform="rotate(-4 1286.0 304)">
+<rect x="1230" y="278" width="112" height="52" rx="3" fill="#e03131" stroke="#868e96"/>
+<text x="1286.0" y="300.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">Jours fériés</text>
+<text x="1286.0" y="316.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">dans les délais ?</text>
+</g>
+<line x1="1338" y1="218.0" x2="1347" y2="218.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1350" y="161" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="1412.0" y="222.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="1474" y1="218.0" x2="1483" y2="218.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1486" y="176" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="1538.0" y="214.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<text x="1538.0" y="230.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">qualifiée</text>
+<text x="1616" y="223.0" font-size="12" font-weight="bold" font-style="normal" fill="#404040" text-anchor="start">suite →</text>
+<text x="146" y="364" font-size="12" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Si le gestionnaire ne peut pas traiter l'appel tout de suite :</text>
+<line x1="198.0" y1="264" x2="198.0" y2="350" stroke="#495057" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#fleche)"/>
+<rect x="146" y="426" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="198.0" y="464.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Promettre un</text>
+<text x="198.0" y="480.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">rappel</text>
+<rect x="156" y="380" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="198.0" y="401.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Gestionnaire</text>
+<line x1="250" y1="468.0" x2="259" y2="468.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="262" y="411" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="324.0" y="472.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Rappel</text>
+<line x1="386" y1="468.0" x2="395" y2="468.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="398" y="426" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="450.0" y="472.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Rappel promis</text>
+<g transform="rotate(-4 450.0 554)">
+<rect x="394" y="528" width="112" height="52" rx="3" fill="#e03131" stroke="#868e96"/>
+<text x="450.0" y="550.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">Rappel oublié :</text>
+<text x="450.0" y="566.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">qui est alerté ?</text>
+</g>
+<line x1="502" y1="468.0" x2="511" y2="468.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="514" y="426" width="104" height="84" rx="3" fill="#e5dbff" stroke="#868e96"/>
+<text x="566.0" y="448.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">À l'heure</text>
+<text x="566.0" y="464.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">promise,</text>
+<text x="566.0" y="480.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">alerter le</text>
+<text x="566.0" y="496.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">gestionnaire</text>
+<rect x="30" y="691" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="82.0" y="729.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Ajouter une</text>
+<text x="82.0" y="745.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">intervention</text>
+<rect x="40" y="645" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="82.0" y="666.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Gestionnaire</text>
+<g transform="rotate(-4 82.0 819)">
+<rect x="26" y="793" width="112" height="52" rx="3" fill="#e03131" stroke="#868e96"/>
+<text x="82.0" y="815.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">Ordre connu</text>
+<text x="82.0" y="831.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">dès le départ ?</text>
+</g>
+<line x1="134" y1="733.0" x2="143" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="146" y="676" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="208.0" y="737.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="270" y1="733.0" x2="279" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="282" y="691" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="334.0" y="729.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Intervention</text>
+<text x="334.0" y="745.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">ajoutée</text>
+<rect x="438" y="691" width="104" height="84" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="490.0" y="729.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Agenda de</text>
+<text x="490.0" y="745.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">l'intervenant</text>
+<line x1="542" y1="733.0" x2="551" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="554" y="691" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="606.0" y="729.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Planifier</text>
+<text x="606.0" y="745.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">l'intervention</text>
+<rect x="564" y="645" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="606.0" y="666.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Gestionnaire</text>
+<line x1="658" y1="733.0" x2="667" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="670" y="676" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="732.0" y="737.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="794" y1="733.0" x2="803" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="806" y="691" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="858.0" y="729.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Intervention</text>
+<text x="858.0" y="745.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">planifiée</text>
+<line x1="910" y1="733.0" x2="919" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="922" y="691" width="104" height="84" rx="3" fill="#e5dbff" stroke="#868e96"/>
+<text x="974.0" y="721.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Prévenir le</text>
+<text x="974.0" y="737.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">locataire du</text>
+<text x="974.0" y="753.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">rendez-vous</text>
+<line x1="1026" y1="733.0" x2="1035" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1038" y="691" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="1090.0" y="721.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Envoyer</text>
+<text x="1090.0" y="737.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">l'avis de</text>
+<text x="1090.0" y="753.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">passage</text>
+<line x1="1142" y1="733.0" x2="1151" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1154" y="691" width="104" height="84" rx="3" fill="#fcc2d7" stroke="#868e96"/>
+<text x="1206.0" y="729.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Service de</text>
+<text x="1206.0" y="745.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">mail</text>
+<line x1="1258" y1="733.0" x2="1267" y2="733.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1270" y="691" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="1322.0" y="721.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Avis de</text>
+<text x="1322.0" y="737.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">passage</text>
+<text x="1322.0" y="753.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">envoyé</text>
+<g transform="rotate(-4 1322.0 819)">
+<rect x="1266" y="793" width="112" height="52" rx="3" fill="#e03131" stroke="#868e96"/>
+<text x="1322.0" y="815.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">Pas d'e-mail :</text>
+<text x="1322.0" y="831.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">quel canal ?</text>
+</g>
+<text x="1400" y="738.0" font-size="12" font-weight="bold" font-style="normal" fill="#404040" text-anchor="start">suite →</text>
+<text x="30" y="621" font-size="11.5" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">← suite de la ligne précédente</text>
+<rect x="30" y="956" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="82.0" y="994.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Démarrer</text>
+<text x="82.0" y="1010.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">l'intervention</text>
+<rect x="40" y="910" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="82.0" y="931.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Technicien</text>
+<line x1="134" y1="998.0" x2="143" y2="998.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="146" y="941" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="208.0" y="1002.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="270" y1="998.0" x2="279" y2="998.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="282" y="956" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="334.0" y="994.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Intervention</text>
+<text x="334.0" y="1010.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">démarrée</text>
+<rect x="438" y="956" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="490.0" y="994.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Terminer</text>
+<text x="490.0" y="1010.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">l'intervention</text>
+<rect x="448" y="910" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="490.0" y="931.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Technicien</text>
+<line x1="542" y1="998.0" x2="551" y2="998.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="554" y="941" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="616.0" y="1002.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="678" y1="998.0" x2="687" y2="998.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="690" y="956" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="742.0" y="994.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Intervention</text>
+<text x="742.0" y="1010.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">terminée</text>
+<line x1="794" y1="998.0" x2="803" y2="998.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="806" y="956" width="104" height="84" rx="3" fill="#e5dbff" stroke="#868e96"/>
+<text x="858.0" y="986.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">S'il en reste</text>
+<text x="858.0" y="1002.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">une : la</text>
+<text x="858.0" y="1018.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">planifier (↺)</text>
+<rect x="962" y="956" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="1014.0" y="1002.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Clôturer</text>
+<rect x="972" y="910" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="1014.0" y="931.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Gestionnaire</text>
+<g transform="rotate(-4 1014.0 1084)">
+<rect x="958" y="1058" width="112" height="52" rx="3" fill="#e03131" stroke="#868e96"/>
+<text x="1014.0" y="1080.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">Qui confirme</text>
+<text x="1014.0" y="1096.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">la résolution ?</text>
+</g>
+<line x1="1066" y1="998.0" x2="1075" y2="998.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1078" y="941" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="1140.0" y="1002.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="1202" y1="998.0" x2="1211" y2="998.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1214" y="956" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="1266.0" y="1002.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande close</text>
+<line x1="1318" y1="998.0" x2="1327" y2="998.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="1330" y="956" width="104" height="84" rx="3" fill="#e5dbff" stroke="#868e96"/>
+<text x="1382.0" y="986.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Demander</text>
+<text x="1382.0" y="1002.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">l'avis du</text>
+<text x="1382.0" y="1018.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">locataire</text>
+<text x="1460" y="1003.0" font-size="12" font-weight="bold" font-style="normal" fill="#404040" text-anchor="start">suite →</text>
+<text x="30" y="886" font-size="11.5" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">← suite de la ligne précédente</text>
+<text x="30" y="1144" font-size="12" font-weight="bold" font-style="normal" fill="#1f1f1f" text-anchor="start">Au rendez-vous, si la locataire est absente (au lieu de démarrer) :</text>
+<line x1="82.0" y1="1044" x2="82.0" y2="1130" stroke="#495057" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#fleche)"/>
+<rect x="30" y="1206" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="82.0" y="1244.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Signaler</text>
+<text x="82.0" y="1260.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">l'absence</text>
+<rect x="40" y="1160" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="82.0" y="1181.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Technicien</text>
+<g transform="rotate(-4 82.0 1334)">
+<rect x="26" y="1308" width="112" height="52" rx="3" fill="#e03131" stroke="#868e96"/>
+<text x="82.0" y="1330.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">Déplacement</text>
+<text x="82.0" y="1346.0" font-size="11" font-weight="normal" font-style="normal" fill="#ffffff" text-anchor="middle">facturé ?</text>
+</g>
+<line x1="134" y1="1248.0" x2="143" y2="1248.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="146" y="1191" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="208.0" y="1252.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="270" y1="1248.0" x2="279" y2="1248.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="282" y="1206" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="334.0" y="1244.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Absence</text>
+<text x="334.0" y="1260.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">constatée</text>
+<line x1="386" y1="1248.0" x2="395" y2="1248.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="398" y="1206" width="104" height="84" rx="3" fill="#e5dbff" stroke="#868e96"/>
+<text x="450.0" y="1244.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Remettre à</text>
+<text x="450.0" y="1260.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">planifier (↺)</text>
+<rect x="30" y="1471" width="104" height="84" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="82.0" y="1509.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Donner son</text>
+<text x="82.0" y="1525.0" font-size="11.5" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">avis</text>
+<rect x="40" y="1425" width="84" height="34" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="82.0" y="1446.0" font-size="11" font-weight="normal" font-style="normal" fill="#0b1f33" text-anchor="middle">Locataire</text>
+<line x1="134" y1="1513.0" x2="143" y2="1513.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="146" y="1456" width="124" height="114" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="208.0" y="1517.0" font-size="12" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Demande</text>
+<line x1="270" y1="1513.0" x2="279" y2="1513.0" stroke="#495057" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="282" y="1471" width="104" height="84" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="334.0" y="1517.0" font-size="11.5" font-weight="bold" font-style="normal" fill="#0b1f33" text-anchor="middle">Avis donné</text>
+<text x="30" y="1401" font-size="11.5" font-weight="normal" font-style="normal" fill="#404040" text-anchor="start">← suite de la ligne précédente</text>
+<rect x="30" y="1670" width="18" height="18" rx="3" fill="#ffd8a8" stroke="#868e96"/>
+<text x="56" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Événement</text>
+<rect x="145" y="1670" width="18" height="18" rx="3" fill="#a5d8ff" stroke="#868e96"/>
+<text x="171" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Commande</text>
+<rect x="253" y="1670" width="18" height="18" rx="3" fill="#fff3bf" stroke="#868e96"/>
+<text x="279" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Acteur</text>
+<rect x="347" y="1670" width="18" height="18" rx="3" fill="#fff9db" stroke="#868e96"/>
+<text x="373" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Agrégat</text>
+<rect x="448" y="1670" width="18" height="18" rx="3" fill="#e5dbff" stroke="#868e96"/>
+<text x="474" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Policy</text>
+<rect x="542" y="1670" width="18" height="18" rx="3" fill="#d3f9d8" stroke="#868e96"/>
+<text x="568" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Read model</text>
+<rect x="664" y="1670" width="18" height="18" rx="3" fill="#fcc2d7" stroke="#868e96"/>
+<text x="690" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Système externe</text>
+<rect x="821" y="1670" width="18" height="18" rx="3" fill="#e03131" stroke="#868e96"/>
+<text x="847" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Hot spot</text>
+<line x1="1300" y1="1679" x2="1340" y2="1679" stroke="#495057" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1348" y="1684" font-size="11.5" font-weight="normal" font-style="normal" fill="#1f1f1f" text-anchor="start">Départ d'un chemin alternatif</text>
+</svg>

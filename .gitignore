@@ -2,11 +2,11 @@
 backend/target/
 *.class
 # Front-end
-frontend-ajouts/node_modules/
-frontend-ajouts/dist/
-frontend-ajouts/coverage/
-frontend-ajouts/test-results/
-frontend-ajouts/playwright-report/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
 # IDE et système
 .idea/
 .vscode/
@@ -15,3 +15,5 @@ frontend-ajouts/playwright-report/
 # Secrets locaux
 .env
 *.local.yml
+# Python (scripts de génération des diagrammes)
+__pycache__/

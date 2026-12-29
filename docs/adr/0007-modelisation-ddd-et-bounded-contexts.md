@@ -17,11 +17,11 @@ Sans frontières explicites, les règles métier se disperseraient dans les cont
 
 ## Décision
 
-Le domaine est modélisé selon le DDD, documenté dans [la modélisation DDD](../architecture/modelisation-ddd.md). Illico est découpé en quatre bounded contexts, un module chacun : `demandes` (core domain), `patrimoine` et `notifications` (supporting), `securite` (generic, existant).
+Le domaine est modélisé selon le DDD, documenté dans [la modélisation DDD](../architecture/modelisation-ddd.md). Illico est découpé en six bounded contexts, un module chacun : `demandes` (core domain, « Traitement des demandes »), `patrimoine`, `prestataires`, `preuves` et `notifications` (supporting), `securite` (generic, existant). Révisé le 29 décembre 2026 avec la reprise de la modélisation (ticket #45) : le découpage initial en quatre contextes a été affiné, la preuve d'intervention et les prestataires ayant leur propre langage et leurs propres règles.
 
 ## Conséquences
 
-- Les relations entre contextes suivent la context map : couche anticorruption pour l'import du logiciel de gestion locative, références par identifiant vers le patrimoine, événements du domaine écoutés par les notifications.
+- Les relations entre contextes suivent la context map : couche anticorruption pour l'import du logiciel de gestion locative, références par identifiant vers le patrimoine et les prestataires, événements du domaine écoutés par les notifications.
 - Le modèle tactique s'applique dans chaque contexte : value objects en records Java, agrégats modifiés uniquement par leur racine, un repository par agrégat.
 - Les règles métier se testent en TDD dans le domaine, sans Spring ni base de données.
 - Le français métier est utilisé dans le code (`Demande`, `qualifier`, `cloturer`), au prix d'un mélange avec les noms anglais des API Java et Spring.

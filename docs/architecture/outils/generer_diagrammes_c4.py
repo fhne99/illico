@@ -1,5 +1,6 @@
 """Génère les diagrammes d'architecture d'Illico en SVG, dans un style commun :
-les quatre niveaux C4 et les deux schémas de la modélisation DDD.
+les quatre niveaux C4, les deux schémas de la modélisation DDD
+et le diagramme de séquence de la connexion.
 
 Usage : python generer_diagrammes_c4.py <dossier de sortie>
 """
@@ -160,7 +161,7 @@ class Diagramme:
 
 PERSONNES = [
     ("Locataire", ["Signale un problème, suit", "sa demande, reçoit les e-mails"]),
-    ("Agent du bailleur", ["Saisit les appels, qualifie,", "planifie les interventions"]),
+    ("Gestionnaire", ["Saisit les appels, qualifie,", "planifie les interventions"]),
     ("Responsable de résidence", ["Signale les problèmes", "constatés sur place"]),
     ("Technicien", ["Régie ou prestataire : rédige", "le rapport sur mobile"]),
 ]
@@ -435,49 +436,122 @@ TRADUCTION = "#e4e4e4"
 
 def context_map(dossier):
     d = Diagramme(
-        1020, 690,
+        1090, 780,
         "Illico – context map",
-        "Quatre bounded contexts. Le progiciel de gestion locative alimente le Patrimoine au travers d'une couche "
-        "anticorruption. Le Patrimoine fournit logements et locataires au contexte Demandes et interventions, coeur du "
-        "domaine. Identité et accès lui fournit l'utilisateur et son rôle. Demandes publie des événements écoutés par "
-        "Notifications, qui envoie les e-mails par un adaptateur.",
+        "Six bounded contexts. Le progiciel de gestion locative alimente le Patrimoine au travers d'une couche "
+        "anticorruption. Le Patrimoine fournit logements et locataires, et les Prestataires fournissent les "
+        "intervenants, au contexte Traitement des demandes, coeur du domaine (Customer / Supplier). Les Prestataires "
+        "fournissent aussi à Identité et accès l'entreprise de chaque technicien. Identité et accès fournit "
+        "l'utilisateur et son rôle. Traitement des demandes publie des événements écoutés par Preuve d'intervention "
+        "et par Notifications, qui envoie les e-mails par un adaptateur.",
     )
-    d.texte(40, 40, "Le contexte Demandes est au centre et se protège de l'import externe", 17, True, "#1f1f1f", "start")
-    d.fleche(240, 130, 290, 130)
-    d.fleche(490, 130, 540, 130)
-    d.fleche(650, 180, 650, 260)
-    d.etiquette(760, 212, ["logement, locataire"], "Customer / Supplier")
-    d.fleche(280, 340, 440, 340)
-    d.etiquette(360, 322, ["utilisateur, rôle"], "Shared Kernel minimal")
-    d.fleche(600, 420, 600, 500)
-    d.etiquette(680, 456, ["événements"], "Observer")
-    d.fleche(700, 550, 780, 550)
-    d.etiquette(740, 532, ["Adapter"], "[SMTP]")
+    d.texte(40, 40, "Le contexte Traitement des demandes est au centre et se protège de l'import externe", 17, True,
+            "#1f1f1f", "start")
+    # relations
+    d.fleche(530, 140, 580, 140)
+    d.fleche(780, 140, 830, 140)
+    d.fleche(900, 190, 740, 320)
+    d.etiquette(895, 258, ["logement, locataire"], "Customer / Supplier")
+    d.fleche(230, 190, 400, 320)
+    d.etiquette(300, 238, ["intervenant"], "Customer / Supplier")
+    d.fleche(110, 190, 110, 330)
+    d.etiquette(110, 252, ["entreprise", "du technicien"], "Customer / Supplier")
+    d.fleche(260, 400, 400, 400)
+    d.etiquette(330, 382, ["utilisateur, rôle"], "Customer / Supplier")
+    d.fleche(740, 420, 830, 420)
+    d.etiquette(785, 470, ["intervention", "terminée"], "Événements")
+    d.fleche(570, 460, 570, 570)
+    d.etiquette(650, 508, ["changement", "de statut"], "Événements · Observer")
+    d.fleche(670, 620, 780, 620)
+    d.etiquette(725, 602, ["Adapter"], "[SMTP]")
 
-    d.externe(40, 80, 200, 100, "Gestion locative", ["Progiciel du bailleur", "(legacy)"])
-    d.boite(290, 80, 200, 100, "Anticorruption Layer", "[Couche de traduction]", ["Lit, valide, traduit", "l'export CSV"],
+    d.composant(40, 90, 220, 100, "Prestataires", "[Supporting · prestataires]", ["Entreprises, contrats,", "techniciens"])
+    d.externe(330, 90, 200, 100, "Gestion locative", ["Progiciel du bailleur", "(legacy)"])
+    d.boite(580, 90, 200, 100, "Anticorruption Layer", "[Couche de traduction]", ["Lit, valide, traduit", "l'export CSV"],
             fond=TRADUCTION, bord=TRAIT, couleur=FONCE)
-    d.composant(540, 80, 220, 100, "Patrimoine", "[Supporting · patrimoine]", ["Résidences, logements,", "locataires"])
-    d.composant(40, 285, 240, 110, "Identité et accès", "[Generic · securite]", ["Comptes, connexion forte,", "rôles, journal"])
-    d.boite(440, 260, 320, 160, "Demandes et interventions", "[Core domain · demandes]",
-            ["Saisie multicanal, qualification,", "interventions en chaîne, délais,", "rappels, rapports, clôture"], epaisseur=3)
-    d.composant(500, 500, 200, 100, "Notifications", "[Supporting · notifications]", ["Informe le locataire"])
-    d.externe(780, 500, 200, 100, "Service de mail", ["SMTP"])
-    d.legende(40, 650, [(SYSTEME, BORD, "Domaine cœur", False), (COMPOSANT, BORD, "Bounded context", False),
+    d.composant(830, 90, 220, 100, "Patrimoine", "[Supporting · patrimoine]", ["Résidences, logements,", "locataires"])
+    d.composant(40, 330, 220, 110, "Identité et accès", "[Generic · securite]", ["Comptes, connexion forte,", "rôles, journal"])
+    d.boite(400, 300, 340, 160, "Traitement des demandes", "[Core domain · demandes]",
+            ["Saisie multicanal, qualification,", "interventions en chaîne, délais,", "rappels, clôture"], epaisseur=3)
+    d.composant(830, 360, 220, 110, "Preuve d'intervention", "[Supporting · preuves]",
+                ["Compte rendu, signature,", "rapport PDF immuable"])
+    d.composant(470, 570, 200, 100, "Notifications", "[Supporting · notifications]", ["Informe le locataire"])
+    d.externe(780, 570, 200, 100, "Service de mail", ["SMTP"])
+    d.legende(40, 740, [(SYSTEME, BORD, "Domaine cœur", False), (COMPOSANT, BORD, "Bounded context", False),
                         (TRADUCTION, TRAIT, "Couche de traduction", False), (EXTERNE, EXTERNE, "Système externe", False)])
     d.enregistrer(dossier / "ddd-context-map.svg")
 
+
+# =========================================================================
+# Modélisation DDD : context distillation
+# =========================================================================
+def distillation(dossier):
+    """Les sous-domaines placés selon la différenciation métier et la complexité du modèle, comme dans le cours."""
+    W, H = 1000, 720
+    d = Diagramme(
+        W, H,
+        "Illico – context distillation",
+        "Les six sous-domaines d'Illico placés selon deux axes : la différenciation métier en abscisse, la "
+        "complexité du modèle en ordonnée. Traitement des demandes est le core domain, en haut à droite : budget "
+        "élevé. Identité et accès est un generic subdomain, dans la bande de gauche : complexe mais sans valeur "
+        "différenciante, couvert par des briques existantes. Patrimoine, Prestataires, Notifications et Preuve "
+        "d'intervention sont des supporting subdomains : budget modéré.",
+    )
+    d.texte(40, 40, "Context distillation : où mettre l'effort", 17, True, "#1f1f1f", "start")
+    x0, y0, x1, y1 = 120, 80, 940, 600   # zone du graphique (y croît vers le bas)
+    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+    # Même forme que le schéma du cours : generic en bande verticale à gauche (faible différenciation,
+    # quelle que soit la complexité), supporting en « L », core en haut à droite.
+    xg = x0 + (x1 - x0) * 0.25          # fin de la bande generic
+    xc, yc = x0 + (x1 - x0) * 0.5, y0 + (y1 - y0) * 0.75   # coin bas gauche du core
+    d.out.append(f'<rect x="{xg}" y="{y0}" width="{x1 - xg}" height="{y1 - y0}" fill="#ebfbee" stroke="#ced4da"/>')
+    d.out.append(f'<rect x="{x0}" y="{y0}" width="{xg - x0}" height="{y1 - y0}" fill="#f1f3f5" stroke="#ced4da"/>')
+    d.out.append(f'<rect x="{xc}" y="{y0}" width="{x1 - xc}" height="{yc - y0}" fill="#dbe4ff" stroke="#ced4da"/>')
+    d.texte(x0 + 12, y0 + 24, "GENERIC", 13, True, "#495057", "start")
+    for i, ligne in enumerate(["Budget faible", "Partenaires externes,", "briques existantes"]):
+        d.texte(x0 + 12, y0 + 42 + i * 15, ligne, 11, couleur="#495057", ancre="start")
+    d.texte(xc + 14, y0 + 24, "CORE", 13, True, "#495057", "start")
+    for i, ligne in enumerate(["Budget élevé", "Métier expérimenté, développeur senior"]):
+        d.texte(xc + 14, y0 + 42 + i * 15, ligne, 11, couleur="#495057", ancre="start")
+    d.texte(xg + 14, y1 - 38, "SUPPORTING", 13, True, "#495057", "start")
+    d.texte(xg + 14, y1 - 20, "Budget modéré · métier et développeur intermédiaires ou juniors", 11,
+            couleur="#495057", ancre="start")
+    # axes
+    d.out.append(f'<line x1="{x0}" y1="{y1}" x2="{x1 + 20}" y2="{y1}" stroke="{FONCE}" stroke-width="1.4" marker-end="url(#fleche)"/>')
+    d.out.append(f'<line x1="{x0}" y1="{y1}" x2="{x0}" y2="{y0 - 20}" stroke="{FONCE}" stroke-width="1.4" marker-end="url(#fleche)"/>')
+    d.texte(xm, y1 + 40, "Différenciation métier", 12.5, True, FONCE)
+    d.texte(x0, y1 + 22, "faible", 11, couleur=TEXTE_TRAIT, ancre="start")
+    d.texte(x1, y1 + 22, "forte", 11, couleur=TEXTE_TRAIT, ancre="end")
+    d.out.append(f'<text x="{x0 - 50}" y="{ym}" font-size="12.5" font-weight="bold" fill="{FONCE}" text-anchor="middle" '
+                 f'transform="rotate(-90 {x0 - 50} {ym})">Complexité du modèle</text>')
+    d.texte(x0 - 10, y1 - 4, "faible", 11, couleur=TEXTE_TRAIT, ancre="end")
+    d.texte(x0 - 10, y0 + 12, "forte", 11, couleur=TEXTE_TRAIT, ancre="end")
+
+    def point(x, y, nom, detail):
+        d.out.append(f'<circle cx="{x}" cy="{y}" r="9" fill="{PERSONNE}" stroke="{BLANC}" stroke-width="2"/>')
+        d.texte(x + 16, y + 1, nom, 13, True, FONCE, "start")
+        for i, ligne in enumerate(detail):
+            d.texte(x + 16, y + 18 + i * 15, ligne, 11, couleur="#343a40", ancre="start")
+
+    point(640, 170, "Traitement des demandes", ["Saisie multicanal, qualification,", "interventions en chaîne, délais"])
+    point(132, 250, "Identité et accès", ["Connexion forte, rôles,", "cloisonnement, journal", "d'audit"])
+    point(338, 300, "Patrimoine", ["Logements, locataires,", "importés chaque nuit"])
+    point(338, 390, "Prestataires", ["Entreprises, contrats,", "techniciens"])
+    point(338, 480, "Notifications", ["Avis de passage,", "changements de statut"])
+    point(560, 505, "Preuve d'intervention", ["Compte rendu, signature,", "rapport PDF immuable"])
+    d.enregistrer(dossier / "ddd-context-distillation.svg")
 
 # =========================================================================
 # Modélisation DDD : agrégat Demande
 # =========================================================================
 def agregat(dossier):
     d = Diagramme(
-        1000, 720,
+        1000, 610,
         "Illico – agrégat Demande",
-        "La racine Demande contient ses interventions ordonnées, chacune avec au plus un rapport. Les value objects "
-        "sont à l'intérieur de l'agrégat. Le logement, les intervenants et les rappels sont hors de l'agrégat et "
-        "référencés par identifiant.",
+        "La racine Demande contient ses interventions ordonnées. Les value objects sont à l'intérieur de "
+        "l'agrégat. Le logement (contexte Patrimoine), les intervenants (contexte Prestataires) et les rappels sont "
+        "hors de l'agrégat et référencés par identifiant ; le rapport d'intervention (contexte Preuve "
+        "d'intervention) référence l'intervention par son identifiant.",
     )
 
     def pastilles(x, y, noms, largeur_max):
@@ -497,38 +571,159 @@ def agregat(dossier):
         if vos:
             pastilles(x + 20, y + 62, vos, w - 40)
 
-    d.out.append(f'<rect x="30" y="70" width="600" height="610" rx="10" fill="#f4f6f8" stroke="{TRAIT}" stroke-width="1.4" stroke-dasharray="8 6"/>')
+    d.out.append(f'<rect x="30" y="70" width="600" height="460" rx="10" fill="#f4f6f8" stroke="{TRAIT}" stroke-width="1.4" stroke-dasharray="8 6"/>')
     d.texte(46, 94, "Frontière de l'agrégat", 13, True, "#1f1f1f", "start")
     d.texte(30, 40, "Toute modification passe par la racine Demande", 17, True, "#1f1f1f", "start")
 
     d.chemin([(330, 270), (330, 330)], pointille=False, fin=None, debut="losange")
-    d.texte(342, 312, "1..*, ordonnées", 11.5, couleur=TEXTE_TRAIT, ancre="start")
-    d.chemin([(330, 500), (330, 560)], pointille=False, fin=None, debut="losange")
-    d.texte(342, 542, "0..1", 11.5, couleur=TEXTE_TRAIT, ancre="start")
-    for y in (185, 415):
+    d.texte(342, 312, "0..*, ordonnées", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    for y in (145, 385):
         d.fleche(630, y, 700, y)
-    d.fleche(700, 605, 630, 605)
+    for y in (260, 495):
+        d.fleche(700, y, 630, y)
 
     entite(60, 110, 540, 160, "Demande (racine, entité)", "qualifier, ajouterIntervention, planifier, clôturer",
            ["NumeroDemande", "Localisation", "Canal", "Categorie", "Urgence", "Echeance", "StatutDemande"], SYSTEME, BLANC)
     entite(60, 330, 540, 170, "Intervention (entité interne)", "planifier, démarrer, terminer, signalerAbsence",
            ["CorpsDeMetier", "Ordre", "Creneau", "StatutIntervention", "IntervenantId"], COMPOSANT, FONCE)
-    entite(60, 560, 540, 100, "RapportIntervention (value object)", "travaux, photos, signature, horodatage", [], COMPOSANT, FONCE)
-    d.texte(330, 646, "immuable une fois signé (empreinte SHA-256)", 11.5, couleur=FONCE)
-
-    d.composant(700, 140, 260, 90, "Logement", "[Contexte Patrimoine]", ["Référencé par identifiant"])
-    d.composant(700, 370, 260, 90, "Intervenant", "[Autre agrégat]", ["Régie ou prestataire"])
-    d.composant(700, 560, 260, 90, "Rappel", "[Autre agrégat]", ["Vise la demande"])
-    d.out.append(f'<rect x="660" y="690" width="16" height="16" rx="8" fill="{BLANC}" stroke="{BORD}"/>')
-    d.texte(684, 703, "Value object", 11.5, couleur="#1f1f1f", ancre="start")
-    d.chemin([(780, 698), (820, 698)])
-    d.texte(828, 703, "Référence par identifiant", 11.5, couleur="#1f1f1f", ancre="start")
+    d.composant(700, 100, 260, 90, "Logement", "[Contexte Patrimoine]", ["Référencé par identifiant"])
+    d.composant(700, 215, 260, 90, "Rappel", "[Autre agrégat]", ["Vise la demande"])
+    d.composant(700, 340, 260, 90, "Intervenant", "[Contexte Prestataires]", ["Régie ou prestataire"])
+    d.composant(700, 450, 260, 90, "Rapport d'intervention", "[Contexte Preuve d'intervention]",
+                ["Vise l'intervention"])
+    d.out.append(f'<rect x="660" y="572" width="16" height="16" rx="8" fill="{BLANC}" stroke="{BORD}"/>')
+    d.texte(684, 585, "Value object", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(780, 580), (820, 580)])
+    d.texte(828, 585, "Référence par identifiant", 11.5, couleur="#1f1f1f", ancre="start")
     d.enregistrer(dossier / "ddd-agregat-demande.svg")
 
+
+# =========================================================================
+# Diagramme de séquence : connexion en deux étapes
+# =========================================================================
+def sequence_connexion(dossier):
+    acteurs = [  # (clé, x, nom, technologie, fond)
+        ("u", 110, "Utilisatrice", "[Personne]", PERSONNE),
+        ("spa", 320, "Application monopage", "[Angular]", SYSTEME),
+        ("f", 535, "Filtres de sécurité", "[Spring Security]", COMPOSANT),
+        ("c", 750, "AuthentificationController", "[Spring MVC]", COMPOSANT),
+        ("s", 965, "ConnexionService", "[Spring, @Transactional]", COMPOSANT),
+        ("b", 1180, "Base de données", "[PostgreSQL]", SYSTEME),
+    ]
+    X = {cle: x for cle, x, *_ in acteurs}
+    etapes = [
+        ("phase", "1. Au chargement de l'application"),
+        ("msg", "spa", "c", ["GET /api/auth/csrf"]),
+        ("ret", "c", "spa", ["200 · Set-Cookie : XSRF-TOKEN (lisible par le script)"]),
+        ("phase", "2. Identifiant et mot de passe"),
+        ("msg", "u", "spa", ["identifiant, mot de passe"]),
+        ("msg", "spa", "f", ["POST /api/auth/connexion", "en-tête X-XSRF-TOKEN"]),
+        ("note", "f", ["Compare l'en-tête au cookie XSRF-TOKEN :", "403 s'ils diffèrent (protection CSRF)"]),
+        ("msg", "f", "c", ["connexion(demande)"]),
+        ("msg", "c", "s", ["verifierMotDePasse(identifiant, …, ip)"]),
+        ("msg", "s", "b", ["findByIdentifiant(IdentifiantNormalise)"]),
+        ("ret", "b", "s", ["compte, ou rien"]),
+        ("note", "s", ["Argon2id, toujours calculé (empreinte factice si le compte",
+                       "est inconnu) · échec : journal, compteur, verrou à 5"]),
+        ("ret", "s", "c", ["identifiant du compte, ou vide"]),
+        ("note", "c", ["changeSessionId() · en session :", "EtapeMotDePasseValidee, valable 5 min"]),
+        ("ret", "c", "spa", ["200 SECOND_FACTEUR_REQUIS · Set-Cookie : JSESSIONID",
+                             "(HttpOnly, Secure, SameSite=Strict)"]),
+        ("note", "spa", ["Refus : 401 et message générique,", "sans dire ce qui était faux"]),
+        ("phase", "3. Code de l'application d'authentification"),
+        ("msg", "u", "spa", ["code à 6 chiffres"]),
+        ("msg", "spa", "f", ["POST /api/auth/second-facteur", "X-XSRF-TOKEN + cookie de session"]),
+        ("msg", "f", "c", ["secondFacteur(demande)"]),
+        ("msg", "c", "s", ["verifierSecondFacteur(étape, code, ip)"]),
+        ("msg", "s", "b", ["findById(utilisateurId)"]),
+        ("ret", "b", "s", ["compte"]),
+        ("note", "s", ["TOTP RFC 6238, tolérance ± 30 s ·", "un code déjà utilisé est refusé"]),
+        ("msg", "s", "b", ["dernier pas TOTP, connexion, journal"]),
+        ("ret", "s", "c", ["UtilisateurConnecte"]),
+        ("note", "c", ["changeSessionId() · contexte de", "sécurité enregistré en session"]),
+        ("ret", "c", "spa", ["200 CONNECTE"]),
+        ("phase", "4. Chargement du profil"),
+        ("msg", "spa", "c", ["GET /api/auth/moi"]),
+        ("ret", "c", "spa", ["{ identifiant, rôle }"]),
+        ("note", "spa", ["profil mémorisé (signal),", "navigation vers /espace"]),
+        ("ret", "spa", "u", ["« Mon espace »"]),
+    ]
+
+    # Hauteur
+    y = 150
+    lignes = []
+    for e in etapes:
+        if e[0] == "phase":
+            h = 40
+        elif e[0] == "note":
+            h = 16 * len(e[2]) + 24
+        else:
+            h = 16 * len(e[3]) + 26
+        lignes.append((e, y, h))
+        y += h
+    hauteur = y + 70
+
+    d = Diagramme(
+        1300, hauteur,
+        "Illico – séquence de la connexion en deux étapes",
+        "Au démarrage, l'application récupère un cookie XSRF-TOKEN. La première étape envoie identifiant et "
+        "mot de passe ; l'API vérifie le jeton CSRF, puis le mot de passe avec Argon2id, change l'identifiant "
+        "de session et mémorise l'étape pendant cinq minutes. La seconde étape vérifie le code TOTP, refuse "
+        "un code déjà utilisé, change à nouveau l'identifiant de session et ouvre la session. L'application "
+        "charge enfin le profil et affiche l'espace connecté.",
+    )
+    d.texte(40, 30, "Connexion en deux étapes", 17, True, "#1f1f1f", "start")
+    d.texte(40, 50, "Entre l'application et l'API, le serveur web relaie /api : une seule origine, condition des "
+            "cookies SameSite=Strict (ADR-0003).", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+
+    # Lignes de vie
+    for cle, x, nom, techno, fond in acteurs:
+        d.out.append(f'<line x1="{x}" y1="130" x2="{x}" y2="{hauteur - 30}" stroke="{TRAIT}" stroke-width="1" stroke-dasharray="4 4"/>')
+    for cle, x, nom, techno, fond in acteurs:
+        couleur = FONCE if fond == COMPOSANT else BLANC
+        d.out.append(f'<rect x="{x - 98}" y="70" width="196" height="60" rx="6" fill="{fond}" stroke="{BORD}" stroke-width="1.2"/>')
+        d.texte(x, 95, nom, 12.5, True, couleur)
+        d.texte(x, 113, techno, 10, couleur=couleur)
+
+    for e, y, h in lignes:
+        if e[0] == "phase":
+            d.out.append(f'<rect x="20" y="{y + 6}" width="1260" height="26" fill="#eef3f8"/>')
+            d.texte(30, y + 24, e[1], 12.5, True, "#1f1f1f", "start")
+        elif e[0] == "note":
+            x = X[e[1]]
+            largeur = max(len(l) for l in e[2]) * 6.5 + 20
+            gauche = min(max(x - largeur / 2, 20), 1280 - largeur)
+            d.out.append(f'<rect x="{gauche}" y="{y + 6}" width="{largeur}" height="{h - 12}" rx="4" fill="#fff8db" stroke="#b49b3c"/>')
+            for i, l in enumerate(e[2]):
+                d.texte(gauche + largeur / 2, y + 24 + i * 16, l, 11, couleur="#3d3416")
+        else:
+            x1, x2 = X[e[1]], X[e[2]]
+            ya = y + h - 8
+            if e[0] == "msg":
+                d.out.append(f'<line x1="{x1}" y1="{ya}" x2="{x2}" y2="{ya}" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>')
+            else:
+                d.out.append(f'<line x1="{x1}" y1="{ya}" x2="{x2}" y2="{ya}" stroke="{TRAIT}" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>')
+            cx = (x1 + x2) / 2
+            for i, l in enumerate(e[3]):
+                yl = ya - 8 - (len(e[3]) - 1 - i) * 16
+                largeur = len(l) * 6.3 + 10
+                d.out.append(f'<rect x="{cx - largeur / 2}" y="{yl - 12}" width="{largeur}" height="16" fill="{BLANC}"/>')
+                d.texte(cx, yl, l, 11, i == 0 and e[0] == "msg", "#1f1f1f")
+
+    d.out.insert(4, f'<defs><marker id="pleine" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#404040"/></marker></defs>')
+    yl = hauteur - 22
+    d.chemin([(40, yl), (90, yl)], pointille=False, fin=None)
+    d.out.append(f'<line x1="40" y1="{yl}" x2="90" y2="{yl}" stroke="#404040" stroke-width="1.4" marker-end="url(#pleine)"/>')
+    d.texte(100, yl + 4, "Appel", 11.5, couleur="#1f1f1f", ancre="start")
+    d.out.append(f'<line x1="170" y1="{yl}" x2="220" y2="{yl}" stroke="{TRAIT}" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#fleche)"/>')
+    d.texte(230, yl + 4, "Réponse", 11.5, couleur="#1f1f1f", ancre="start")
+    d.out.append(f'<rect x="310" y="{yl - 9}" width="18" height="16" rx="3" fill="#fff8db" stroke="#b49b3c"/>')
+    d.texte(336, yl + 4, "Traitement interne", 11.5, couleur="#1f1f1f", ancre="start")
+    d.enregistrer(dossier / "sequence-connexion.svg")
 
 if __name__ == "__main__":
     sortie = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     sortie.mkdir(parents=True, exist_ok=True)
-    for generer in (niveau_1, niveau_2, niveau_3, niveau_4, context_map, agregat):
+    for generer in (niveau_1, niveau_2, niveau_3, niveau_4, context_map, distillation, agregat, sequence_connexion):
         generer(sortie)
-    print(f"6 diagrammes générés dans {sortie.resolve()}")
+    print(f"8 diagrammes générés dans {sortie.resolve()}")
