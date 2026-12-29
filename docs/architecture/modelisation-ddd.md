@@ -8,9 +8,9 @@ Il suit le cycle du DDD : **explorer** le métier avec des ateliers (partie 0), 
 
 ## 0. Exploration du domaine (DDD exploratoire)
 
-Les trois ateliers portent sur le même scénario fil rouge, tiré d'une situation réelle : une locataire âgée, qui n'utilise pas d'application, constate une tache au plafond. Une fuite chez le voisin du dessus demande trois corps de métier dans l'ordre : plombier, plaquiste, puis peintre.
+Les trois ateliers portent sur le même scénario fil rouge, tiré d'une situation réelle : une locataire âgée, qui n'utilise pas d'application, constate une tache au plafond. Une fuite chez le voisin du dessus demande deux corps de métier dans l'ordre : le plombier, puis le plaquiste.
 
-> **Conditions de réalisation.** Le commanditaire est fictif : les ateliers ont été menés à partir de témoignages de locataires (appels au gestionnaire, rappels promis non tenus, interventions qui s'enchaînent mal) et d'un dégât des eaux vécu. Ils sont à rejouer avec un gestionnaire et un responsable de résidence du bailleur ; les questions ouvertes (post-it roses) sont préparées pour cette rencontre.
+> **Conditions de réalisation.** Le commanditaire est fictif : les ateliers ont été menés à partir de témoignages de locataires (appels au gestionnaire, rappels promis non tenus, interventions qui s'enchaînent mal) et d'un dégât des eaux vécu. Ils sont à rejouer avec un gestionnaire et un responsable de résidence du bailleur ; les questions ouvertes (hot spots et questions en suspens, en rouge) sont préparées pour cette rencontre.
 
 ### Event Storming
 
@@ -246,10 +246,10 @@ Objets ayant une identité propre, qui évoluent dans le temps.
 | Entité | Identité | Ce qui évolue |
 | --- | --- | --- |
 | Demande | Numéro de demande | Statut, catégorie, urgence après qualification, interventions |
-| Intervention | Identifiant, interne à la demande | Statut, créneau, intervenant, rapport |
-| Rappel | Identifiant | Fait ou à faire, en retard ou non |
+| Intervention | Identifiant, interne à la demande | Statut, créneau, intervenant |
+| Rappel (à venir, US-25) | Identifiant | Fait ou à faire, en retard ou non |
 
-L'intervenant (régie ou prestataire) est une entité du contexte Prestataires, et le logement une entité du contexte Patrimoine : le contexte Traitement des demandes ne les connaît que par leurs identifiants (`IntervenantId`, `LogementId`).
+L'intervenant (régie ou prestataire) est une entité du contexte Prestataires, le logement une entité du contexte Patrimoine, et le rapport d'intervention appartient au contexte Preuve d'intervention : le contexte Traitement des demandes ne les connaît que par leurs identifiants (`IntervenantId`, `LogementId`), et le rapport ne connaît l'intervention que par le sien.
 
 ### Value objects
 
@@ -258,8 +258,10 @@ Objets immuables, définis uniquement par leurs attributs : deux value objects a
 | Value object | Contenu | Règle portée |
 | --- | --- | --- |
 | NumeroDemande | Année et numéro séquentiel (ex. 2027-000142) | Format lisible, à donner au téléphone |
+| Signalement | Localisation, description, catégorie et urgence estimées | Une description de 2 000 caractères au plus |
+| LogementId, ResidenceId, IntervenantId | Identifiant d'un objet d'un autre contexte | Référence par identifiant, jamais par objet |
 | Localisation | Un logement, ou une partie commune d'une résidence | Exactement l'un des deux |
-| Canal | Application, téléphone, accueil, responsable de résidence | Valeur parmi une liste fermée |
+| Canal | En ligne, téléphone, passage en agence (`ACCUEIL` dans le code, à renommer), responsable de résidence | Valeur parmi une liste fermée |
 | Categorie | Plomberie, chauffage, électricité… | Valeur parmi une liste fermée |
 | Urgence | Immédiate, urgente, normale | Détermine le calcul de l'échéance |
 | Echeance | Date limite de résolution | Calculée, jamais saisie |
@@ -267,20 +269,20 @@ Objets immuables, définis uniquement par leurs attributs : deux value objects a
 | CorpsDeMetier | Plombier, plaquiste, peintre… | Doit correspondre à l'intervenant |
 | Ordre | Position de l'intervention dans la chaîne | Strictement croissant |
 | Creneau | Date et plage horaire du rendez-vous | Début avant la fin |
-| RapportIntervention | Travaux, photos, signature, horodatage, empreinte | Immuable une fois signé |
-| IdentifiantNormalise | Identifiant de connexion (contexte Identité) | Sans espaces ni majuscules : à extraire de l'entité `Utilisateur` existante |
+| IdentifiantNormalise | Identifiant de connexion (contexte Identité et accès) | Sans espaces ni majuscules ; extrait de l'entité `Utilisateur` (#39) |
 
 ### Agrégats
 
-![Agrégat Demande : la racine Demande contient ses interventions ordonnées, chacune avec au plus un rapport ; le logement, les intervenants et les rappels sont hors de l'agrégat, référencés par identifiant.](ddd-agregat-demande.svg)
+![Agrégat Demande : la racine Demande contient ses interventions ordonnées ; le logement, les rappels, les intervenants et le rapport d'intervention sont hors de l'agrégat, référencés par identifiant.](ddd-agregat-demande.svg)
 
 Un agrégat est un ensemble d'objets traité comme un tout, dont toutes les modifications passent par sa racine.
 
 | Agrégat | Racine | Contenu | Règles garanties par la racine |
 | --- | --- | --- | --- |
-| Demande | `Demande` | Interventions ordonnées, chacune avec son rapport ; value objects | Une intervention n'est planifiée qu'après la fin de la précédente ; clôture seulement si toutes les interventions sont terminées ; transitions de statut autorisées uniquement ; l'échéance est recalculée si l'urgence change |
-| Rappel | `Rappel` | Échéance, responsable, identifiant de la demande visée | Un rappel en retard est signalé ; il ne se réalise qu'une fois |
-| Intervenant | `Intervenant` | Corps de métier, délais contractuels | Un technicien appartient à un seul intervenant |
+| Demande | `Demande` | Interventions ordonnées ; value objects | Une intervention n'est planifiée qu'après la fin de la précédente ; clôture seulement si toutes les interventions sont terminées ; transitions de statut autorisées uniquement ; l'échéance est recalculée si l'urgence change |
+| Rappel (à venir, US-25) | `Rappel` | Échéance, responsable, identifiant de la demande visée | Un rappel en retard est signalé ; il ne se réalise qu'une fois |
+
+Les autres contextes ont leurs propres agrégats, modélisés avec leurs user stories : `Intervenant` dans Prestataires (un technicien appartient à un seul intervenant), `RapportIntervention` dans Preuve d'intervention (immuable une fois signé).
 
 ### Invariants
 
@@ -308,25 +310,26 @@ Classes sans état de la couche domaine, pour une logique métier qui touche plu
 | Service | Rôle |
 | --- | --- |
 | CalculEcheance | Calcule l'échéance d'une demande selon son urgence (pattern Strategy). Concept du domaine à part entière : la politique de délais du contrat d'entretien |
-| AffectationIntervention | Vérifie que l'intervenant choisi exerce le corps de métier de l'intervention, puis l'affecte : la règle porte sur deux agrégats |
-| DetectionDoublons | Propose les demandes de même résidence et de même catégorie sur 48 heures (US-21, hors périmètre du cours) |
+| AffectationIntervention (à venir, US-23) | Vérifie, auprès du contexte Prestataires, que l'intervenant choisi exerce le corps de métier de l'intervention, puis l'affecte : la règle a besoin de données extérieures à l'agrégat |
+| DetectionDoublons (à venir, US-21) | Propose les demandes de même résidence et de même catégorie sur 48 heures |
 
 ### Repositories et factories
 
-- **Repositories** : un par agrégat, et seulement par agrégat (`DemandeRepository`, `RappelRepository`, `IntervenantRepository`). On ne charge jamais une intervention seule : on charge sa demande.
+- **Repositories** : un par agrégat, et seulement par agrégat (`DemandeRepository`, puis `RappelRepository` avec US-25). On ne charge jamais une intervention seule : on charge sa demande. Ce sont des interfaces Spring Data, rangées dans la couche `infrastructure` (ADR-0001).
 - **Factories** : `Demande.saisirEnLigne(…)` pour un locataire connecté et `Demande.saisirPourLeCompte(…)` pour un gestionnaire ou un responsable de résidence, qui garantissent une demande valide dès sa création, avec le bon canal et une échéance calculée.
 
 ## 5. Design patterns retenus
 
-Chaque pattern répond à un problème concret du domaine ; aucun n'est ajouté pour lui-même. Chacun fera l'objet d'une fiche dans `docs/patterns/` (nom, problème, solution, conséquences) et sera couvert par des tests.
+Chaque pattern répond à un problème concret du domaine ; aucun n'est ajouté pour lui-même. Chacun est décrit par le problème qu'il résout, sa solution et l'endroit du code où il se trouve, et il est couvert par des tests. Cinq sont déjà dans le code (State, Strategy, Factory, Command, Observer côté publication) ; l'Adapter arrive avec les premiers services externes.
 
 | Pattern | Famille | Problème dans Illico | Solution | Où dans le code |
 | --- | --- | --- | --- | --- |
 | State | Comportement | Une demande n'accepte pas les mêmes actions selon son statut : on ne clôture pas une demande nouvelle, on ne qualifie pas une demande close. Des `if` sur le statut se répéteraient dans chaque méthode. | Chaque statut est un objet qui sait quelles transitions il autorise ; la demande délègue à son état courant. | `StatutDemande` et ses états : nouvelle, qualifiée, planifiée, en cours, terminée, close |
 | Strategy | Comportement | Le délai d'intervention dépend de l'urgence (24 h, 72 h, 30 jours, en jours calendaires ; le code applique encore 15 jours ouvrés jusqu'à US-24) et pourra changer selon le contrat d'entretien. | Une interface `RegleEcheance`, une implémentation par urgence, choisie par `CalculEcheance`. Ajouter une règle ne modifie pas le code existant (principe ouvert/fermé). | `domain/echeance` |
-| Observer | Comportement | Quand le statut d'une demande change, le locataire doit être prévenu, mais le domaine ne doit pas dépendre du mail. | La demande publie un événement du domaine (`StatutDemandeChange`) ; le contexte Notifications l'écoute. Spring fournit le mécanisme de publication. | `demandes/domain/StatutDemandeChange`, `notifications/application` |
-| Adapter | Structure | Le service de mail (SMTP, Mailpit en développement) a sa propre interface technique. | Le domaine définit `Notificateur` ; un adaptateur l'implémente avec le client mail (ADR-0002). | `notifications/infrastructure/NotificateurMail` |
-| Factory | Création | Une demande doit être valide dès sa création : canal cohérent, échéance calculée, statut initial. | Méthodes de fabrique nommées selon le langage métier, constructeur privé. Déjà appliqué à `Utilisateur.creer`. | `Demande.saisirEnLigne`, `Demande.saisirPourLeCompte` |
+| Observer | Comportement | Quand le statut d'une demande change, le locataire doit être prévenu, mais le domaine ne doit pas dépendre du mail. | La demande publie un événement du domaine (`StatutDemandeChange`) ; les contextes Notifications et Preuve d'intervention l'écoutent. Spring fournit le mécanisme de publication. | Publication : `StatutDemandeChange`, `EnregistrementDemande` ; écoute : à venir (US-15) |
+| Command | Comportement | Chaque action sur une demande (qualifier, planifier, clôturer…) répète les mêmes étapes : retrouver la demande, appliquer l'action à l'instant présent, enregistrer et publier les événements. | Chaque action est un objet `ActionSurDemande`, exécuté par une seule méthode qui porte les étapes communes. | `SuiviDemandeService.ActionSurDemande` |
+| Adapter | Structure | Le service de mail (SMTP, Mailpit en développement) et l'export CSV du logiciel de gestion locative ont leur propre interface technique. | L'application définit une interface dans son langage (`Notificateur`) ; un adaptateur l'implémente (ADR-0002). La couche anticorruption de l'import suit le même principe. | À venir : `NotificateurMail` (US-15), import (US-06) |
+| Factory | Création | Une demande doit être valide dès sa création : canal cohérent, échéance calculée, statut initial. | Méthodes de fabrique nommées selon le langage métier, constructeur privé. Aussi appliqué à `Utilisateur.creer`. | `Demande.saisirEnLigne`, `Demande.saisirPourLeCompte` |
 
 ### Patterns fournis par le framework
 
@@ -339,30 +342,30 @@ Ces patterns ne sont pas écrits à la main, mais leur présence est assumée et
 
 ### Principes SOLID mobilisés
 
-- **Responsabilité unique** : un service d'application par cas d'utilisation (`SaisirDemande`, `QualifierDemande`, `PlanifierIntervention`).
-- **Ouvert/fermé** : la Strategy des échéances et les états du State s'étendent sans modifier l'existant.
-- **Inversion des dépendances** : le domaine définit les interfaces (`Notificateur`, repositories), l'infrastructure les implémente.
+- **Responsabilité unique** : un service d'application par famille de cas d'usage (`SaisieDemandeService`, `ConsultationDemandesService`, `SuiviDemandeService`) ; `EnregistrementDemande` ne fait qu'enregistrer et publier ; une classe par règle de délai.
+- **Ouvert/fermé** : la Strategy des délais et les états du State s'étendent sans modifier l'existant ; l'interface des statuts est scellée, et le compilateur signale tout cas oublié.
+- **Substitution de Liskov** : toutes les règles de délai respectent le même contrat ; un statut qui refuse une transition lève l'exception prévue par le contrat de l'interface.
+- **Ségrégation des interfaces** : les interfaces écrites pour le domaine sont petites (`RegleEcheance`, `ActionSurDemande`).
+- **Inversion des dépendances** : les services reçoivent leurs dépendances par le constructeur, horloge comprise, ce qui rend le temps testable ; les services externes passent par une interface définie dans le langage du métier (ADR-0002). Les dépôts restent des interfaces Spring Data et les entités portent les annotations JPA : compromis assumé par l'ADR-0001.
 
-## 6. Conséquences sur le code et prochaines étapes
+## 6. Conséquences sur le code et avancement
 
 ### Ce que ce modèle change dans le dépôt
 
-- **Nouveaux modules** `demandes`, `patrimoine`, `prestataires`, `preuves` et `notifications`, chacun découpé en `api`, `application`, `domain`, `infrastructure`, comme le module `securite` existant (ADR-0001).
-- **Nouvelles règles ArchUnit** : le module `demandes` ne dépend ni de `notifications` ni de l'infrastructure d'un autre module ; les autres modules n'accèdent qu'aux identifiants exposés par `patrimoine` et `prestataires`.
+- **Un module par bounded context** : `demandes`, `patrimoine`, `prestataires`, `preuves`, `notifications` et `securite`, chacun découpé en `api`, `application`, `domain`, `infrastructure` (ADR-0001). Chaque module est créé avec la première user story qui en a besoin.
+- **Des règles ArchUnit**, vérifiées à chaque build : aucun cycle entre modules, un domaine indépendant de Spring, aucun accès direct des contrôleurs aux dépôts. À ajouter avec chaque nouveau module : les autres modules n'accèdent qu'aux identifiants exposés par `patrimoine` et `prestataires`.
 - **Un repository par agrégat**, et aucun repository pour `Intervention`.
 - **ADR-0007** : consigne le choix de la modélisation DDD et du découpage en bounded contexts.
-- **Refactoring** : extraire `IdentifiantNormalise` de l'entité `Utilisateur`, ce qui retire une règle de normalisation de l'entité et la rend testable seule.
 
-### Ordre de réalisation
+### Avancement
 
-Le domaine est développé en TDD, avant toute couche technique : les règles de l'agrégat se testent sans base de données ni Spring, ce qui donne des tests rapides en bas de la pyramide.
+Le domaine est développé en TDD : les règles de l'agrégat se testent sans base de données ni Spring, ce qui donne des tests rapides en bas de la pyramide. Le reste suit le plan de releases du dossier de pilotage, user story par user story.
 
-| Période | Livrable |
-| --- | --- |
-| 7 au 13 décembre | Ce document, diagrammes C4 des quatre niveaux, ADR-0007 |
-| 14 au 20 décembre | Agrégat `Demande`, value objects, State et Factory, en TDD ; données de démonstration |
-| 21 décembre au 3 janvier | Tranche « saisir une demande et planifier les interventions » de bout en bout : Strategy, API, écrans, tests d'accessibilité |
-| 4 au 10 janvier | Observer et notification par mail (Adapter), Dockerfile, manuels technique et utilisateur |
-| 11 au 15 janvier | Marge, fiches patterns, préparation de l'oral |
-
-Ce qui reste hors périmètre pour le cours : l'import du patrimoine (la couche anticorruption est conçue ici mais développée plus tard), les rapports signés, la détection des doublons et les rappels promis.
+| Bounded context | Déjà dans le code | Prévu |
+| --- | --- | --- |
+| Traitement des demandes | Agrégat `Demande` complet (saisie, qualification, interventions en chaîne, délais, clôture), API, écrans de saisie et de fiche | Saisie en ligne (US-10), doublons (US-21), affectation (US-23), rappels (US-25), suivi par le locataire (US-14) |
+| Identité et accès | Connexion forte, verrouillage, journal de sécurité (US-01) | Rôles (US-02), cloisonnement (US-03), journal d'audit (US-04), données personnelles (US-05), utilisateurs (US-07) |
+| Patrimoine | — | Import nocturne et couche anticorruption (US-06, Sprint 1) |
+| Prestataires | — | Entreprises prestataires (US-08, Sprint 1) |
+| Notifications | — | Changements de statut (US-15), rappel la veille (US-16) |
+| Preuve d'intervention | — | Compte rendu, signature, rapport PDF (US-28, US-29, US-31) |

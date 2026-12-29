@@ -11,7 +11,7 @@ Ce diagramme montre Illico comme une seule boîte, avec les personnes qui l'util
 | Locataire | Personne | Crée une demande en ligne, la suit, est notifié des changements de statut. Peut aussi appeler le gestionnaire, qui saisit pour son compte. |
 | Gestionnaire | Personne | Saisit les demandes reçues par téléphone ou à l'accueil, les qualifie, planifie les interventions et tient les rappels promis. |
 | Responsable de résidence | Personne | Signale les problèmes des parties communes, ou ceux d'un locataire qui ne peut pas le faire. |
-| Technicien | Personne | Agent de la régie ou d'un prestataire. Consulte ses interventions sur mobile et rédige le rapport. |
+| Technicien | Personne | Technicien de la régie ou d'un prestataire. Consulte ses interventions sur mobile et rédige le rapport. |
 | Logiciel de gestion locative | Système externe | Source du patrimoine et des locataires. Illico lit son export CSV au travers d'une couche anticorruption (voir la modélisation DDD). |
 | Service de mail | Système externe | Envoie les notifications. Mailpit le remplace en développement. |
 | Sentry | Système externe | Reçoit les erreurs techniques, sans donnée personnelle (ADR-0006). |

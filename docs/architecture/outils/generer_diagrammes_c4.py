@@ -546,11 +546,12 @@ def distillation(dossier):
 # =========================================================================
 def agregat(dossier):
     d = Diagramme(
-        1000, 720,
+        1000, 610,
         "Illico – agrégat Demande",
-        "La racine Demande contient ses interventions ordonnées, chacune avec au plus un rapport. Les value objects "
-        "sont à l'intérieur de l'agrégat. Le logement, les intervenants et les rappels sont hors de l'agrégat et "
-        "référencés par identifiant.",
+        "La racine Demande contient ses interventions ordonnées. Les value objects sont à l'intérieur de "
+        "l'agrégat. Le logement (contexte Patrimoine), les intervenants (contexte Prestataires) et les rappels sont "
+        "hors de l'agrégat et référencés par identifiant ; le rapport d'intervention (contexte Preuve "
+        "d'intervention) référence l'intervention par son identifiant.",
     )
 
     def pastilles(x, y, noms, largeur_max):
@@ -570,32 +571,30 @@ def agregat(dossier):
         if vos:
             pastilles(x + 20, y + 62, vos, w - 40)
 
-    d.out.append(f'<rect x="30" y="70" width="600" height="610" rx="10" fill="#f4f6f8" stroke="{TRAIT}" stroke-width="1.4" stroke-dasharray="8 6"/>')
+    d.out.append(f'<rect x="30" y="70" width="600" height="460" rx="10" fill="#f4f6f8" stroke="{TRAIT}" stroke-width="1.4" stroke-dasharray="8 6"/>')
     d.texte(46, 94, "Frontière de l'agrégat", 13, True, "#1f1f1f", "start")
     d.texte(30, 40, "Toute modification passe par la racine Demande", 17, True, "#1f1f1f", "start")
 
     d.chemin([(330, 270), (330, 330)], pointille=False, fin=None, debut="losange")
-    d.texte(342, 312, "1..*, ordonnées", 11.5, couleur=TEXTE_TRAIT, ancre="start")
-    d.chemin([(330, 500), (330, 560)], pointille=False, fin=None, debut="losange")
-    d.texte(342, 542, "0..1", 11.5, couleur=TEXTE_TRAIT, ancre="start")
-    for y in (185, 415):
+    d.texte(342, 312, "0..*, ordonnées", 11.5, couleur=TEXTE_TRAIT, ancre="start")
+    for y in (145, 385):
         d.fleche(630, y, 700, y)
-    d.fleche(700, 605, 630, 605)
+    for y in (260, 495):
+        d.fleche(700, y, 630, y)
 
     entite(60, 110, 540, 160, "Demande (racine, entité)", "qualifier, ajouterIntervention, planifier, clôturer",
            ["NumeroDemande", "Localisation", "Canal", "Categorie", "Urgence", "Echeance", "StatutDemande"], SYSTEME, BLANC)
     entite(60, 330, 540, 170, "Intervention (entité interne)", "planifier, démarrer, terminer, signalerAbsence",
            ["CorpsDeMetier", "Ordre", "Creneau", "StatutIntervention", "IntervenantId"], COMPOSANT, FONCE)
-    entite(60, 560, 540, 100, "RapportIntervention (value object)", "travaux, photos, signature, horodatage", [], COMPOSANT, FONCE)
-    d.texte(330, 646, "immuable une fois signé (empreinte SHA-256)", 11.5, couleur=FONCE)
-
-    d.composant(700, 140, 260, 90, "Logement", "[Contexte Patrimoine]", ["Référencé par identifiant"])
-    d.composant(700, 370, 260, 90, "Intervenant", "[Autre agrégat]", ["Régie ou prestataire"])
-    d.composant(700, 560, 260, 90, "Rappel", "[Autre agrégat]", ["Vise la demande"])
-    d.out.append(f'<rect x="660" y="690" width="16" height="16" rx="8" fill="{BLANC}" stroke="{BORD}"/>')
-    d.texte(684, 703, "Value object", 11.5, couleur="#1f1f1f", ancre="start")
-    d.chemin([(780, 698), (820, 698)])
-    d.texte(828, 703, "Référence par identifiant", 11.5, couleur="#1f1f1f", ancre="start")
+    d.composant(700, 100, 260, 90, "Logement", "[Contexte Patrimoine]", ["Référencé par identifiant"])
+    d.composant(700, 215, 260, 90, "Rappel", "[Autre agrégat]", ["Vise la demande"])
+    d.composant(700, 340, 260, 90, "Intervenant", "[Contexte Prestataires]", ["Régie ou prestataire"])
+    d.composant(700, 450, 260, 90, "Rapport d'intervention", "[Contexte Preuve d'intervention]",
+                ["Vise l'intervention"])
+    d.out.append(f'<rect x="660" y="572" width="16" height="16" rx="8" fill="{BLANC}" stroke="{BORD}"/>')
+    d.texte(684, 585, "Value object", 11.5, couleur="#1f1f1f", ancre="start")
+    d.chemin([(780, 580), (820, 580)])
+    d.texte(828, 585, "Référence par identifiant", 11.5, couleur="#1f1f1f", ancre="start")
     d.enregistrer(dossier / "ddd-agregat-demande.svg")
 
 

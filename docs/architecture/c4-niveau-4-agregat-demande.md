@@ -25,7 +25,7 @@ Le niveau 4 du modèle C4 descend jusqu'au code. Il est réservé aux parties qu
 
 - **Les instants sont fournis par l'appelant** (paramètre `t`) : le domaine ne lit jamais l'horloge, ce qui rend chaque règle testable de façon déterministe. Le service d'application lira l'horloge (bean `Clock`).
 - **On planifie toujours l'intervention courante**, la première non terminée : la règle « pas avant la fin de la précédente » est garantie par la structure, pas par une vérification à ne pas oublier.
-- **Le rapport d'intervention signé** est hors de la tranche du cours ; il s'ajoutera à `Intervention`.
+- **Le rapport d'intervention signé** n'appartient pas à l'agrégat : il relève du contexte Preuve d'intervention, qui ne connaît l'intervention que par son identifiant (voir la modélisation DDD).
 - **Aucune annotation JPA dans le domaine pour l'instant** : la façon d'enregistrer l'agrégat sera décidée avec la couche infrastructure.
 
 > Ce diagramme correspond au code du package `fr.kernelis.illico.demandes.domain`.
