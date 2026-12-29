@@ -1,19 +1,35 @@
 .accueil {
-  max-width: 40rem;
-  color: var(--mat-sys-on-surface);
-  line-height: 1.5;
+  padding: 2rem;
+
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+}
+
+.accueil__texte {
+  margin: 0 0 1.25rem;
+  font-size: 1.1rem;
+}
+
+.accueil__etapes {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.75rem 1rem;
+    border-radius: var(--illico-rayon-champ);
+    background: var(--illico-entete-tableau);
+  }
 }
 
 .accueil__info {
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.accueil__lien {
-  color: var(--mat-sys-primary);
-  font-weight: 500;
-
-  &:focus-visible {
-    outline: 3px solid var(--mat-sys-primary);
-    outline-offset: 2px;
-  }
+  margin: 0 0 1.5rem;
+  color: var(--illico-texte-secondaire);
 }

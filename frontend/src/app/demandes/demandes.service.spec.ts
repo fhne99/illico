@@ -38,7 +38,7 @@ describe('Service des demandes', () => {
     expect(resultat).toEqual({ demande: { numero: '2027-000142' } });
   });
 
-  /** Le message du domaine est rédigé pour l'agent : il lui dit quoi corriger. */
+  /** Le message du domaine est rédigé pour le gestionnaire : il lui dit quoi corriger. */
   it('rend le message du domaine quand la demande est refusée', () => {
     let resultat: ResultatSaisie | undefined;
     service.saisirPourLeCompte(SAISIE).subscribe((r) => (resultat = r));

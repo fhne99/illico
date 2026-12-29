@@ -1,83 +1,142 @@
 // Styles communs à tous les formulaires d'Illico (connexion, saisie d'une demande…).
-// Couleurs issues du thème Angular Material : contrastes conformes au RGAA.
+// Couleurs de la charte (_charte.scss) : contrastes conformes au RGAA.
+// Cibles d'au moins 44 px de haut, pour le doigt comme pour la souris.
 
 .champ {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.35rem;
   margin-bottom: 1.25rem;
 
   label {
     font-weight: 500;
+    color: var(--illico-etiquette);
   }
+}
 
-  input {
-    padding: 0.6rem 0.75rem;
-    font: inherit;
-    color: var(--mat-sys-on-surface);
-    background: var(--mat-sys-surface);
-    border: 1px solid var(--mat-sys-outline);
-    border-radius: 4px;
+.champ input,
+.champ select,
+.champ textarea {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--illico-encre);
+  background: var(--illico-carte);
+  border: 1px solid var(--illico-bordure-champ);
+  border-radius: var(--illico-rayon-champ);
 
-    &[aria-invalid='true'] {
-      border: 2px solid var(--mat-sys-error);
-    }
+  &[aria-invalid='true'] {
+    border: 2px solid var(--mat-sys-error);
   }
 }
 
 .champ__groupe {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 
   input {
     flex: 1;
+    min-width: 12rem;
   }
 }
 
 .champ__erreur {
   margin: 0;
+  font-weight: 500;
   color: var(--mat-sys-error);
 }
 
+.champ__aide {
+  margin: 0;
+  color: var(--illico-texte-secondaire);
+}
+
+// ----- Boutons -----
+
 .bouton-principal,
 .bouton-secondaire,
+.bouton-discret,
 .bouton-lien {
   font: inherit;
   cursor: pointer;
 }
 
+.bouton-principal,
+.bouton-secondaire,
+.bouton-discret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
 .bouton-principal {
-  padding: 0.6rem 1.5rem;
   border: none;
-  border-radius: 20px;
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
-  font-weight: 500;
+  background: var(--illico-bleu);
+  color: #ffffff;
+
+  &:hover {
+    background: var(--illico-bleu-fonce);
+  }
 }
 
 .bouton-secondaire {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--mat-sys-outline);
-  border-radius: 4px;
+  border: 1px solid var(--illico-bordure-champ);
+  background: var(--illico-carte);
+  color: var(--illico-encre);
+
+  &:hover {
+    background: #f1f5fb;
+  }
+}
+
+.bouton-discret {
+  border: none;
   background: transparent;
-  color: var(--mat-sys-primary);
+  color: var(--illico-bleu);
+
+  &:hover {
+    background: var(--illico-bleu-pale);
+  }
+}
+
+.bouton-principal:disabled,
+.bouton-secondaire:disabled,
+.bouton-discret:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .bouton-lien {
   display: block;
-  margin-top: 1rem;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
   padding: 0;
   border: none;
   background: none;
-  color: var(--mat-sys-primary);
+  color: var(--illico-bleu);
+  font-weight: 500;
   text-decoration: underline;
 }
 
-// Focus toujours visible au clavier (RGAA 10.7)
+// Focus toujours visible au clavier (RGAA 10.7). Un titre qui reçoit le focus par programme
+// n'est encadré que si l'utilisateur navigue au clavier (:focus-visible).
+a:focus-visible,
 input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
 button:focus-visible,
-[tabindex='-1']:focus {
-  outline: 3px solid var(--mat-sys-primary);
+[tabindex='-1']:focus-visible {
+  outline: 3px solid var(--illico-bleu);
   outline-offset: 2px;
 }
 
@@ -91,49 +150,56 @@ button:focus-visible,
     margin-bottom: 0.5rem;
     padding: 0;
     font-weight: 500;
+    color: var(--illico-etiquette);
   }
 }
 
 .groupe__option {
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--illico-bordure);
+  border-radius: var(--illico-rayon-champ);
+  background: var(--illico-carte);
+
+  &:has(input:checked) {
+    border-color: var(--illico-bleu);
+    background: var(--illico-bleu-pale);
+  }
 
   input {
-    margin-top: 0.3rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0.2rem 0 0;
+    accent-color: var(--illico-bleu);
+  }
+
+  label {
+    flex: 1;
+    cursor: pointer;
   }
 }
 
-.champ__aide {
-  margin: 0;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.champ select,
-.champ textarea {
-  padding: 0.6rem 0.75rem;
-  font: inherit;
-  color: var(--mat-sys-on-surface);
-  background: var(--mat-sys-surface);
-  border: 1px solid var(--mat-sys-outline);
-  border-radius: 4px;
-
-  &[aria-invalid='true'] {
-    border: 2px solid var(--mat-sys-error);
-  }
-}
+// ----- Messages -----
 
 .message-erreur {
   margin: 1rem 0;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--mat-sys-error);
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
+  padding: 0.85rem 1rem;
+  border: 1px solid #f3c2cb;
+  border-radius: var(--illico-rayon-champ);
+  background: #ffebee;
+  color: #7f1226;
+  font-weight: 500;
 }
 
-select:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--mat-sys-primary);
-  outline-offset: 2px;
+.message-succes {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #bfe3cb;
+  border-radius: var(--illico-rayon-champ);
+  background: #e7f6ec;
+  color: #1d5235;
+  font-weight: 500;
 }

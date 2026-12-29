@@ -10,7 +10,7 @@ import {
   Urgence,
 } from './demandes.models';
 
-/** Résultat d'un appel : la demande à jour, ou un message à montrer à l'agent. */
+/** Résultat d'un appel : la demande à jour, ou un message à montrer au gestionnaire. */
 export type ResultatDemande = { demande: DemandeVue } | { erreur: string };
 /** Conservé pour la saisie (US-11). */
 export type ResultatSaisie = ResultatDemande;

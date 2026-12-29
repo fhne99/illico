@@ -1,4 +1,18 @@
-<section class="connexion" aria-labelledby="titre-connexion">
+<section class="carte connexion" aria-labelledby="titre-connexion">
+  <span class="connexion__icone" aria-hidden="true">
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M12 22S4 18 4 11V5l8-3 8 3v6c0 7-8 11-8 11Zm-3-11 2 2 4-4" />
+    </svg>
+  </span>
   <h1 id="titre-connexion">Connexion à Illico</h1>
 
   @if (erreur(); as message) {
@@ -19,7 +33,9 @@
           autocomplete="username"
           required
           [attr.aria-invalid]="champInvalide(identifiants, 'identifiant') || null"
-          [attr.aria-describedby]="champInvalide(identifiants, 'identifiant') ? 'identifiant-erreur' : null"
+          [attr.aria-describedby]="
+            champInvalide(identifiants, 'identifiant') ? 'identifiant-erreur' : null
+          "
         />
         @if (champInvalide(identifiants, 'identifiant')) {
           <p id="identifiant-erreur" class="champ__erreur">Saisissez votre identifiant.</p>
@@ -36,7 +52,9 @@
             autocomplete="current-password"
             required
             [attr.aria-invalid]="champInvalide(identifiants, 'motDePasse') || null"
-            [attr.aria-describedby]="champInvalide(identifiants, 'motDePasse') ? 'mot-de-passe-erreur' : null"
+            [attr.aria-describedby]="
+              champInvalide(identifiants, 'motDePasse') ? 'mot-de-passe-erreur' : null
+            "
           />
           <button
             type="button"
@@ -52,12 +70,14 @@
         }
       </div>
 
-      <button type="submit" class="bouton-principal">Continuer</button>
+      <button type="submit" class="bouton-principal connexion__valider">Continuer</button>
     </form>
   } @else {
     <form [formGroup]="verification" (ngSubmit)="envoyerCode()" novalidate>
       <h2 #titreCode id="titre-code" tabindex="-1">Vérification en deux étapes</h2>
-      <p id="code-aide">Saisissez le code à 6 chiffres affiché dans votre application d’authentification.</p>
+      <p id="code-aide">
+        Saisissez le code à 6 chiffres affiché dans votre application d’authentification.
+      </p>
 
       <div class="champ">
         <label for="code">Code de vérification</label>
@@ -70,15 +90,19 @@
           formControlName="code"
           required
           [attr.aria-invalid]="champInvalide(verification, 'code') || null"
-          [attr.aria-describedby]="champInvalide(verification, 'code') ? 'code-aide code-erreur' : 'code-aide'"
+          [attr.aria-describedby]="
+            champInvalide(verification, 'code') ? 'code-aide code-erreur' : 'code-aide'
+          "
         />
         @if (champInvalide(verification, 'code')) {
           <p id="code-erreur" class="champ__erreur">Le code est composé de 6 chiffres.</p>
         }
       </div>
 
-      <button type="submit" class="bouton-principal">Se connecter</button>
-      <button type="button" class="bouton-lien" (click)="recommencer()">Recommencer avec un autre compte</button>
+      <button type="submit" class="bouton-principal connexion__valider">Se connecter</button>
+      <button type="button" class="bouton-lien" (click)="recommencer()">
+        Recommencer avec un autre compte
+      </button>
     </form>
   }
 </section>

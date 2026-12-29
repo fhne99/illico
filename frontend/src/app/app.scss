@@ -1,41 +1,218 @@
-// Couleurs issues du thème Angular Material (Azure/Blue) : contrastes conformes au RGAA
+// Couleurs de la charte (styles/_charte.scss) : contrastes conformes au RGAA
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
 
 .lien-evitement {
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 10;
   padding: 0.75rem 1rem;
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
+  background: var(--illico-encre);
+  color: #ffffff;
   font-weight: 500;
   // Masqué visuellement tant qu'il n'a pas le focus, mais toujours lu par les lecteurs d'écran
-  transform: translateY(-100%);
+  transform: translateY(-150%);
 
   &:focus {
     transform: translateY(0);
-    outline: 3px solid var(--mat-sys-on-primary);
+    outline: 3px solid #ffffff;
     outline-offset: -3px;
   }
 }
 
 .entete {
-  display: flex;
-  align-items: center;
-  min-height: 3.5rem;
-  padding: 0 1rem;
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
+  background: var(--illico-bleu);
+  color: #ffffff;
 }
 
-.entete__nom {
-  font-size: 1.25rem;
+.entete__interieur,
+.pied__interieur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.entete__interieur {
+  min-height: 4.6rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  box-sizing: border-box;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #ffffff;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
+.marque__logo {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--illico-bleu);
+}
+
+.marque__textes {
+  display: flex;
+  flex-direction: column;
+}
+
+.marque__nom {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.marque__bailleur {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
   font-weight: 500;
+  line-height: 1;
+}
+
+.entete__compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.entete__profil {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.entete__initiales {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #e4efff;
+  color: #004591;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.entete__qui {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.entete__role {
+  font-weight: 700;
+}
+
+.entete__identifiant {
+  font-size: 0.85rem;
+}
+
+.entete__deconnexion {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 18%);
+  }
+
+  &:focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
+@media (max-width: 600px) {
+  .entete__identifiant {
+    display: none;
+  }
+}
+
+.navigation {
+  background: var(--illico-carte);
+  border-bottom: 1px solid var(--illico-bordure);
+}
+
+.navigation__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  list-style: none;
+}
+
+.navigation__lien {
+  display: flex;
+  align-items: center;
+  min-height: 3.4rem;
+  border-bottom: 3px solid transparent;
+  color: var(--illico-etiquette);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--illico-bleu);
+  }
+}
+
+.navigation__lien--actif {
+  border-bottom-color: var(--illico-bleu);
+  color: var(--illico-bleu);
 }
 
 .contenu {
-  padding: 1.5rem 1rem;
+  flex: 1;
+  padding: 2rem 1.5rem 3rem;
 
   &:focus {
     outline: none; // le focus est déplacé ici par le lien d'évitement, sans cadre superflu
   }
+}
+
+@media (max-width: 600px) {
+  .contenu {
+    padding: 1.25rem 1rem 2rem;
+  }
+}
+
+.pied {
+  border-top: 1px solid var(--illico-bordure);
+  color: var(--illico-texte-secondaire);
+  font-size: 0.85rem;
+}
+
+.pied__interieur {
+  min-height: 3.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
 }

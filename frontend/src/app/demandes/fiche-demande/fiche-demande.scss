@@ -1,82 +1,141 @@
-.fiche {
-  max-width: 46rem;
-  line-height: 1.5;
+.fiche__pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
 }
 
 .fiche__confirmation:empty {
   display: none;
 }
 
-.fiche__confirmation {
-  padding: 0.5rem 1rem;
-  border-left: 4px solid var(--mat-sys-primary);
-  background: var(--mat-sys-surface-container);
+.fiche__colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+@media (max-width: 960px) {
+  .fiche__colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fiche__principale,
+.fiche__actions {
+  display: grid;
+  gap: 1.25rem;
 }
 
 .fiche__resume {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.75rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
 
   dt {
-    font-weight: 500;
-    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--illico-texte-secondaire);
   }
 
   dd {
-    margin: 0;
+    margin: 0.15rem 0 0;
+    font-weight: 500;
+  }
+}
+
+.fiche__description {
+  grid-column: 1 / -1;
+
+  dd {
+    font-weight: 400;
   }
 }
 
 .chaine {
-  padding-left: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .chaine__etape {
-  // Reste un élément de liste : le numéro de l'étape (1, 2, 3…) s'affiche
-  display: list-item;
-  margin-bottom: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--mat-sys-outline-variant);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--illico-bordure);
+  border-radius: 12px;
 }
 
 .chaine__etape--courante {
-  border-left-color: var(--mat-sys-primary);
-  background: var(--mat-sys-surface-container);
+  border: 2px solid var(--illico-bleu);
+  background: #f6faff;
 }
 
-.chaine__etape > span {
-  display: block;
+.chaine__numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--illico-bleu-pale);
+  color: var(--illico-bleu);
+  font-weight: 700;
+}
+
+.chaine__etape--terminee .chaine__numero {
+  background: #e7f6ec;
+  color: #246542;
+}
+
+.chaine__corps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 10rem;
 }
 
 .chaine__titre {
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .chaine__courante {
-  color: var(--mat-sys-primary);
-  font-weight: 500;
+  color: var(--illico-bleu);
+  font-weight: 600;
 }
 
 .action {
-  margin-bottom: 1.5rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 8px;
-
   h3 {
-    margin-top: 0;
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .champ input,
+  .champ select {
+    width: 100%;
   }
 }
 
+.action__aide {
+  margin: -0.5rem 0 1rem;
+}
+
 .action__heures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
 }
 
 .action__boutons {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.75rem;
 }

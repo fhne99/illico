@@ -1,6 +1,6 @@
 /** Échanges avec l'API des demandes (module demandes du back-end). */
 
-export type Canal = 'TELEPHONE' | 'ACCUEIL' | 'RESPONSABLE_RESIDENCE';
+export type Canal = 'TELEPHONE' | 'AGENCE' | 'RESPONSABLE_RESIDENCE';
 export type Categorie =
   | 'PLOMBERIE'
   | 'CHAUFFAGE'
@@ -81,7 +81,7 @@ export interface Planification {
 /** Libellés affichés : le vocabulaire du langage omniprésent, pas les codes techniques. */
 export const CANAUX: readonly { valeur: Canal; libelle: string }[] = [
   { valeur: 'TELEPHONE', libelle: 'Par téléphone' },
-  { valeur: 'ACCUEIL', libelle: 'À l’accueil' },
+  { valeur: 'AGENCE', libelle: 'En agence' },
   { valeur: 'RESPONSABLE_RESIDENCE', libelle: 'Par le responsable de résidence' },
 ];
 

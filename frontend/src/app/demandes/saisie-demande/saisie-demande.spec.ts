@@ -76,14 +76,14 @@ describe('Page de saisie d’une demande', () => {
     );
   });
 
-  it('envoie la demande du logement avec le canal choisi par l’agent', () => {
-    cocher('#canal-ACCUEIL');
+  it('envoie la demande du logement avec le canal choisi par le gestionnaire', () => {
+    cocher('#canal-AGENCE');
     remplirUneDemandeValide();
     envoyer();
 
     const requete = http.expectOne('/api/demandes');
     expect(requete.request.body).toEqual({
-      canal: 'ACCUEIL',
+      canal: 'AGENCE',
       logementId: LOGEMENT,
       description: 'Tache au plafond de la salle de bain',
       categorie: 'PLOMBERIE',

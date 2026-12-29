@@ -1,8 +1,62 @@
-<section class="espace" aria-labelledby="titre-espace">
-  <h1 id="titre-espace">Mon espace</h1>
-  <p>Vous êtes connecté avec l’identifiant {{ auth.profil()?.identifiant }}.</p>
-  @if (estGestionnaire()) {
-    <p><a routerLink="/demandes/nouvelle">Saisir une demande pour un locataire</a></p>
+<div class="page">
+  <div class="page-entete">
+    <div>
+      <p class="surtitre">{{ role() }}</p>
+      <h1>Mon espace</h1>
+      <p class="page-entete__sous-titre">
+        Connecté avec l’identifiant {{ auth.profil()?.identifiant }}.
+      </p>
+    </div>
+  </div>
+
+  @if (peutSaisir() || peutConsulter()) {
+    <div class="raccourcis">
+      @if (peutSaisir()) {
+        <section class="carte raccourci" aria-labelledby="titre-saisir">
+          <h2 id="titre-saisir">Saisir une demande</h2>
+          <p class="texte-secondaire">
+            Un locataire vous appelle ou se présente à l’agence : enregistrez sa demande.
+          </p>
+          <a class="bouton-principal" routerLink="/demandes/nouvelle">Saisir une demande</a>
+        </section>
+      }
+      @if (peutConsulter()) {
+        <section class="carte raccourci" aria-labelledby="titre-ouvrir">
+          <h2 id="titre-ouvrir">Ouvrir une demande</h2>
+          <form [formGroup]="recherche" (ngSubmit)="ouvrirLaDemande()" novalidate>
+            <div class="champ">
+              <label for="numero-demande">Numéro de la demande</label>
+              <p id="numero-demande-aide" class="champ__aide">Par exemple : 2027-000142.</p>
+              <input
+                id="numero-demande"
+                type="text"
+                inputmode="numeric"
+                spellcheck="false"
+                formControlName="numero"
+                [attr.aria-invalid]="numeroInvalide() || null"
+                [attr.aria-describedby]="
+                  numeroInvalide()
+                    ? 'numero-demande-aide numero-demande-erreur'
+                    : 'numero-demande-aide'
+                "
+              />
+              @if (numeroInvalide()) {
+                <p id="numero-demande-erreur" class="champ__erreur">
+                  Le numéro s’écrit avec l’année, un tiret et six chiffres.
+                </p>
+              }
+            </div>
+            <button type="submit" class="bouton-secondaire">Ouvrir la fiche</button>
+          </form>
+        </section>
+      }
+    </div>
+  } @else {
+    <section class="carte" aria-labelledby="titre-attente">
+      <h2 id="titre-attente">Votre espace arrive bientôt</h2>
+      <p class="texte-secondaire">
+        Les écrans de votre métier seront disponibles dans les prochaines versions d’Illico.
+      </p>
+    </section>
   }
-  <button type="button" class="bouton-principal" (click)="seDeconnecter()">Se déconnecter</button>
-</section>
+</div>
