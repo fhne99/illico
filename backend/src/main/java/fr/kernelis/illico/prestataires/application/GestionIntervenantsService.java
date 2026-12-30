@@ -7,6 +7,8 @@ import fr.kernelis.illico.prestataires.domain.Intervenant;
 import fr.kernelis.illico.prestataires.domain.Technicien;
 import fr.kernelis.illico.prestataires.infrastructure.IntervenantRepository;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -38,6 +40,13 @@ public class GestionIntervenantsService {
     @Transactional(readOnly = true)
     public IntervenantVue consulter(UUID id) {
         return IntervenantVue.de(charger(id));
+    }
+
+    /** US-03 : l'entreprise (ou la régie) d'un technicien, pour son périmètre ; vide si son contrat a pris fin. */
+    @Transactional(readOnly = true)
+    public Optional<UUID> intervenantDuTechnicien(String identifiant) {
+        return identifiant == null ? Optional.empty()
+            : depot.intervenantActifDuTechnicien(identifiant.strip().toLowerCase(Locale.ROOT));
     }
 
     public IntervenantVue enregistrerPrestataire(String nom, Set<CorpsDeMetier> corps, DelaisContractuels delais) {

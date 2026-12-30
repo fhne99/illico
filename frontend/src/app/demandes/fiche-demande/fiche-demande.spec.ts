@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import { of } from 'rxjs';
 import { ActionDemande, DemandeVue, InterventionVue } from '../demandes.models';
 import { FicheDemande } from './fiche-demande';
@@ -74,10 +75,17 @@ describe('Fiche d’une demande', () => {
         },
       ],
     }).compileComponents();
-    fixture = TestBed.createComponent(FicheDemande);
     http = TestBed.inject(HttpTestingController);
+    connecter('GESTIONNAIRE');
+    fixture = TestBed.createComponent(FicheDemande);
     fixture.detectChanges();
   });
+
+  /** Le rôle du compte connecté décide de ce que la fiche propose (US-03). */
+  function connecter(role: string): void {
+    TestBed.inject(AuthService).chargerProfil().subscribe();
+    http.expectOne('/api/auth/moi').flush({ identifiant: 'compte@logis-estuaire.fr', role });
+  }
 
   afterEach(() => http.verify());
 
@@ -202,6 +210,17 @@ describe('Fiche d’une demande', () => {
     const alerte = page().querySelector('[role="alert"]');
     expect(alerte?.textContent).toContain('ne peut pas : être clôturée');
     expect(document.activeElement).toBe(alerte);
+  });
+
+  /** US-03 : le responsable de résidence consulte la demande sans pouvoir agir dessus. */
+  it('présente la demande en lecture seule au responsable de résidence', async () => {
+    connecter('RESPONSABLE_RESIDENCE');
+    await charger(CHAINE_DU_PLAFOND);
+
+    expect(page().querySelector('.chaine')).not.toBeNull();
+    expect(page().querySelectorAll('.fiche__actions form')).toHaveLength(0);
+    expect(boutons()).toEqual([]);
+    expect(page().textContent).toContain('Consultation seule');
   });
 
   it('indique clairement qu’une demande n’existe pas', async () => {

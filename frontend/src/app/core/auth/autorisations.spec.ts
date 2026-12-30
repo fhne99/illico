@@ -93,6 +93,13 @@ describe('Pages réservées selon le rôle (US-02)', () => {
     expect(avecImports).toEqual(['ADMINISTRATEUR']);
   });
 
+  it('ouvre la fiche d’une demande au gestionnaire et au responsable de résidence (US-03)', () => {
+    expect(TOUS_LES_ROLES.filter((role) => aLeRole(role, PAGES_RESERVEES.ficheDemande))).toEqual([
+      'GESTIONNAIRE',
+      'RESPONSABLE_RESIDENCE',
+    ]);
+  });
+
   it('ne reconnaît aucun rôle à un utilisateur sans profil', () => {
     expect(aLeRole(undefined, ['GESTIONNAIRE'])).toBe(false);
   });

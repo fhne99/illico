@@ -44,6 +44,9 @@
       @if (peutConsulter()) {
         <section class="carte raccourci" aria-labelledby="titre-ouvrir">
           <h2 id="titre-ouvrir">Ouvrir une demande</h2>
+          @if (estResponsable()) {
+            <p class="texte-secondaire">Vous consultez les demandes de votre résidence.</p>
+          }
           <form [formGroup]="recherche" (ngSubmit)="ouvrirLaDemande()" novalidate>
             <div class="champ">
               <label for="numero-demande">Numéro de la demande</label>

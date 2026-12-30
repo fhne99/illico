@@ -9,6 +9,7 @@ import fr.kernelis.illico.demandes.domain.NumeroDemande;
 import fr.kernelis.illico.demandes.domain.echeance.CalculEcheance;
 import fr.kernelis.illico.demandes.domain.echeance.Urgence;
 import fr.kernelis.illico.demandes.infrastructure.DemandeRepository;
+import fr.kernelis.illico.securite.domain.Perimetre;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.stereotype.Service;
@@ -44,43 +45,46 @@ public class SuiviDemandeService {
     }
 
     @Transactional
-    public DemandeVue qualifier(NumeroDemande numero, Categorie categorie, Urgence urgence) {
-        return executer(numero, (demande, maintenant) -> demande.qualifier(categorie, urgence, calcul, maintenant));
+    public DemandeVue qualifier(Perimetre perimetre, NumeroDemande numero, Categorie categorie, Urgence urgence) {
+        return executer(perimetre, numero, (demande, maintenant) -> demande.qualifier(categorie, urgence, calcul, maintenant));
     }
 
     @Transactional
-    public DemandeVue ajouterIntervention(NumeroDemande numero, CorpsDeMetier corpsDeMetier) {
-        return executer(numero, (demande, maintenant) -> demande.ajouterIntervention(corpsDeMetier, maintenant));
+    public DemandeVue ajouterIntervention(Perimetre perimetre, NumeroDemande numero, CorpsDeMetier corpsDeMetier) {
+        return executer(perimetre, numero, (demande, maintenant) -> demande.ajouterIntervention(corpsDeMetier, maintenant));
     }
 
     /** L'existence de l'intervenant et son corps de métier seront vérifiés avec le référentiel des intervenants. */
     @Transactional
-    public DemandeVue planifier(NumeroDemande numero, Creneau creneau, IntervenantId intervenant) {
-        return executer(numero, (demande, maintenant) -> demande.planifier(creneau, intervenant, maintenant));
+    public DemandeVue planifier(Perimetre perimetre, NumeroDemande numero, Creneau creneau, IntervenantId intervenant) {
+        return executer(perimetre, numero, (demande, maintenant) -> demande.planifier(creneau, intervenant, maintenant));
     }
 
     @Transactional
-    public DemandeVue demarrerIntervention(NumeroDemande numero) {
-        return executer(numero, Demande::demarrerIntervention);
+    public DemandeVue demarrerIntervention(Perimetre perimetre, NumeroDemande numero) {
+        return executer(perimetre, numero, Demande::demarrerIntervention);
     }
 
     @Transactional
-    public DemandeVue terminerIntervention(NumeroDemande numero) {
-        return executer(numero, Demande::terminerIntervention);
+    public DemandeVue terminerIntervention(Perimetre perimetre, NumeroDemande numero) {
+        return executer(perimetre, numero, Demande::terminerIntervention);
     }
 
     @Transactional
-    public DemandeVue signalerAbsence(NumeroDemande numero) {
-        return executer(numero, Demande::signalerAbsence);
+    public DemandeVue signalerAbsence(Perimetre perimetre, NumeroDemande numero) {
+        return executer(perimetre, numero, Demande::signalerAbsence);
     }
 
     @Transactional
-    public DemandeVue cloturer(NumeroDemande numero) {
-        return executer(numero, Demande::cloturer);
+    public DemandeVue cloturer(Perimetre perimetre, NumeroDemande numero) {
+        return executer(perimetre, numero, Demande::cloturer);
     }
 
-    private DemandeVue executer(NumeroDemande numero, ActionSurDemande action) {
-        Demande demande = depot.findByNumero(numero).orElseThrow(() -> new DemandeIntrouvableException(numero));
+    /** US-03 : hors du périmètre du compte, la demande n'existe pas pour lui (404). */
+    private DemandeVue executer(Perimetre perimetre, NumeroDemande numero, ActionSurDemande action) {
+        Demande demande = depot.findByNumero(numero)
+            .filter(trouvee -> ControlePerimetre.couvre(perimetre, trouvee))
+            .orElseThrow(() -> new DemandeIntrouvableException(numero));
         action.appliquer(demande, horloge.instant());
         return DemandeVue.de(enregistrement.enregistrer(demande));
     }

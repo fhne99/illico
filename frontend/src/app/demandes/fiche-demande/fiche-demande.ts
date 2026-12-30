@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import { Observable } from 'rxjs';
 import {
   ActionDemande,
@@ -42,6 +43,7 @@ const FORMAT_IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 })
 export class FicheDemande {
   private readonly demandes = inject(DemandesService);
+  private readonly auth = inject(AuthService);
   private readonly injector = inject(Injector);
 
   protected readonly categories = CATEGORIES;
@@ -96,8 +98,14 @@ export class FicheDemande {
       .subscribe((parametres) => this.charger(parametres.get('numero') ?? ''));
   }
 
+  /**
+   * US-03 : seul le gestionnaire agit sur une demande depuis cette fiche ; les autres rôles la consultent.
+   * L'API applique la même règle : l'interface ne fait que ne pas proposer ce qui serait refusé.
+   */
+  protected readonly lectureSeule = computed(() => this.auth.profil()?.role !== 'GESTIONNAIRE');
+
   protected peut(action: ActionDemande): boolean {
-    return this.demande()?.actionsPossibles.includes(action) ?? false;
+    return !this.lectureSeule() && (this.demande()?.actionsPossibles.includes(action) ?? false);
   }
 
   protected libelleCorps(intervention: InterventionVue): string {

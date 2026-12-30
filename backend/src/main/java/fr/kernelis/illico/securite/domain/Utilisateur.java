@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -69,6 +70,10 @@ public class Utilisateur {
 
     @Column(nullable = false)
     private Instant modifieLe;
+
+    /** US-03 : la résidence d'un responsable de résidence, par son code dans le logiciel de gestion locative. */
+    @Column(name = "code_residence", length = 20)
+    private String codeResidence;
 
     @Version
     private long version;
@@ -126,6 +131,24 @@ public class Utilisateur {
      */
     public void desactiver() {
         this.statut = StatutCompte.DESACTIVE;
+    }
+
+    /**
+     * US-03 : rattache un responsable de résidence à sa résidence, désignée par son code. Le code reste valable
+     * d'un import à l'autre : le compte peut être rattaché avant même le premier import du patrimoine.
+     */
+    public void rattacherAResidence(String code) {
+        if (role != Role.RESPONSABLE_RESIDENCE) {
+            throw new IllegalStateException("Seul un responsable de résidence est rattaché à une résidence");
+        }
+        if (code == null || !code.matches("[A-Za-z0-9_-]{1,20}")) {
+            throw new IllegalArgumentException("Le code de la résidence est mal formé");
+        }
+        this.codeResidence = code;
+    }
+
+    public Optional<String> codeResidence() {
+        return Optional.ofNullable(codeResidence);
     }
 
     /** Seul un compte actif, doté d'un mot de passe, peut tenter une connexion. */

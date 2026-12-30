@@ -6,7 +6,10 @@ import fr.kernelis.illico.demandes.domain.Creneau;
 import fr.kernelis.illico.demandes.domain.IntervenantId;
 import fr.kernelis.illico.demandes.domain.NumeroDemande;
 import jakarta.validation.Valid;
+import fr.kernelis.illico.securite.application.CalculPerimetre;
+import fr.kernelis.illico.securite.application.UtilisateurConnecte;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,54 +31,62 @@ public class SuiviDemandeController {
     private static final String GESTIONNAIRE_OU_TECHNICIEN = "hasAnyRole('GESTIONNAIRE', 'TECHNICIEN')";
 
     private final SuiviDemandeService suivi;
+    private final CalculPerimetre perimetres;
 
-    public SuiviDemandeController(SuiviDemandeService suivi) {
+    public SuiviDemandeController(SuiviDemandeService suivi, CalculPerimetre perimetres) {
         this.suivi = suivi;
+        this.perimetres = perimetres;
     }
 
     /** US-20 */
     @PostMapping("/qualification")
-    public DemandeVue qualifier(@PathVariable String numero, @Valid @RequestBody QualificationRequete requete) {
-        return suivi.qualifier(NumeroDemande.depuisLibelle(numero), requete.categorie(), requete.urgence());
+    public DemandeVue qualifier(@AuthenticationPrincipal UtilisateurConnecte compte, @PathVariable String numero,
+                              @Valid @RequestBody QualificationRequete requete) {
+        return suivi.qualifier(perimetres.de(compte), NumeroDemande.depuisLibelle(numero), requete.categorie(),
+            requete.urgence());
     }
 
     /** US-22 : ajoute une intervention à la fin de la chaîne. */
     @PostMapping("/interventions")
-    public DemandeVue ajouterIntervention(@PathVariable String numero,
+    public DemandeVue ajouterIntervention(@AuthenticationPrincipal UtilisateurConnecte compte,
+                                          @PathVariable String numero,
                                           @Valid @RequestBody NouvelleInterventionRequete requete) {
-        return suivi.ajouterIntervention(NumeroDemande.depuisLibelle(numero), requete.corpsDeMetier());
+        return suivi.ajouterIntervention(perimetres.de(compte), NumeroDemande.depuisLibelle(numero),
+            requete.corpsDeMetier());
     }
 
     /** US-23 : fixe ou reprogramme le rendez-vous de l'intervention courante. */
     @PostMapping("/planification")
-    public DemandeVue planifier(@PathVariable String numero, @Valid @RequestBody PlanificationRequete requete) {
-        return suivi.planifier(NumeroDemande.depuisLibelle(numero), new Creneau(requete.debut(), requete.fin()),
-            new IntervenantId(requete.intervenantId()));
+    public DemandeVue planifier(@AuthenticationPrincipal UtilisateurConnecte compte, @PathVariable String numero,
+                              @Valid @RequestBody PlanificationRequete requete) {
+        return suivi.planifier(perimetres.de(compte), NumeroDemande.depuisLibelle(numero),
+            new Creneau(requete.debut(), requete.fin()), new IntervenantId(requete.intervenantId()));
     }
 
-    /** US-27. Le cloisonnement (un technicien ne voit que ses interventions) viendra avec US-03. */
+    /** US-27. Le technicien n'agit que sur les interventions de son entreprise (US-03, périmètre). */
     @PostMapping("/intervention-courante/demarrage")
     @PreAuthorize(GESTIONNAIRE_OU_TECHNICIEN)
-    public DemandeVue demarrer(@PathVariable String numero) {
-        return suivi.demarrerIntervention(NumeroDemande.depuisLibelle(numero));
+    public DemandeVue demarrer(@AuthenticationPrincipal UtilisateurConnecte compte, @PathVariable String numero) {
+        return suivi.demarrerIntervention(perimetres.de(compte), NumeroDemande.depuisLibelle(numero));
     }
 
     /** US-27 */
     @PostMapping("/intervention-courante/fin")
     @PreAuthorize(GESTIONNAIRE_OU_TECHNICIEN)
-    public DemandeVue terminer(@PathVariable String numero) {
-        return suivi.terminerIntervention(NumeroDemande.depuisLibelle(numero));
+    public DemandeVue terminer(@AuthenticationPrincipal UtilisateurConnecte compte, @PathVariable String numero) {
+        return suivi.terminerIntervention(perimetres.de(compte), NumeroDemande.depuisLibelle(numero));
     }
 
     /** US-30 : locataire absent au rendez-vous. */
     @PostMapping("/intervention-courante/absence")
     @PreAuthorize(GESTIONNAIRE_OU_TECHNICIEN)
-    public DemandeVue signalerAbsence(@PathVariable String numero) {
-        return suivi.signalerAbsence(NumeroDemande.depuisLibelle(numero));
+    public DemandeVue signalerAbsence(@AuthenticationPrincipal UtilisateurConnecte compte,
+                                      @PathVariable String numero) {
+        return suivi.signalerAbsence(perimetres.de(compte), NumeroDemande.depuisLibelle(numero));
     }
 
     @PostMapping("/cloture")
-    public DemandeVue cloturer(@PathVariable String numero) {
-        return suivi.cloturer(NumeroDemande.depuisLibelle(numero));
+    public DemandeVue cloturer(@AuthenticationPrincipal UtilisateurConnecte compte, @PathVariable String numero) {
+        return suivi.cloturer(perimetres.de(compte), NumeroDemande.depuisLibelle(numero));
     }
 }

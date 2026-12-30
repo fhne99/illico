@@ -26,10 +26,17 @@ import org.springframework.stereotype.Component;
 @Profile("dev")
 class CompteDeDemonstration implements ApplicationRunner {
 
-    /** Un compte par rôle doté d'écrans : le gestionnaire (demandes) et l'administrateur (imports, US-06). */
+    /**
+     * Un compte par rôle doté d'écrans : le gestionnaire (demandes), l'administrateur (imports, prestataires)
+     * et le responsable de résidence, rattaché au Clos Fleuri du fichier de test (cloisonnement, US-03).
+     */
     static final Map<String, Role> COMPTES = Map.of(
         "demo@illico.local", Role.GESTIONNAIRE,
-        "admin@illico.local", Role.ADMINISTRATEUR);
+        "admin@illico.local", Role.ADMINISTRATEUR,
+        "responsable@illico.local", Role.RESPONSABLE_RESIDENCE);
+
+    /** Code du Clos Fleuri dans donnees-de-test/import : le responsable de démonstration en a la charge. */
+    static final String RESIDENCE_DU_RESPONSABLE = "CLF";
 
     private static final Logger JOURNAL = LoggerFactory.getLogger(CompteDeDemonstration.class);
 
@@ -58,6 +65,9 @@ class CompteDeDemonstration implements ApplicationRunner {
                 nouveau.activer(encodeur.encode(motDePasse), Totp.genererSecret());
                 return nouveau;
             });
+        if (role == Role.RESPONSABLE_RESIDENCE) {
+            compte.rattacherAResidence(RESIDENCE_DU_RESPONSABLE);
+        }
         depot.save(compte);
 
         JOURNAL.warn("""

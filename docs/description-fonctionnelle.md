@@ -56,7 +56,8 @@ Le vocabulaire est fixé par le [langage omniprésent](architecture/modelisation
 | Contrôle de santé et suivi des erreurs | US-32 | Terminée |
 | Rôles et permissions : chaque rôle n'accède qu'aux fonctions de son métier | US-02 | Terminée |
 | Import nocturne des logements et des locataires, avec rapport et alerte | US-06 | Terminée |
-| Régie et entreprises prestataires : corps de métier, délais contractuels, techniciens, fin de contrat | US-08 | Développée |
+| Régie et entreprises prestataires : corps de métier, délais contractuels, techniciens, fin de contrat | US-08 | Terminée |
+| Cloisonnement : chaque compte ne voit que sa résidence, son entreprise ou son logement | US-03 | Développée |
 | Saisie d'une demande pour le compte d'un locataire | US-11 | Développée |
 | Fiche d'une demande : qualification, interventions en chaîne, planification, démarrage, fin, clôture | US-20, US-22, US-23 (en partie) | Développée |
 

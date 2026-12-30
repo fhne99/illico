@@ -31,6 +31,9 @@ export class Espace {
   protected readonly peutGererPrestataires = computed(() =>
     aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.prestataires),
   );
+  protected readonly estResponsable = computed(
+    () => this.auth.profil()?.role === 'RESPONSABLE_RESIDENCE',
+  );
   protected readonly peutConsulter = computed(() =>
     aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.ficheDemande),
   );

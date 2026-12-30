@@ -14,7 +14,8 @@ export type Role =
  */
 export const PAGES_RESERVEES = {
   saisieDemande: ['GESTIONNAIRE'],
-  ficheDemande: ['GESTIONNAIRE'],
+  // US-03 : le responsable de résidence consulte les demandes de sa résidence, en lecture seule
+  ficheDemande: ['GESTIONNAIRE', 'RESPONSABLE_RESIDENCE'],
   imports: ['ADMINISTRATEUR'],
   prestataires: ['ADMINISTRATEUR'],
 } as const satisfies Record<string, readonly Role[]>;

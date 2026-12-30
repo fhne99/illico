@@ -13,4 +13,6 @@ public interface LocataireRepository extends JpaRepository<Locataire, UUID> {
 
     /** Le titulaire en place d'un logement : il n'y en a qu'un, garanti par un index unique (migration V5). */
     Optional<Locataire> findByLogementAndStatut(Logement logement, StatutLocataire statut);
+
+    Optional<Locataire> findFirstByEmailIgnoreCaseAndStatut(String email, StatutLocataire statut);
 }

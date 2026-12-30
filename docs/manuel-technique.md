@@ -120,13 +120,25 @@ Cinq rôles existent (`securite/domain/Role`) : locataire, gestionnaire, respons
 
 | Route | Gestionnaire | Technicien | Locataire, responsable de résidence, administrateur |
 | --- | --- | --- | --- |
-| Saisir, lister, consulter une demande | Oui | Non | Non |
+| Saisir une demande | Oui | Non | Non |
+| Lister, consulter une demande (dans son périmètre, US-03) | Oui | Oui | Responsable de résidence et locataire : oui ; administrateur : non |
 | Qualifier, ajouter une intervention, planifier, clôturer | Oui | Non | Non |
 | Démarrer, terminer l'intervention courante, signaler l'absence | Oui | Oui | Non |
 | Consulter les imports du patrimoine, lancer un import (US-06) | Non | Non | Administrateur seulement |
 | Gérer la régie et les prestataires, leurs techniciens, mettre fin à un contrat (US-08) | Non | Non | Administrateur seulement |
 
-Cette matrice est vérifiée règle par règle par `MatriceAutorisationsTest`, pour chaque rôle. Un dernier test échoue si une route des demandes est ajoutée sans règle : toute nouvelle route doit entrer dans la matrice, ici et dans le test. Les rôles encore sans écran (locataire, responsable de résidence, administrateur) recevront leurs droits avec leurs user stories ; le cloisonnement par résidence et par entreprise vient avec US-03.
+**Le périmètre (US-03).** Au-delà du rôle, chaque compte ne voit que son périmètre, calculé à chaque requête par `CalculPerimetre` et transmis explicitement aux services des demandes :
+
+| Rôle | Périmètre | D'où vient le rattachement |
+| --- | --- | --- |
+| Gestionnaire | Tout le patrimoine | — |
+| Responsable de résidence | Les parties communes et les logements de sa résidence | Le code de la résidence sur le compte (`utilisateur.code_residence`) |
+| Technicien | Les demandes dont une intervention est affectée à son entreprise, ou à la régie | Son adresse, rattachée à un intervenant actif (US-08) |
+| Locataire | Les demandes de son logement | Son adresse, celle du titulaire du bail dans l'import (US-06) ; l'activation par code (US-09) la rendra formelle |
+
+La liste est filtrée dans la requête à la base (`DemandesDuPerimetre`), jamais en mémoire : la pagination et les compteurs restent justes. Une demande hors du périmètre répond **404**, comme une demande inexistante, pour ne pas révéler qu'elle existe ; cela vaut pour la fiche et pour chaque action. Les trois critères de US-03 sont vérifiés par `CloisonnementIntegrationTest`.
+
+Cette matrice est vérifiée règle par règle par `MatriceAutorisationsTest`, pour chaque rôle. Un dernier test échoue si une route des demandes est ajoutée sans règle : toute nouvelle route doit entrer dans la matrice, ici et dans le test. Les écrans propres au locataire (US-14) et au technicien (US-26) viendront avec leurs user stories ; le cloisonnement qu'ils utiliseront est déjà en place.
 
 Le front-end applique la même matrice pour l'affichage : la garde `roleGuard` réserve chaque page à ses rôles, et la navigation ne montre que les pages du rôle connecté. C'est un confort, pas une protection : l'API reste seule juge.
 
@@ -205,7 +217,7 @@ L'API se configure par variables d'environnement ; les valeurs par défaut convi
 | `ILLICO_SMTP_HOST`, `ILLICO_SMTP_PORT` | Serveur de mail | `localhost`, `1025` |
 | `SENTRY_DSN` | Suivi des erreurs ; vide, Sentry est désactivé | vide |
 | `ILLICO_ENVIRONNEMENT` | Nom de l'environnement dans Sentry | `developpement` |
-| `SPRING_PROFILES_ACTIVE` | `dev` crée les comptes de démonstration (gestionnaire et administrateur) | aucun |
+| `SPRING_PROFILES_ACTIVE` | `dev` crée les comptes de démonstration (gestionnaire, administrateur, responsable du Clos Fleuri) | aucun |
 | `ILLICO_IMPORT_DOSSIER` | Dossier d'échange où l'éditeur dépose l'export du patrimoine | `./echanges/import` |
 | `ILLICO_IMPORT_HORAIRE` | Horaire de l'import nocturne, au format cron de Spring, heure de Paris | `0 0 2 * * *` (2 h) |
 | `ILLICO_IMPORT_ALERTE` | Destinataire des alertes quand un import ne modifie rien | `exploitation@logis-estuaire.fr` |
