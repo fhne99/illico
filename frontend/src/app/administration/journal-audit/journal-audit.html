@@ -1,0 +1,151 @@
+<div class="page">
+  <div class="page-entete">
+    <div>
+      <p class="surtitre">Espace administrateur</p>
+      <h1>Journal d’audit</h1>
+      <p class="page-entete__sous-titre">
+        Chaque consultation et chaque modification d’une demande, avec son auteur et sa date.
+        Conservé un an, puis effacé automatiquement. Il ne peut pas être modifié.
+      </p>
+    </div>
+  </div>
+
+  <section class="carte journal__filtres" aria-labelledby="titre-filtres">
+    <h2 id="titre-filtres">Rechercher</h2>
+    <form [formGroup]="filtres" (ngSubmit)="rechercher()" novalidate>
+      <div class="journal__champs">
+        <div class="champ">
+          <label for="filtre-du">Du</label>
+          <p id="filtre-du-aide" class="champ__aide">Premier jour inclus.</p>
+          <input
+            id="filtre-du"
+            type="date"
+            formControlName="du"
+            [attr.aria-invalid]="erreurPeriode() || null"
+            [attr.aria-describedby]="
+              erreurPeriode() ? 'filtre-du-aide erreur-periode' : 'filtre-du-aide'
+            "
+          />
+        </div>
+        <div class="champ">
+          <label for="filtre-au">Au</label>
+          <p id="filtre-au-aide" class="champ__aide">Dernier jour inclus.</p>
+          <input
+            id="filtre-au"
+            type="date"
+            formControlName="au"
+            [attr.aria-invalid]="erreurPeriode() || null"
+            [attr.aria-describedby]="
+              erreurPeriode() ? 'filtre-au-aide erreur-periode' : 'filtre-au-aide'
+            "
+          />
+        </div>
+        <div class="champ">
+          <label for="filtre-auteur">Auteur</label>
+          <p id="filtre-auteur-aide" class="champ__aide">Tout ou partie de l’identifiant.</p>
+          <input
+            id="filtre-auteur"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            formControlName="auteur"
+            aria-describedby="filtre-auteur-aide"
+          />
+        </div>
+        <div class="champ">
+          <label for="filtre-demande">Numéro de demande</label>
+          <p id="filtre-demande-aide" class="champ__aide">Par exemple : 2027-000142.</p>
+          <input
+            id="filtre-demande"
+            type="text"
+            inputmode="numeric"
+            spellcheck="false"
+            autocomplete="off"
+            formControlName="demande"
+            aria-describedby="filtre-demande-aide"
+          />
+        </div>
+      </div>
+      @if (erreurPeriode()) {
+        <p id="erreur-periode" class="champ__erreur" role="alert">
+          La date de début doit précéder la date de fin.
+        </p>
+      }
+      <div class="journal__boutons">
+        <button type="submit" class="bouton-principal">Rechercher</button>
+        <button type="button" class="bouton-secondaire" (click)="effacer()">
+          Effacer les filtres
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Toujours présente : une zone d'annonce doit exister avant que son contenu change (RGAA 7.5) -->
+  <p class="journal__annonce" role="status">{{ annonce() }}</p>
+
+  <section class="carte journal__liste" aria-labelledby="titre-entrees">
+    <h2 id="titre-entrees" class="journal__titre-liste">Entrées du journal</h2>
+    @if (erreur(); as message) {
+      <div class="message-erreur journal__marge" role="alert">{{ message }}</div>
+    } @else if (resultat(); as page) {
+      @if (page.entrees.length === 0) {
+        <p class="journal__vide">Aucune entrée ne correspond à cette recherche.</p>
+      } @else {
+        <!-- Sur un petit écran, le tableau défile : la zone doit pouvoir le faire au clavier -->
+        <div class="journal__defilement" tabindex="0" role="region" aria-labelledby="titre-entrees">
+          <table class="tableau">
+            <caption class="visuellement-cache">
+              Journal d’audit, du plus récent au plus ancien
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Auteur</th>
+                <th scope="col">Action</th>
+                <th scope="col">Objet</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entree of page.entrees; track $index) {
+                <tr>
+                  <th scope="row" class="journal__date">{{ date(entree.survenueLe) }}</th>
+                  <td>
+                    <span class="journal__auteur">{{ entree.auteur }}</span>
+                    <span class="texte-secondaire journal__role">{{
+                      role(entree.auteurRole)
+                    }}</span>
+                  </td>
+                  <td>{{ entree.actionLibelle }}</td>
+                  <td>{{ objet(entree.objetType, entree.objetReference) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (page.nombreDePages > 1) {
+          <nav class="journal__pagination" aria-label="Pages du journal">
+            <button
+              type="button"
+              class="bouton-secondaire"
+              [disabled]="page.page === 0 || chargement()"
+              (click)="allerA(page.page - 1)"
+            >
+              Page précédente
+            </button>
+            <span>Page {{ page.page + 1 }} sur {{ page.nombreDePages }}</span>
+            <button
+              type="button"
+              class="bouton-secondaire"
+              [disabled]="page.page + 1 >= page.nombreDePages || chargement()"
+              (click)="allerA(page.page + 1)"
+            >
+              Page suivante
+            </button>
+          </nav>
+        }
+      }
+    } @else {
+      <p class="journal__vide">Chargement du journal…</p>
+    }
+  </section>
+</div>

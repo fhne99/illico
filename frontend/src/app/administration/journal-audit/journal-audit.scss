@@ -1,0 +1,118 @@
+.journal__filtres {
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin: 0 0 1rem;
+  }
+}
+
+.journal__champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0 1.25rem;
+  align-items: start;
+}
+
+.journal__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.journal__annonce {
+  margin: 0 0 0.75rem;
+  color: var(--illico-texte-secondaire);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.journal__liste {
+  padding: 0;
+  overflow: hidden;
+}
+
+.journal__titre-liste {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--illico-bordure);
+}
+
+.journal__marge {
+  margin: 1rem 1.5rem;
+}
+
+.journal__vide {
+  margin: 0;
+  padding: 2rem 1.5rem;
+  color: var(--illico-texte-secondaire);
+}
+
+.journal__defilement {
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 3px solid var(--illico-bleu);
+    outline-offset: -3px;
+  }
+}
+
+.journal__date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal__auteur,
+.journal__role {
+  display: block;
+}
+
+.journal__role {
+  font-size: 0.875rem;
+}
+
+.journal__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--illico-bordure);
+}
+
+.tableau {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  text-align: left;
+
+  th,
+  td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: middle;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 1.5rem;
+  }
+
+  thead th {
+    background: var(--illico-entete-tableau);
+    color: #40506a;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}

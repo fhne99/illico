@@ -9,6 +9,9 @@ import fr.kernelis.illico.demandes.domain.NumeroDemande;
 import fr.kernelis.illico.demandes.domain.echeance.CalculEcheance;
 import fr.kernelis.illico.demandes.domain.echeance.Urgence;
 import fr.kernelis.illico.demandes.infrastructure.DemandeRepository;
+import fr.kernelis.illico.securite.application.JournalAudit;
+import fr.kernelis.illico.securite.domain.ActionAuditee;
+import fr.kernelis.illico.securite.domain.EntreeAudit;
 import fr.kernelis.illico.securite.domain.Perimetre;
 import java.time.Clock;
 import java.time.Instant;
@@ -20,7 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>
  * Pattern Command : chaque cas d'usage décrit son action comme un objet ({@link ActionSurDemande}),
  * exécuté toujours de la même façon : charger la demande, lire l'horloge, appliquer l'action,
- * enregistrer et publier les événements. Les règles restent dans le domaine ; ce service ne décide de rien.
+ * enregistrer, publier les événements et tracer l'action dans le journal d'audit (US-04).
+ * Les règles restent dans le domaine ; ce service ne décide de rien.
  */
 @Service
 public class SuiviDemandeService {
@@ -35,57 +39,68 @@ public class SuiviDemandeService {
     private final EnregistrementDemande enregistrement;
     private final CalculEcheance calcul;
     private final Clock horloge;
+    private final JournalAudit journal;
 
     SuiviDemandeService(DemandeRepository depot, EnregistrementDemande enregistrement, CalculEcheance calcul,
-                               Clock horloge) {
+                               Clock horloge, JournalAudit journal) {
         this.depot = depot;
         this.enregistrement = enregistrement;
         this.calcul = calcul;
         this.horloge = horloge;
+        this.journal = journal;
     }
 
     @Transactional
     public DemandeVue qualifier(Perimetre perimetre, NumeroDemande numero, Categorie categorie, Urgence urgence) {
-        return executer(perimetre, numero, (demande, maintenant) -> demande.qualifier(categorie, urgence, calcul, maintenant));
+        return executer(perimetre, numero, ActionAuditee.QUALIFICATION_DEMANDE,
+            (demande, maintenant) -> demande.qualifier(categorie, urgence, calcul, maintenant));
     }
 
     @Transactional
     public DemandeVue ajouterIntervention(Perimetre perimetre, NumeroDemande numero, CorpsDeMetier corpsDeMetier) {
-        return executer(perimetre, numero, (demande, maintenant) -> demande.ajouterIntervention(corpsDeMetier, maintenant));
+        return executer(perimetre, numero, ActionAuditee.AJOUT_INTERVENTION,
+            (demande, maintenant) -> demande.ajouterIntervention(corpsDeMetier, maintenant));
     }
 
     /** L'existence de l'intervenant et son corps de métier seront vérifiés avec le référentiel des intervenants. */
     @Transactional
     public DemandeVue planifier(Perimetre perimetre, NumeroDemande numero, Creneau creneau, IntervenantId intervenant) {
-        return executer(perimetre, numero, (demande, maintenant) -> demande.planifier(creneau, intervenant, maintenant));
+        return executer(perimetre, numero, ActionAuditee.PLANIFICATION_INTERVENTION,
+            (demande, maintenant) -> demande.planifier(creneau, intervenant, maintenant));
     }
 
     @Transactional
     public DemandeVue demarrerIntervention(Perimetre perimetre, NumeroDemande numero) {
-        return executer(perimetre, numero, Demande::demarrerIntervention);
+        return executer(perimetre, numero, ActionAuditee.DEMARRAGE_INTERVENTION, Demande::demarrerIntervention);
     }
 
     @Transactional
     public DemandeVue terminerIntervention(Perimetre perimetre, NumeroDemande numero) {
-        return executer(perimetre, numero, Demande::terminerIntervention);
+        return executer(perimetre, numero, ActionAuditee.FIN_INTERVENTION, Demande::terminerIntervention);
     }
 
     @Transactional
     public DemandeVue signalerAbsence(Perimetre perimetre, NumeroDemande numero) {
-        return executer(perimetre, numero, Demande::signalerAbsence);
+        return executer(perimetre, numero, ActionAuditee.ABSENCE_LOCATAIRE, Demande::signalerAbsence);
     }
 
     @Transactional
     public DemandeVue cloturer(Perimetre perimetre, NumeroDemande numero) {
-        return executer(perimetre, numero, Demande::cloturer);
+        return executer(perimetre, numero, ActionAuditee.CLOTURE_DEMANDE, Demande::cloturer);
     }
 
-    /** US-03 : hors du périmètre du compte, la demande n'existe pas pour lui (404). */
-    private DemandeVue executer(Perimetre perimetre, NumeroDemande numero, ActionSurDemande action) {
+    /**
+     * US-03 : hors du périmètre du compte, la demande n'existe pas pour lui (404).
+     * US-04 : l'action n'est tracée qu'une fois appliquée ; une action refusée par le domaine ne laisse pas de trace.
+     */
+    private DemandeVue executer(Perimetre perimetre, NumeroDemande numero, ActionAuditee tracee,
+                                ActionSurDemande action) {
         Demande demande = depot.findByNumero(numero)
             .filter(trouvee -> ControlePerimetre.couvre(perimetre, trouvee))
             .orElseThrow(() -> new DemandeIntrouvableException(numero));
         action.appliquer(demande, horloge.instant());
-        return DemandeVue.de(enregistrement.enregistrer(demande));
+        DemandeVue vue = DemandeVue.de(enregistrement.enregistrer(demande));
+        journal.tracer(tracee, EntreeAudit.DEMANDE, numero.libelle());
+        return vue;
     }
 }

@@ -20,7 +20,9 @@ import fr.kernelis.illico.patrimoine.application.LancementImport;
 import fr.kernelis.illico.prestataires.api.IntervenantController;
 import fr.kernelis.illico.prestataires.application.GestionIntervenantsService;
 import fr.kernelis.illico.prestataires.application.IntervenantVue;
+import fr.kernelis.illico.securite.api.JournalAuditController;
 import fr.kernelis.illico.securite.application.CalculPerimetre;
+import fr.kernelis.illico.securite.application.ConsultationJournalAudit;
 import fr.kernelis.illico.securite.config.SecurityConfig;
 import fr.kernelis.illico.securite.domain.Role;
 import java.util.Arrays;
@@ -52,7 +54,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * La même matrice est publiée dans le manuel technique (section « Rôles et autorisations »).
  */
 @WebMvcTest(controllers = {DemandeController.class, SuiviDemandeController.class, ImportController.class,
-    IntervenantController.class})
+    IntervenantController.class, JournalAuditController.class})
 @Import(SecurityConfig.class)
 class MatriceAutorisationsTest {
 
@@ -121,7 +123,9 @@ class MatriceAutorisationsTest {
         new Regle(HttpMethod.POST, INTERVENANT + "/techniciens", "/api/intervenants/{id}/techniciens",
             TECHNICIEN, ADMINISTRATEUR),
         new Regle(HttpMethod.POST, INTERVENANT + "/desactivation", "/api/intervenants/{id}/desactivation", null,
-            ADMINISTRATEUR));
+            ADMINISTRATEUR),
+        // US-04 : journal d'audit, en lecture seule
+        new Regle(HttpMethod.GET, "/api/audit", "/api/audit", null, ADMINISTRATEUR));
 
     @Autowired
     private MockMvc mvc;
@@ -151,6 +155,9 @@ class MatriceAutorisationsTest {
     @MockitoBean
     private CalculPerimetre perimetres;
 
+    @MockitoBean
+    private ConsultationJournalAudit journalAudit;
+
     @BeforeEach
     void simulerLesServices() {
         // La saisie construit l'adresse de la demande créée : elle a besoin d'une réponse
@@ -158,7 +165,7 @@ class MatriceAutorisationsTest {
         when(gestionIntervenants.enregistrerPrestataire(any(), any(), any())).thenReturn(mock(IntervenantVue.class));
     }
 
-    /** Chaque couple (règle, rôle) est un cas de test : 19 règles × 5 rôles. */
+    /** Chaque couple (règle, rôle) est un cas de test : 20 règles × 5 rôles. */
     static Stream<Arguments> chaqueRegleEtChaqueRole() {
         return MATRICE.stream().flatMap(regle -> Arrays.stream(Role.values())
             .map(role -> Arguments.of(regle, role)));

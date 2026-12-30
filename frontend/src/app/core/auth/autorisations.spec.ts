@@ -93,6 +93,15 @@ describe('Pages réservées selon le rôle (US-02)', () => {
     expect(avecImports).toEqual(['ADMINISTRATEUR']);
   });
 
+  it('réserve le journal d’audit à l’administrateur (US-04)', () => {
+    const avecJournal = TOUS_LES_ROLES.filter((role) =>
+      NAVIGATION.some(
+        (entree) => entree.lien === '/administration/journal-audit' && aLeRole(role, entree.roles),
+      ),
+    );
+    expect(avecJournal).toEqual(['ADMINISTRATEUR']);
+  });
+
   it('ouvre la fiche d’une demande au gestionnaire et au responsable de résidence (US-03)', () => {
     expect(TOUS_LES_ROLES.filter((role) => aLeRole(role, PAGES_RESERVEES.ficheDemande))).toEqual([
       'GESTIONNAIRE',

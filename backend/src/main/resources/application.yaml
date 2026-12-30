@@ -45,6 +45,11 @@ illico:
     # Chaque nuit à 2 h, heure de Paris (secondes, minutes, heures, jour, mois, jour de la semaine)
     horaire: ${ILLICO_IMPORT_HORAIRE:0 0 2 * * *}
     alerte-destinataire: ${ILLICO_IMPORT_ALERTE:exploitation@logis-estuaire.fr}
+  audit:
+    # Durée de conservation du journal d'audit (ADR-0008) : un an, au moins six mois (recommandation CNIL)
+    conservation: ${ILLICO_AUDIT_CONSERVATION:P1Y}
+    # Purge des entrées expirées, chaque nuit à 3 h, heure de Paris
+    horaire-purge: ${ILLICO_AUDIT_HORAIRE_PURGE:0 0 3 * * *}
 
 sentry:
   dsn: ${SENTRY_DSN:}
