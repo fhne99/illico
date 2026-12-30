@@ -180,7 +180,7 @@ Ces termes apparaissent dans plusieurs contextes, avec un sens et un modèle dif
 | Code à usage unique | Code à six chiffres, renouvelé toutes les 30 secondes, produit par une application d'authentification | `Totp` |
 | Verrouillage | Blocage temporaire d'un compte après plusieurs échecs | `Utilisateur.estVerrouille` |
 | Journal de sécurité | Trace des connexions réussies et refusées | `JournalSecurite` |
-| Cloisonnement | Restriction de ce qu'un compte voit : sa résidence, son entreprise | À venir (US-03) |
+| Cloisonnement | Restriction de ce qu'un compte voit : tout, sa résidence, son entreprise ou son logement. Hors de son périmètre, une demande n'existe pas pour lui | `Perimetre`, `CalculPerimetre`, `DemandesDuPerimetre` |
 
 ### Écarts entre le langage et le code
 
@@ -229,7 +229,7 @@ Illico est découpé en six bounded contexts, chacun avec son propre modèle et 
 
 ### Les relations (patterns de context map)
 
-- **Patrimoine → Traitement des demandes : Customer / Supplier.** Le Patrimoine fournit les logements et les locataires ; le contexte Traitement des demandes ne conserve que leurs identifiants et les informations utiles à l'intervention (adresse, accès), sans dépendre du modèle complet.
+- **Patrimoine → Traitement des demandes : Customer / Supplier.** Le Patrimoine fournit les logements et les locataires ; le contexte Traitement des demandes ne conserve que leurs identifiants et les informations utiles à l'intervention (adresse, accès), sans dépendre du modèle complet. Pour le cloisonnement (US-03), Identité et accès lit le Patrimoine au travers d'un seul service publié, `ConsultationPatrimoine` (Open Host Service) : la liste des logements d'une résidence et le logement d'un locataire.
 - **Gestion locative → Patrimoine : Anticorruption Layer.** Le progiciel de l'éditeur est un système externe, de type legacy, dont le format peut changer. La couche anticorruption lit son export CSV, le valide et le traduit dans le langage d'Illico. Un changement de format n'affecte que cette couche (risque R2 du registre des risques).
 - **Prestataires → Traitement des demandes : Customer / Supplier.** Les Prestataires fournissent les intervenants ; une intervention ne connaît son intervenant que par son identifiant (`IntervenantId`).
 - **Prestataires → Identité et accès : Customer / Supplier.** Chaque compte de technicien est rattaché à son entreprise, ce qui permet le cloisonnement par prestataire (US-03).
@@ -369,7 +369,7 @@ Le domaine est développé en TDD : les règles de l'agrégat se testent sans ba
 | Bounded context | Déjà dans le code | Prévu |
 | --- | --- | --- |
 | Traitement des demandes | Agrégat `Demande` complet (saisie, qualification, interventions en chaîne, délais, clôture), API, écrans de saisie et de fiche | Saisie en ligne (US-10), doublons (US-21), affectation (US-23), rappels (US-25), suivi par le locataire (US-14) |
-| Identité et accès | Connexion forte, verrouillage, journal de sécurité (US-01) | Rôles (US-02), cloisonnement (US-03), journal d'audit (US-04), données personnelles (US-05), utilisateurs (US-07) |
+| Identité et accès | Connexion forte, verrouillage, journal de sécurité (US-01) ; rôles (US-02) ; désactivation des comptes à la fin d'un contrat (US-08) ; cloisonnement par périmètre (US-03) | Journal d'audit (US-04), données personnelles (US-05), utilisateurs (US-07) |
 | Patrimoine | Résidences, logements, locataires ; import nocturne tout ou rien, couche anticorruption `TraducteurExportCsv`, rapports et écran Imports (US-06) | Recherche d'un locataire par nom ou adresse pour la saisie (US-11) |
 | Prestataires | Agrégat `Intervenant` : régie et entreprises, corps de métier, délais contractuels, techniciens ; fin de contrat publiée à Identité et accès (US-08) | Intervenants proposés selon le corps de métier pour l'affectation (US-23) ; cloisonnement par entreprise (US-03) |
 | Notifications | — | Changements de statut (US-15), rappel la veille (US-16) |

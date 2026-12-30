@@ -7,10 +7,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import fr.kernelis.illico.NavigateurSimule;
 import fr.kernelis.illico.TestcontainersConfiguration;
 import fr.kernelis.illico.demandes.infrastructure.DemandeRepository;
+import fr.kernelis.illico.prestataires.application.GestionIntervenantsService;
+import fr.kernelis.illico.prestataires.application.IntervenantVue;
+import fr.kernelis.illico.prestataires.domain.CorpsDeMetier;
+import fr.kernelis.illico.prestataires.domain.DelaisContractuels;
 import fr.kernelis.illico.securite.domain.Role;
 import fr.kernelis.illico.securite.domain.Utilisateur;
 import fr.kernelis.illico.securite.infrastructure.UtilisateurRepository;
 import java.net.http.HttpResponse;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /** Suivi d'une demande à travers l'API : actions du cycle de vie, tableau des demandes, droits par rôle. */
@@ -40,10 +46,18 @@ class SuiviDemandeApiIntegrationTest {
     @Autowired
     private PasswordEncoder encodeur;
 
+    @Autowired
+    private GestionIntervenantsService intervenants;
+
+    @Autowired
+    private JdbcTemplate base;
+
     @AfterEach
     void nettoyer() {
         demandes.deleteAll();
         utilisateurs.deleteAll();
+        base.update("DELETE FROM technicien");
+        base.update("DELETE FROM intervenant WHERE type = 'PRESTATAIRE'");
     }
 
     @Test
@@ -74,14 +88,20 @@ class SuiviDemandeApiIntegrationTest {
         assertThat(cloture.body()).contains("ne peut pas : être clôturée");
     }
 
+    /** Le technicien agit sur l'intervention affectée à son entreprise (US-03 : son périmètre). */
     @Test
     void le_technicien_rend_compte_de_son_intervention_mais_ne_qualifie_pas() throws Exception {
         NavigateurSimule gestionnaire = connecter("claire.dubois@logis-estuaire.fr", Role.GESTIONNAIRE);
         NavigateurSimule technicien = connecter("marc.leroy@plomberie-dupont.fr", Role.TECHNICIEN);
+        IntervenantVue plomberie = intervenants.enregistrerPrestataire("Plomberie Dupont",
+            Set.of(CorpsDeMetier.PLOMBIER), new DelaisContractuels(4, 48, 20));
+        intervenants.ajouterTechnicien(plomberie.id(), "Leroy", "Marc", "marc.leroy@plomberie-dupont.fr");
         String demande = saisir(gestionnaire, "URGENTE");
         gestionnaire.postJson(demande + "/qualification", "{\"categorie\":\"PLOMBERIE\",\"urgence\":\"URGENTE\"}");
         gestionnaire.postJson(demande + "/interventions", "{\"corpsDeMetier\":\"PLOMBIER\"}");
-        gestionnaire.postJson(demande + "/planification", PLANIFICATION);
+        gestionnaire.postJson(demande + "/planification",
+            "{\"debut\":\"2030-02-02T08:00:00Z\",\"fin\":\"2030-02-02T10:00:00Z\",\"intervenantId\":\""
+                + plomberie.id() + "\"}");
 
         assertThat(technicien.postJson(demande + "/intervention-courante/demarrage", "{}").statusCode()).isEqualTo(200);
         assertThat(technicien.postJson(demande + "/intervention-courante/fin", "{}").body())

@@ -20,6 +20,7 @@ import fr.kernelis.illico.patrimoine.application.LancementImport;
 import fr.kernelis.illico.prestataires.api.IntervenantController;
 import fr.kernelis.illico.prestataires.application.GestionIntervenantsService;
 import fr.kernelis.illico.prestataires.application.IntervenantVue;
+import fr.kernelis.illico.securite.application.CalculPerimetre;
 import fr.kernelis.illico.securite.config.SecurityConfig;
 import fr.kernelis.illico.securite.domain.Role;
 import java.util.Arrays;
@@ -79,6 +80,9 @@ class MatriceAutorisationsTest {
     private static final Set<Role> GESTIONNAIRE = Set.of(Role.GESTIONNAIRE);
     private static final Set<Role> GESTIONNAIRE_OU_TECHNICIEN = Set.of(Role.GESTIONNAIRE, Role.TECHNICIEN);
     private static final Set<Role> ADMINISTRATEUR = Set.of(Role.ADMINISTRATEUR);
+    /** US-03 : chacun consulte les demandes de son périmètre, sauf l'administrateur. */
+    private static final Set<Role> CONSULTATION =
+        Set.of(Role.GESTIONNAIRE, Role.RESPONSABLE_RESIDENCE, Role.TECHNICIEN, Role.LOCATAIRE);
     private static final String INTERVENANT = "/api/intervenants/7a0c3c52-0d1e-4b8a-9c41-3f5d2e6b8a10";
     private static final String INTERVENANT_CORPS = """
         {"nom":"Plâtrerie Morel","corpsDeMetier":["PLAQUISTE"],
@@ -90,8 +94,8 @@ class MatriceAutorisationsTest {
     /** La matrice des autorisations de l'API. Toute nouvelle route doit y être ajoutée (voir le dernier test). */
     static final List<Regle> MATRICE = List.of(
         new Regle(HttpMethod.POST, "/api/demandes", "/api/demandes", SAISIE, GESTIONNAIRE),
-        new Regle(HttpMethod.GET, "/api/demandes", "/api/demandes", null, GESTIONNAIRE),
-        new Regle(HttpMethod.GET, DEMANDE, "/api/demandes/{numero}", null, GESTIONNAIRE),
+        new Regle(HttpMethod.GET, "/api/demandes", "/api/demandes", null, CONSULTATION),
+        new Regle(HttpMethod.GET, DEMANDE, "/api/demandes/{numero}", null, CONSULTATION),
         new Regle(HttpMethod.POST, DEMANDE + "/qualification", "/api/demandes/{numero}/qualification",
             QUALIFICATION, GESTIONNAIRE),
         new Regle(HttpMethod.POST, DEMANDE + "/interventions", "/api/demandes/{numero}/interventions",
@@ -143,6 +147,9 @@ class MatriceAutorisationsTest {
 
     @MockitoBean
     private GestionIntervenantsService gestionIntervenants;
+
+    @MockitoBean
+    private CalculPerimetre perimetres;
 
     @BeforeEach
     void simulerLesServices() {

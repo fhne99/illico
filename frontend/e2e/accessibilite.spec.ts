@@ -12,6 +12,7 @@ const ecrans: { nom: string; chemin: string; role: string | null }[] = [
   { nom: 'mon espace', chemin: '/espace', role: 'GESTIONNAIRE' }, // US-02
   { nom: 'saisie d’une demande', chemin: '/demandes/nouvelle', role: 'GESTIONNAIRE' }, // US-11
   { nom: 'fiche d’une demande', chemin: '/demandes/2027-000142', role: 'GESTIONNAIRE' }, // US-22
+  { nom: 'fiche en lecture seule', chemin: '/demandes/2027-000142', role: 'RESPONSABLE_RESIDENCE' }, // US-03
   { nom: 'imports du patrimoine', chemin: '/administration/imports', role: 'ADMINISTRATEUR' }, // US-06
   { nom: 'régie et prestataires', chemin: '/administration/prestataires', role: 'ADMINISTRATEUR' }, // US-08
   {

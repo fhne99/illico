@@ -2,6 +2,7 @@ package fr.kernelis.illico.prestataires.infrastructure;
 
 import fr.kernelis.illico.prestataires.domain.Intervenant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -20,4 +21,8 @@ public interface IntervenantRepository extends JpaRepository<Intervenant, UUID> 
     /** Un technicien n'appartient qu'à un seul intervenant (US-08). */
     @Query("select count(t) > 0 from Intervenant i join i.techniciens t where t.identifiant = :identifiant")
     boolean technicienDejaRattache(String identifiant);
+
+    /** L'intervenant actif auquel le technicien est rattaché. */
+    @Query("select i.id from Intervenant i join i.techniciens t where t.identifiant = :identifiant and i.actif = true")
+    Optional<UUID> intervenantActifDuTechnicien(String identifiant);
 }

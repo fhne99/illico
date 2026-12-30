@@ -8,10 +8,11 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 
 /** Dépôt de l'agrégat Demande : un dépôt par agrégat, aucun pour les interventions, chargées avec leur demande. */
-public interface DemandeRepository extends JpaRepository<Demande, UUID> {
+public interface DemandeRepository extends JpaRepository<Demande, UUID>, JpaSpecificationExecutor<Demande> {
 
     Optional<Demande> findByNumero(NumeroDemande numero);
 

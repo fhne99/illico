@@ -119,7 +119,12 @@
 
       <section class="fiche__actions" aria-labelledby="titre-actions">
         <h2 id="titre-actions" class="visuellement-cache">Actions</h2>
-        @if (d.actionsPossibles.length === 0) {
+        @if (lectureSeule()) {
+          <p class="carte texte-secondaire">
+            Consultation seule : la qualification et la planification sont assurées par le
+            gestionnaire.
+          </p>
+        } @else if (d.actionsPossibles.length === 0) {
           <p class="carte">Cette demande est close : plus aucune action n’est possible.</p>
         }
 

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.kernelis.illico.TestcontainersConfiguration;
+import fr.kernelis.illico.securite.domain.Perimetre;
 import fr.kernelis.illico.demandes.domain.Canal;
 import fr.kernelis.illico.demandes.domain.Categorie;
 import fr.kernelis.illico.demandes.domain.CorpsDeMetier;
@@ -63,12 +64,12 @@ class SuiviDemandeServiceIntegrationTest {
     void chaque_changement_de_statut_est_enregistre_et_publie() {
         NumeroDemande numero = saisirUneDemande();
 
-        suivi.qualifier(numero, Categorie.PLOMBERIE, Urgence.URGENTE);
-        suivi.ajouterIntervention(numero, CorpsDeMetier.PLOMBIER);
-        suivi.ajouterIntervention(numero, CorpsDeMetier.PLAQUISTE);
-        suivi.planifier(numero, demain(), new IntervenantId(UUID.randomUUID()));
-        suivi.demarrerIntervention(numero);
-        DemandeVue apresLePlombier = suivi.terminerIntervention(numero);
+        suivi.qualifier(Perimetre.TOUT, numero, Categorie.PLOMBERIE, Urgence.URGENTE);
+        suivi.ajouterIntervention(Perimetre.TOUT, numero, CorpsDeMetier.PLOMBIER);
+        suivi.ajouterIntervention(Perimetre.TOUT, numero, CorpsDeMetier.PLAQUISTE);
+        suivi.planifier(Perimetre.TOUT, numero, demain(), new IntervenantId(UUID.randomUUID()));
+        suivi.demarrerIntervention(Perimetre.TOUT, numero);
+        DemandeVue apresLePlombier = suivi.terminerIntervention(Perimetre.TOUT, numero);
 
         assertThat(apresLePlombier.statut()).isEqualTo("QUALIFIEE");
         assertThat(apresLePlombier.interventions()).extracting(DemandeVue.InterventionVue::statut)
@@ -82,12 +83,12 @@ class SuiviDemandeServiceIntegrationTest {
     @Test
     void une_action_interdite_ne_modifie_rien() {
         NumeroDemande numero = saisirUneDemande();
-        suivi.qualifier(numero, Categorie.PLOMBERIE, Urgence.URGENTE);
+        suivi.qualifier(Perimetre.TOUT, numero, Categorie.PLOMBERIE, Urgence.URGENTE);
         long publiesAvant = evenements.stream(StatutDemandeChange.class).count();
 
-        assertThatThrownBy(() -> suivi.cloturer(numero)).isInstanceOf(TransitionInterditeException.class);
+        assertThatThrownBy(() -> suivi.cloturer(Perimetre.TOUT, numero)).isInstanceOf(TransitionInterditeException.class);
 
-        assertThat(consultation.consulter(numero).statut()).isEqualTo("QUALIFIEE");
+        assertThat(consultation.consulter(Perimetre.TOUT, numero).statut()).isEqualTo("QUALIFIEE");
         assertThat(evenements.stream(StatutDemandeChange.class).count()).isEqualTo(publiesAvant);
     }
 

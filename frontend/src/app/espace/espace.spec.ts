@@ -45,6 +45,15 @@ describe('Mon espace, selon le rôle (US-02)', () => {
     expect(page.querySelector('a[href="/demandes/nouvelle"]')).toBeNull();
   });
 
+  /** US-03 : le responsable de résidence ouvre les demandes de sa résidence, sans pouvoir en saisir. */
+  it('propose au responsable de résidence d’ouvrir une demande, sans la saisie', async () => {
+    const page = await afficherPour('RESPONSABLE_RESIDENCE');
+
+    expect(page.querySelector('#numero-demande')).not.toBeNull();
+    expect(page.textContent).toContain('Vous consultez les demandes de votre résidence.');
+    expect(page.querySelector('a[href="/demandes/nouvelle"]')).toBeNull();
+  });
+
   it('signale un numéro mal formé, relié à son champ', async () => {
     const page = await afficherPour('GESTIONNAIRE');
     const champ = page.querySelector<HTMLInputElement>('#numero-demande');
