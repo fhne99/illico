@@ -39,6 +39,8 @@ management:
     mail:
       enabled: false              # évite un état DOWN quand aucun serveur SMTP n'est joignable (tests, développement)
 illico:
+  # Adresse à laquelle les utilisateurs ouvrent Illico : sert aux liens envoyés par mail (US-07)
+  adresse-publique: ${ILLICO_ADRESSE_PUBLIQUE:http://localhost:8000}
   import:
     # Dossier où l'éditeur du logiciel de gestion locative dépose son export (docs/import-patrimoine.md)
     dossier: ${ILLICO_IMPORT_DOSSIER:./echanges/import}

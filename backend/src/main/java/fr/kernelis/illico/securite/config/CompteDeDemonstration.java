@@ -16,8 +16,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Comptes de démonstration, créés au démarrage UNIQUEMENT avec le profil « dev »,
- * en attendant le parcours de création des comptes (US-07).
+ * Comptes de démonstration, créés au démarrage UNIQUEMENT avec le profil « dev ». Ils évitent de passer
+ * par le parcours de création et d'activation (US-07) à chaque nouvelle base de développement.
  * Aucun mot de passe n'est écrit dans le code : un nouveau mot de passe aléatoire est généré à chaque démarrage
  * et affiché dans la console. Le secret du second facteur est conservé d'un démarrage à l'autre,
  * pour ne pas avoir à le ressaisir dans l'application d'authentification.

@@ -14,9 +14,12 @@ const MESSAGE_INDISPONIBLE = 'Le service est momentanément indisponible. Réess
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly profilCourant = signal<ProfilConnecte | null>(null);
+  private readonly fermeeParLeServeur = signal(false);
 
   readonly profil = this.profilCourant.asReadonly();
   readonly estConnecte = computed(() => this.profilCourant() !== null);
+  /** US-07 : la session a été fermée par le serveur (compte désactivé, rôle changé, expiration). */
+  readonly sessionFermee = this.fermeeParLeServeur.asReadonly();
 
   /** Dépose le cookie XSRF-TOKEN. Une API indisponible ne doit pas empêcher l'application de s'afficher. */
   initialiser(): Promise<void> {
@@ -38,9 +41,16 @@ export class AuthService {
   /** Seconde étape : code de l'application d'authentification, puis chargement du profil. */
   secondFacteur(code: string): Observable<ReponseConnexion> {
     return this.http.post<ReponseConnexion>('/api/auth/second-facteur', { code }).pipe(
+      tap(() => this.fermeeParLeServeur.set(false)),
       switchMap((reponse) => this.chargerProfil().pipe(map(() => reponse))),
       catchError((erreur: unknown) => of(this.refus(erreur))),
     );
+  }
+
+  /** US-07 : le serveur a refusé la session en cours ; l'application l'oublie et l'explique à la connexion. */
+  oublierSessionFermee(): void {
+    this.profilCourant.set(null);
+    this.fermeeParLeServeur.set(true);
   }
 
   /** Interroge le serveur, seule source de vérité sur la session. */

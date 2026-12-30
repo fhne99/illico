@@ -3,6 +3,8 @@ package fr.kernelis.illico.securite.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Duration;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 class UtilisateurTest {
@@ -66,7 +68,7 @@ class UtilisateurTest {
     void une_connexion_reussie_memorise_le_code_utilise_et_l_heure_de_connexion() {
         Utilisateur utilisateur = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
         utilisateur.activer("{argon2}empreinte", "JBSWY3DPEHPK3PXP");
-        java.time.Instant instant = java.time.Instant.parse("2027-02-01T09:00:00Z");
+        Instant instant = Instant.parse("2027-02-01T09:00:00Z");
 
         utilisateur.enregistrerConnexionReussie(56_560_000L, instant);
 
@@ -74,7 +76,7 @@ class UtilisateurTest {
         assertThat(utilisateur.getDerniereConnexion()).isEqualTo(instant);
         assertThat(utilisateur.getEchecsConsecutifs()).isZero();
     }
-    private static final java.time.Instant T0 = java.time.Instant.parse("2027-02-01T09:00:00Z");
+    private static final Instant T0 = Instant.parse("2027-02-01T09:00:00Z");
 
     private static Utilisateur compteActifPourTest() {
         Utilisateur utilisateur = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
@@ -124,7 +126,7 @@ class UtilisateurTest {
     void apres_la_fin_du_verrouillage_un_nouvel_echec_ne_reverrouille_pas_aussitot() {
         Utilisateur utilisateur = compteActifPourTest();
         echouer(utilisateur, 5);
-        java.time.Instant apresVerrouillage = T0.plus(Utilisateur.DUREE_VERROUILLAGE).plusSeconds(1);
+        Instant apresVerrouillage = T0.plus(Utilisateur.DUREE_VERROUILLAGE).plusSeconds(1);
 
         utilisateur.enregistrerEchec(apresVerrouillage);
 
@@ -155,5 +157,67 @@ class UtilisateurTest {
 
         assertThatThrownBy(() -> utilisateur.remplacerMotDePasse("{argon2}empreinte"))
             .isInstanceOf(IllegalStateException.class);
+    }
+
+    // US-07 : modification par l'administrateur et signalement des comptes inactifs
+
+    @Test
+    void un_responsable_de_residence_doit_etre_rattache_a_sa_residence() {
+        Utilisateur utilisateur = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
+
+        assertThatThrownBy(() -> utilisateur.modifier(Role.RESPONSABLE_RESIDENCE, " "))
+            .isInstanceOf(IllegalArgumentException.class);
+        utilisateur.modifier(Role.RESPONSABLE_RESIDENCE, " CLF ");
+        assertThat(utilisateur.codeResidence()).contains("CLF");
+    }
+
+    @Test
+    void un_autre_role_perd_le_rattachement_a_la_residence() {
+        Utilisateur utilisateur = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
+        utilisateur.modifier(Role.RESPONSABLE_RESIDENCE, "CLF");
+
+        utilisateur.modifier(Role.GESTIONNAIRE, "CLF");
+
+        assertThat(utilisateur.getRole()).isEqualTo(Role.GESTIONNAIRE);
+        assertThat(utilisateur.codeResidence()).isEmpty();
+    }
+
+    @Test
+    void un_compte_desactive_ne_se_modifie_plus() {
+        Utilisateur utilisateur = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
+        utilisateur.desactiver();
+
+        assertThatThrownBy(() -> utilisateur.modifier(Role.ADMINISTRATEUR, null))
+            .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void un_compte_jamais_utilise_est_signale_90_jours_apres_son_activation() {
+        Instant activation = Instant.parse("2027-01-01T09:00:00Z");
+        Utilisateur utilisateur = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
+        utilisateur.activer("{argon2}empreinte", "SECRET", activation);
+
+        assertThat(utilisateur.estASignaler(activation.plus(Duration.ofDays(89)))).isFalse();
+        assertThat(utilisateur.estASignaler(activation.plus(Duration.ofDays(90)))).isTrue();
+        assertThat(utilisateur.joursSansConnexion(activation.plus(Duration.ofDays(90)))).contains(90L);
+    }
+
+    @Test
+    void l_inactivite_se_compte_depuis_la_derniere_connexion() {
+        Instant activation = Instant.parse("2027-01-01T09:00:00Z");
+        Utilisateur utilisateur = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
+        utilisateur.activer("{argon2}empreinte", "SECRET", activation);
+        utilisateur.enregistrerConnexionReussie(1L, activation.plus(Duration.ofDays(60)));
+
+        assertThat(utilisateur.joursSansConnexion(activation.plus(Duration.ofDays(100)))).contains(40L);
+        assertThat(utilisateur.estASignaler(activation.plus(Duration.ofDays(100)))).isFalse();
+    }
+
+    @Test
+    void un_compte_qui_n_est_pas_actif_n_est_pas_signale() {
+        Utilisateur utilisateur = Utilisateur.creer(IDENTIFIANT, Role.GESTIONNAIRE);
+
+        assertThat(utilisateur.joursSansConnexion(Instant.now())).isEmpty();
+        assertThat(utilisateur.estASignaler(Instant.now().plus(Duration.ofDays(400)))).isFalse();
     }
 }

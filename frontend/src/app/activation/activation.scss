@@ -1,0 +1,52 @@
+.activation {
+  max-width: 36rem;
+  margin: 1rem auto 0;
+  padding: 2rem;
+
+  h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    margin: 1.75rem 0 0.75rem;
+    font-size: 1.15rem;
+  }
+}
+
+.activation__compte {
+  margin-top: 0;
+  color: var(--illico-texte-secondaire);
+}
+
+.activation__cle {
+  margin: 0.5rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--illico-rayon-champ);
+  background: var(--illico-entete-tableau);
+
+  code {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    word-break: break-all;
+  }
+}
+
+.activation__lien {
+  margin-bottom: 1.25rem;
+}
+
+.activation__valider {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .activation {
+    margin-top: 0;
+    padding: 1.25rem;
+  }
+}

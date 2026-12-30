@@ -35,6 +35,9 @@ public class EntreeAudit {
     /** Type d'objet des demandes d'intervention. */
     public static final String DEMANDE = "DEMANDE";
 
+    /** Type d'objet des comptes utilisateurs (US-07). */
+    public static final String COMPTE = "COMPTE";
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

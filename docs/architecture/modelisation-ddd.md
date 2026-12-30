@@ -180,7 +180,9 @@ Ces termes apparaissent dans plusieurs contextes, avec un sens et un modèle dif
 | Code à usage unique | Code à six chiffres, renouvelé toutes les 30 secondes, produit par une application d'authentification | `Totp` |
 | Verrouillage | Blocage temporaire d'un compte après plusieurs échecs | `Utilisateur.estVerrouille` |
 | Journal de sécurité | Trace des connexions réussies et refusées | `JournalSecurite` |
-| Journal d'audit | Trace de chaque consultation de données personnelles et de chaque modification d'une demande : auteur, date, action, objet. Conservé un an, jamais modifié | `JournalAudit`, `EntreeAudit`, `ActionAuditee` |
+| Journal d'audit | Trace de chaque consultation de données personnelles, de chaque modification d'une demande et de chaque opération sur un compte : auteur, date, action, objet. Conservé un an, jamais modifié | `JournalAudit`, `EntreeAudit`, `ActionAuditee` |
+| Lien d'activation | Lien à usage unique, valable 7 jours, par lequel le titulaire d'un nouveau compte choisit son mot de passe et configure son second facteur | `JetonActivation`, `ActivationService` |
+| Compte à signaler | Compte actif sans connexion depuis 90 jours, à vérifier par l'administrateur | `Utilisateur.estASignaler` |
 | Cloisonnement | Restriction de ce qu'un compte voit : tout, sa résidence, son entreprise ou son logement. Hors de son périmètre, une demande n'existe pas pour lui | `Perimetre`, `CalculPerimetre`, `DemandesDuPerimetre` |
 
 ### Écarts entre le langage et le code
@@ -370,7 +372,7 @@ Le domaine est développé en TDD : les règles de l'agrégat se testent sans ba
 | Bounded context | Déjà dans le code | Prévu |
 | --- | --- | --- |
 | Traitement des demandes | Agrégat `Demande` complet (saisie, qualification, interventions en chaîne, délais, clôture), API, écrans de saisie et de fiche | Saisie en ligne (US-10), doublons (US-21), affectation (US-23), rappels (US-25), suivi par le locataire (US-14) |
-| Identité et accès | Connexion forte, verrouillage, journal de sécurité (US-01) ; rôles (US-02) ; désactivation des comptes à la fin d'un contrat (US-08) ; cloisonnement par périmètre (US-03) ; journal d'audit (US-04) | Données personnelles (US-05), utilisateurs (US-07) |
+| Identité et accès | Connexion forte, verrouillage, journal de sécurité (US-01) ; rôles (US-02) ; désactivation des comptes à la fin d'un contrat (US-08) ; cloisonnement par périmètre (US-03) ; journal d'audit (US-04) ; gestion des comptes et activation par lien (US-07) | Données personnelles (US-05), activation des locataires par code (US-09) |
 | Patrimoine | Résidences, logements, locataires ; import nocturne tout ou rien, couche anticorruption `TraducteurExportCsv`, rapports et écran Imports (US-06) | Recherche d'un locataire par nom ou adresse pour la saisie (US-11) |
 | Prestataires | Agrégat `Intervenant` : régie et entreprises, corps de métier, délais contractuels, techniciens ; fin de contrat publiée à Identité et accès (US-08) | Intervenants proposés selon le corps de métier pour l'affectation (US-23) ; cloisonnement par entreprise (US-03) |
 | Notifications | — | Changements de statut (US-15), rappel la veille (US-16) |

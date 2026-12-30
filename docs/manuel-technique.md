@@ -127,6 +127,7 @@ Cinq rôles existent (`securite/domain/Role`) : locataire, gestionnaire, respons
 | Consulter les imports du patrimoine, lancer un import (US-06) | Non | Non | Administrateur seulement |
 | Gérer la régie et les prestataires, leurs techniciens, mettre fin à un contrat (US-08) | Non | Non | Administrateur seulement |
 | Consulter le journal d'audit (US-04) | Non | Non | Administrateur seulement |
+| Créer, modifier, désactiver un compte, renvoyer un lien d'activation (US-07) | Non | Non | Administrateur seulement |
 
 **Le périmètre (US-03).** Au-delà du rôle, chaque compte ne voit que son périmètre, calculé à chaque requête par `CalculPerimetre` et transmis explicitement aux services des demandes :
 
@@ -146,6 +147,16 @@ Cette matrice est vérifiée règle par règle par `MatriceAutorisationsTest`, p
 La base protège elle-même le journal (migration V8) : un trigger refuse toute modification, tout vidage, et toute suppression d'une entrée de moins de six mois. Chaque nuit à 3 h, `PurgeJournalAudit` supprime les entrées de plus d'un an (ADR-0008). Les critères sont vérifiés par `JournalAuditIntegrationTest`.
 
 **Règle à suivre :** tout nouvel écran qui affiche des données d'un locataire doit tracer sa consultation par `JournalAudit.tracer(...)`, en ajoutant son action à `ActionAuditee`.
+
+**Les comptes (US-07, ADR-0009).** L'administrateur crée les comptes des agents et des techniciens (écran Utilisateurs, `/api/comptes`). Un compte naît en attente d'activation ; son titulaire reçoit par mail un lien `…/activation#<jeton>`, valable 7 jours et une seule fois. Seule l'empreinte SHA-256 du jeton est en base (table `jeton_activation`). Sur la page d'activation, le titulaire choisit son mot de passe (12 caractères au moins, pas son identifiant) et ajoute la clé de son second facteur dans son application ; le compte n'est activé que si le premier code est juste. Règles de gestion :
+
+- les locataires ne sont pas créés ici (ils activeront leur compte avec un code, US-09) ; un technicien doit déjà figurer chez une entreprise sous contrat (écran Prestataires) ;
+- un administrateur ne peut ni se désactiver, ni changer son propre rôle, et le dernier administrateur actif ne peut pas être désactivé ;
+- à chaque requête, `SessionDUnCompteFermeFilter` vérifie que le compte de la session est toujours actif, avec le même rôle ; sinon la session est fermée (401) et l'application ramène à la connexion ;
+- un compte actif sans connexion depuis 90 jours (ou depuis son activation s'il ne s'est jamais connecté) est signalé dans l'écran Utilisateurs et dans Mon espace de l'administrateur ;
+- chaque création, modification, désactivation et envoi de lien est tracé dans le journal d'audit.
+
+Les critères sont vérifiés par `GestionComptesIntegrationTest`. En local, le lien d'activation arrive dans Mailpit (http://localhost:8025).
 
 Le front-end applique la même matrice pour l'affichage : la garde `roleGuard` réserve chaque page à ses rôles, et la navigation ne montre que les pages du rôle connecté. C'est un confort, pas une protection : l'API reste seule juge.
 
@@ -230,6 +241,7 @@ L'API se configure par variables d'environnement ; les valeurs par défaut convi
 | `ILLICO_IMPORT_ALERTE` | Destinataire des alertes quand un import ne modifie rien | `exploitation@logis-estuaire.fr` |
 | `ILLICO_AUDIT_CONSERVATION` | Durée de conservation du journal d'audit, au format ISO 8601 ; au moins six mois (ADR-0008) | `P1Y` (un an) |
 | `ILLICO_AUDIT_HORAIRE_PURGE` | Horaire de la purge du journal d'audit, au format cron de Spring, heure de Paris | `0 0 3 * * *` (3 h) |
+| `ILLICO_ADRESSE_PUBLIQUE` | Adresse à laquelle les utilisateurs ouvrent Illico : base des liens d'activation envoyés par mail | `http://localhost:8000` |
 
 L'import du patrimoine, son format et ses règles sont décrits dans [import-patrimoine.md](import-patrimoine.md). En conteneurs, le dossier `donnees-de-test/import` est monté en lecture seule comme dossier d'échange : il contient le fichier de test qui sert de plan de repli tant que l'éditeur n'a pas livré son export.
 

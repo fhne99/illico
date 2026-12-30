@@ -40,10 +40,13 @@ describe('Mon espace, selon le rôle (US-02)', () => {
 
   it('mène l’administrateur aux imports du patrimoine, sans les fonctions du gestionnaire', async () => {
     const page = await afficherPour('ADMINISTRATEUR');
+    TestBed.inject(HttpTestingController).expectOne('/api/comptes').flush([]);
 
     expect(page.querySelector('a[href="/administration/imports"]')).not.toBeNull();
     // US-04 : et au journal d'audit
     expect(page.querySelector('a[href="/administration/journal-audit"]')).not.toBeNull();
+    // US-07 : et aux utilisateurs
+    expect(page.querySelector('a[href="/administration/utilisateurs"]')).not.toBeNull();
     expect(page.querySelector('a[href="/demandes/nouvelle"]')).toBeNull();
   });
 
@@ -83,5 +86,17 @@ describe('Mon espace, selon le rôle (US-02)', () => {
     page.querySelector('form')?.dispatchEvent(new Event('submit'));
 
     expect(navigation).toHaveBeenCalledWith(['/demandes', '2027-000142']);
+  });
+
+  /** US-07 : l'administrateur voit dès son arrivée combien de comptes sont à vérifier. */
+  it('signale à l’administrateur les comptes inactifs depuis 90 jours', async () => {
+    const page = await afficherPour('ADMINISTRATEUR');
+    const compte = { aSignaler: true };
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/comptes')
+      .flush([compte, { aSignaler: false }, compte]);
+    fixture.detectChanges();
+
+    expect(page.textContent).toContain('2 comptes inactifs depuis 90 jours sont à vérifier.');
   });
 });

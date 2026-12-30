@@ -20,9 +20,13 @@ import fr.kernelis.illico.patrimoine.application.LancementImport;
 import fr.kernelis.illico.prestataires.api.IntervenantController;
 import fr.kernelis.illico.prestataires.application.GestionIntervenantsService;
 import fr.kernelis.illico.prestataires.application.IntervenantVue;
+import fr.kernelis.illico.securite.api.CompteController;
 import fr.kernelis.illico.securite.api.JournalAuditController;
 import fr.kernelis.illico.securite.application.CalculPerimetre;
 import fr.kernelis.illico.securite.application.ConsultationJournalAudit;
+import fr.kernelis.illico.securite.application.ControleDesSessions;
+import fr.kernelis.illico.securite.application.GestionComptesService;
+import fr.kernelis.illico.securite.application.ResultatEnvoi;
 import fr.kernelis.illico.securite.config.SecurityConfig;
 import fr.kernelis.illico.securite.domain.Role;
 import java.util.Arrays;
@@ -54,11 +58,14 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * La même matrice est publiée dans le manuel technique (section « Rôles et autorisations »).
  */
 @WebMvcTest(controllers = {DemandeController.class, SuiviDemandeController.class, ImportController.class,
-    IntervenantController.class, JournalAuditController.class})
+    IntervenantController.class, JournalAuditController.class, CompteController.class})
 @Import(SecurityConfig.class)
 class MatriceAutorisationsTest {
 
     private static final String DEMANDE = "/api/demandes/2027-000142";
+    private static final String COMPTE = "/api/comptes/5b1f0c2e-7a3d-4e8b-9c10-2d4e6f8a0b1c";
+    private static final String NOUVEAU_COMPTE = """
+        {"identifiant":"julie.morel@logis-estuaire.fr","role":"GESTIONNAIRE"}""";
 
     private static final String SAISIE = """
         {"canal":"TELEPHONE","logementId":"3f1c2a6e-8b0d-4c4e-9f6a-2d7b1e5c9a10",
@@ -125,7 +132,15 @@ class MatriceAutorisationsTest {
         new Regle(HttpMethod.POST, INTERVENANT + "/desactivation", "/api/intervenants/{id}/desactivation", null,
             ADMINISTRATEUR),
         // US-04 : journal d'audit, en lecture seule
-        new Regle(HttpMethod.GET, "/api/audit", "/api/audit", null, ADMINISTRATEUR));
+        new Regle(HttpMethod.GET, "/api/audit", "/api/audit", null, ADMINISTRATEUR),
+        // US-07 : gestion des comptes
+        new Regle(HttpMethod.GET, "/api/comptes", "/api/comptes", null, ADMINISTRATEUR),
+        new Regle(HttpMethod.POST, "/api/comptes", "/api/comptes", NOUVEAU_COMPTE, ADMINISTRATEUR),
+        new Regle(HttpMethod.PUT, COMPTE, "/api/comptes/{id}", "{\"role\":\"GESTIONNAIRE\"}", ADMINISTRATEUR),
+        new Regle(HttpMethod.POST, COMPTE + "/desactivation", "/api/comptes/{id}/desactivation", null,
+            ADMINISTRATEUR),
+        new Regle(HttpMethod.POST, COMPTE + "/lien-activation", "/api/comptes/{id}/lien-activation", null,
+            ADMINISTRATEUR));
 
     @Autowired
     private MockMvc mvc;
@@ -158,14 +173,22 @@ class MatriceAutorisationsTest {
     @MockitoBean
     private ConsultationJournalAudit journalAudit;
 
+    @MockitoBean
+    private GestionComptesService gestionComptes;
+
+    /** Requis par le filtre des sessions (US-07) ; ici, les utilisateurs simulés ne sont pas des comptes Illico. */
+    @MockitoBean
+    private ControleDesSessions controleDesSessions;
+
     @BeforeEach
     void simulerLesServices() {
         // La saisie construit l'adresse de la demande créée : elle a besoin d'une réponse
         when(saisie.saisirPourLeCompte(any(), any())).thenReturn(mock(DemandeVue.class));
         when(gestionIntervenants.enregistrerPrestataire(any(), any(), any())).thenReturn(mock(IntervenantVue.class));
+        when(gestionComptes.creer(any(), any(), any())).thenReturn(mock(ResultatEnvoi.class));
     }
 
-    /** Chaque couple (règle, rôle) est un cas de test : 20 règles × 5 rôles. */
+    /** Chaque couple (règle, rôle) est un cas de test : 25 règles × 5 rôles. */
     static Stream<Arguments> chaqueRegleEtChaqueRole() {
         return MATRICE.stream().flatMap(regle -> Arrays.stream(Role.values())
             .map(role -> Arguments.of(regle, role)));

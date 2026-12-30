@@ -10,7 +10,12 @@
   </div>
 
   @if (
-    peutSaisir() || peutConsulter() || peutImporter() || peutGererPrestataires() || peutAuditer()
+    peutSaisir() ||
+    peutConsulter() ||
+    peutImporter() ||
+    peutGererPrestataires() ||
+    peutGererComptes() ||
+    peutAuditer()
   ) {
     <div class="raccourcis">
       @if (peutSaisir()) {
@@ -40,6 +45,28 @@
           </p>
           <a class="bouton-principal" routerLink="/administration/prestataires"
             >Gérer les prestataires</a
+          >
+        </section>
+      }
+      @if (peutGererComptes()) {
+        <section class="carte raccourci" aria-labelledby="titre-utilisateurs">
+          <h2 id="titre-utilisateurs">Utilisateurs</h2>
+          <p class="texte-secondaire">
+            Créez les comptes des agents et des techniciens, changez leur rôle, désactivez ceux qui
+            ne doivent plus servir.
+          </p>
+          @if (comptesAVerifier(); as nombre) {
+            <p class="message-info espace__alerte">
+              {{ nombre }}
+              {{
+                nombre === 1
+                  ? 'compte inactif depuis 90 jours est à vérifier.'
+                  : 'comptes inactifs depuis 90 jours sont à vérifier.'
+              }}
+            </p>
+          }
+          <a class="bouton-principal" routerLink="/administration/utilisateurs"
+            >Gérer les utilisateurs</a
           >
         </section>
       }

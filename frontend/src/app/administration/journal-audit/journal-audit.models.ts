@@ -21,5 +21,6 @@ export interface FiltresAudit {
   du?: string;
   au?: string;
   auteur?: string;
-  demande?: string;
+  /** Numéro de demande ou adresse d'un compte. */
+  objet?: string;
 }

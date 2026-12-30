@@ -4,8 +4,9 @@
       <p class="surtitre">Espace administrateur</p>
       <h1>Journal d’audit</h1>
       <p class="page-entete__sous-titre">
-        Chaque consultation et chaque modification d’une demande, avec son auteur et sa date.
-        Conservé un an, puis effacé automatiquement. Il ne peut pas être modifié.
+        Chaque consultation et chaque modification d’une demande, chaque opération sur un compte,
+        avec son auteur et sa date. Conservé un an, puis effacé automatiquement. Il ne peut pas être
+        modifié.
       </p>
     </div>
   </div>
@@ -53,16 +54,17 @@
           />
         </div>
         <div class="champ">
-          <label for="filtre-demande">Numéro de demande</label>
-          <p id="filtre-demande-aide" class="champ__aide">Par exemple : 2027-000142.</p>
+          <label for="filtre-objet">Demande ou compte</label>
+          <p id="filtre-objet-aide" class="champ__aide">
+            Numéro de demande (2027-000142) ou adresse du compte.
+          </p>
           <input
-            id="filtre-demande"
+            id="filtre-objet"
             type="text"
-            inputmode="numeric"
             spellcheck="false"
             autocomplete="off"
-            formControlName="demande"
-            aria-describedby="filtre-demande-aide"
+            formControlName="objet"
+            aria-describedby="filtre-objet-aide"
           />
         </div>
       </div>

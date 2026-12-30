@@ -1,0 +1,131 @@
+<section class="carte activation" aria-labelledby="titre-activation">
+  @switch (etat()) {
+    @case ('chargement') {
+      <h1 id="titre-activation">Activation de votre compte</h1>
+      <p role="status">Vérification du lien…</p>
+    }
+    @case ('formulaire') {
+      @if (invitation(); as invitation) {
+        <h1 id="titre-activation">Activez votre compte</h1>
+        <p class="activation__compte">
+          Compte <strong>{{ invitation.identifiant }}</strong> ({{ invitation.roleLibelle }}).
+        </p>
+
+        @if (erreur(); as message) {
+          <div #resumeErreur class="message-erreur" role="alert" tabindex="-1">{{ message }}</div>
+        }
+
+        <form [formGroup]="formulaire" (ngSubmit)="activer()" novalidate>
+          <p class="champ__aide">Tous les champs sont obligatoires.</p>
+
+          <h2>1. Choisissez votre mot de passe</h2>
+          <div class="champ">
+            <label for="mot-de-passe">Mot de passe</label>
+            <p id="mot-de-passe-aide" class="champ__aide">
+              Au moins {{ longueurMinimale }} caractères. Une phrase de plusieurs mots est plus sûre
+              et plus facile à retenir qu’un mot compliqué.
+            </p>
+            <div class="champ__groupe">
+              <input
+                id="mot-de-passe"
+                [type]="motDePasseVisible() ? 'text' : 'password'"
+                formControlName="motDePasse"
+                autocomplete="new-password"
+                [attr.aria-invalid]="invalide('motDePasse') || null"
+                [attr.aria-describedby]="
+                  invalide('motDePasse')
+                    ? 'mot-de-passe-aide mot-de-passe-erreur'
+                    : 'mot-de-passe-aide'
+                "
+              />
+              <button
+                type="button"
+                class="bouton-secondaire"
+                [attr.aria-pressed]="motDePasseVisible()"
+                (click)="motDePasseVisible.set(!motDePasseVisible())"
+              >
+                Afficher le mot de passe
+              </button>
+            </div>
+            @if (invalide('motDePasse')) {
+              <p id="mot-de-passe-erreur" class="champ__erreur">
+                Le mot de passe doit contenir au moins {{ longueurMinimale }} caractères.
+              </p>
+            }
+          </div>
+          <div class="champ">
+            <label for="confirmation">Confirmation du mot de passe</label>
+            <input
+              id="confirmation"
+              [type]="motDePasseVisible() ? 'text' : 'password'"
+              formControlName="confirmation"
+              autocomplete="new-password"
+              [attr.aria-invalid]="invalide('confirmation') || null"
+              [attr.aria-describedby]="invalide('confirmation') ? 'confirmation-erreur' : null"
+            />
+            @if (invalide('confirmation')) {
+              <p id="confirmation-erreur" class="champ__erreur">
+                Saisissez le même mot de passe une seconde fois.
+              </p>
+            }
+          </div>
+
+          <h2>2. Ajoutez Illico dans votre application d’authentification</h2>
+          <p id="cle-aide">
+            Dans votre application (Google Authenticator, Microsoft Authenticator…), ajoutez un
+            compte avec une clé de configuration, de type « basée sur l’heure », et saisissez cette
+            clé :
+          </p>
+          <p class="activation__cle" aria-describedby="cle-aide">
+            <code>{{ cleLisible() }}</code>
+          </p>
+          <p class="champ__aide activation__lien">
+            Sur votre téléphone, vous pouvez aussi
+            <a [href]="invitation.adresseEnrolement">ouvrir directement votre application</a>.
+          </p>
+          <div class="champ">
+            <label for="code">Code affiché par l’application</label>
+            <p id="code-aide" class="champ__aide">
+              6 chiffres : ils prouvent que la clé a bien été ajoutée.
+            </p>
+            <input
+              id="code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              formControlName="code"
+              [attr.aria-invalid]="invalide('code') || null"
+              [attr.aria-describedby]="invalide('code') ? 'code-aide code-erreur' : 'code-aide'"
+            />
+            @if (invalide('code')) {
+              <p id="code-erreur" class="champ__erreur">Le code est composé de 6 chiffres.</p>
+            }
+          </div>
+
+          <button
+            type="submit"
+            class="bouton-principal activation__valider"
+            [disabled]="envoiEnCours()"
+          >
+            Activer mon compte
+          </button>
+        </form>
+      }
+    }
+    @case ('active') {
+      <h1 #titreResultat id="titre-activation" tabindex="-1">Votre compte est activé</h1>
+      <p>
+        Vous pouvez vous connecter avec votre adresse, votre mot de passe et le code de votre
+        application d’authentification.
+      </p>
+      <a class="bouton-principal" routerLink="/connexion">Se connecter</a>
+    }
+    @default {
+      <h1 #titreResultat id="titre-activation" tabindex="-1">
+        {{ etat() === 'perime' ? 'Lien non valable' : 'Service indisponible' }}
+      </h1>
+      <p>{{ message() }}</p>
+    }
+  }
+</section>

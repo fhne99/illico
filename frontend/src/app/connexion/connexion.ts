@@ -17,7 +17,7 @@ type Etape = 'mot-de-passe' | 'code';
   styleUrl: './connexion.scss',
 })
 export class Connexion {
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
 

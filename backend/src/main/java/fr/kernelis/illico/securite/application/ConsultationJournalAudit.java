@@ -8,7 +8,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** US-04 : l'administrateur consulte le journal d'audit, filtré par période, auteur ou demande. */
+/** US-04 : l'administrateur consulte le journal d'audit, filtré par période, auteur ou objet (demande, compte). */
 @Service
 @Transactional(readOnly = true)
 public class ConsultationJournalAudit {
@@ -27,7 +27,7 @@ public class ConsultationJournalAudit {
      * @param du        premier jour inclus, ou null
      * @param au        dernier jour inclus, ou null
      * @param auteur    partie de l'identifiant de l'auteur, ou null
-     * @param reference numéro exact de la demande, ou null
+     * @param reference numéro exact de la demande, ou adresse exacte du compte (US-07), ou null
      */
     public PageJournalAudit rechercher(LocalDate du, LocalDate au, String auteur, String reference, int page) {
         Instant depuis = du == null ? null : du.atStartOfDay(FUSEAU).toInstant();

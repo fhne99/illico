@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { libelleRole } from '../core/auth/auth.models';
 import { AuthService } from '../core/auth/auth.service';
 import { PAGES_RESERVEES, aLeRole } from '../core/auth/autorisations';
+import { UtilisateursService } from '../administration/utilisateurs/utilisateurs.service';
 
 const FORMAT_NUMERO = /^\d{4}-\d{6}$/;
 
@@ -20,6 +21,7 @@ const FORMAT_NUMERO = /^\d{4}-\d{6}$/;
 export class Espace {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly utilisateurs = inject(UtilisateursService);
 
   protected readonly role = computed(() => libelleRole(this.auth.profil()?.role ?? ''));
   protected readonly peutSaisir = computed(() =>
@@ -34,6 +36,11 @@ export class Espace {
   protected readonly peutAuditer = computed(() =>
     aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.journalAudit),
   );
+  protected readonly peutGererComptes = computed(() =>
+    aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.utilisateurs),
+  );
+  /** US-07 : comptes sans connexion depuis 90 jours, signalés dès l'arrivée de l'administrateur. */
+  protected readonly comptesAVerifier = signal<number | null>(null);
   protected readonly estResponsable = computed(
     () => this.auth.profil()?.role === 'RESPONSABLE_RESIDENCE',
   );
@@ -48,6 +55,16 @@ export class Espace {
     }),
   });
   protected readonly numeroInvalide = signal(false);
+
+  constructor() {
+    if (this.peutGererComptes()) {
+      this.utilisateurs.lister().subscribe((resultat) => {
+        if ('comptes' in resultat) {
+          this.comptesAVerifier.set(resultat.comptes.filter((compte) => compte.aSignaler).length);
+        }
+      });
+    }
+  }
 
   protected ouvrirLaDemande(): void {
     const numero = this.recherche.controls.numero.value.trim();
