@@ -16,6 +16,8 @@ const ecrans: { nom: string; chemin: string; role: string | null }[] = [
   { nom: 'imports du patrimoine', chemin: '/administration/imports', role: 'ADMINISTRATEUR' }, // US-06
   { nom: 'régie et prestataires', chemin: '/administration/prestataires', role: 'ADMINISTRATEUR' }, // US-08
   { nom: 'journal d’audit', chemin: '/administration/journal-audit', role: 'ADMINISTRATEUR' }, // US-04
+  { nom: 'utilisateurs', chemin: '/administration/utilisateurs', role: 'ADMINISTRATEUR' }, // US-07
+  { nom: 'activation d’un compte', chemin: '/activation#jeton-du-lien', role: null }, // US-07
   {
     nom: 'fiche d’un prestataire',
     chemin: '/administration/prestataires/platrerie',
@@ -118,6 +120,43 @@ const REGIE = {
   corpsDeMetier: ['PLOMBIER'],
 };
 
+/** US-07 : un compte à vérifier, un compte en attente d'activation, et celui de l'administrateur. */
+const COMPTES = [
+  {
+    id: 'c1',
+    identifiant: 'paul.martin@logis-estuaire.fr',
+    role: 'GESTIONNAIRE',
+    roleLibelle: 'Gestionnaire',
+    codeResidence: null,
+    statut: 'ACTIF',
+    derniereConnexion: '2026-10-01T09:00:00Z',
+    joursSansConnexion: 125,
+    aSignaler: true,
+  },
+  {
+    id: 'c2',
+    identifiant: 'julie.morel@logis-estuaire.fr',
+    role: 'RESPONSABLE_RESIDENCE',
+    roleLibelle: 'Responsable de résidence',
+    codeResidence: 'CLF',
+    statut: 'EN_ATTENTE_ACTIVATION',
+    derniereConnexion: null,
+    joursSansConnexion: null,
+    aSignaler: false,
+  },
+  {
+    id: 'c3',
+    identifiant: 'claire.dubois@logis-estuaire.fr',
+    role: 'ADMINISTRATEUR',
+    roleLibelle: 'Administrateur',
+    codeResidence: null,
+    statut: 'ACTIF',
+    derniereConnexion: '2027-02-03T09:15:00Z',
+    joursSansConnexion: 0,
+    aSignaler: false,
+  },
+];
+
 async function simulerUnUtilisateurConnecte(page: Page, role = 'GESTIONNAIRE'): Promise<void> {
   await page.route('**/api/intervenants', (route) => route.fulfill({ json: [REGIE, PLATRERIE] }));
   await page.route('**/api/intervenants/platrerie', (route) => route.fulfill({ json: PLATRERIE }));
@@ -145,6 +184,7 @@ async function simulerUnUtilisateurConnecte(page: Page, role = 'GESTIONNAIRE'): 
   await page.route('**/api/demandes/2027-000142', (route) =>
     route.fulfill({ json: DEMANDE_DU_PLAFOND }),
   );
+  await page.route('**/api/comptes', (route) => route.fulfill({ json: COMPTES }));
   await page.route('**/api/auth/csrf', (route) =>
     route.fulfill({ json: { nomEntete: 'X-XSRF-TOKEN', valeur: 'jeton' } }),
   );
@@ -157,6 +197,16 @@ async function simulerUnUtilisateurConnecte(page: Page, role = 'GESTIONNAIRE'): 
 
 for (const ecran of ecrans) {
   test(`l'écran ${ecran.nom} ne présente aucune non-conformité grave`, async ({ page }) => {
+    await page.route('**/api/activation/invitation', (route) =>
+      route.fulfill({
+        json: {
+          identifiant: 'julie.morel@logis-estuaire.fr',
+          roleLibelle: 'Responsable de résidence',
+          cleSecondFacteur: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+          adresseEnrolement: 'otpauth://totp/Illico:julie?secret=JBSWY3DPEHPK3PXP&issuer=Illico',
+        },
+      }),
+    );
     if (ecran.role) {
       await simulerUnUtilisateurConnecte(page, ecran.role);
     }
@@ -188,6 +238,31 @@ test('les erreurs de la saisie d’une demande ne présentent aucune non-conform
     .analyze();
 
   const graves = resultats.violations.filter(
+    (v) => v.impact === 'critical' || v.impact === 'serious',
+  );
+  expect(graves, graves.map((v) => `${v.id} : ${v.help}`).join('\n')).toEqual([]);
+});
+
+/** US-07 : le formulaire de création d'un compte, envoyé incomplet, puis la demande de confirmation. */
+test('la gestion des comptes reste accessible en création et en désactivation', async ({
+  page,
+}) => {
+  await simulerUnUtilisateurConnecte(page, 'ADMINISTRATEUR');
+  await page.goto('/administration/utilisateurs');
+  await page.getByRole('button', { name: 'Créer un compte' }).click();
+  await page.getByRole('button', { name: 'Créer et envoyer le lien' }).click();
+  await expect(page.getByText('Choisissez un rôle.')).toBeVisible();
+  const creation = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+
+  await page.getByRole('button', { name: /^Désactiver le compte de paul/ }).click();
+  await expect(page.getByRole('heading', { name: /Désactiver le compte/ })).toBeVisible();
+  const desactivation = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+
+  const graves = [...creation.violations, ...desactivation.violations].filter(
     (v) => v.impact === 'critical' || v.impact === 'serious',
   );
   expect(graves, graves.map((v) => `${v.id} : ${v.help}`).join('\n')).toEqual([]);

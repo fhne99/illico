@@ -35,6 +35,8 @@ public class Utilisateur {
     public static final int SEUIL_ECHECS = 5;
     /** Verrouillage temporaire plutôt que définitif : un attaquant ne peut pas bloquer un compte durablement. */
     public static final Duration DUREE_VERROUILLAGE = Duration.ofMinutes(15);
+    /** US-07 : au-delà de 90 jours sans connexion, un compte actif est signalé à l'administrateur. */
+    public static final int JOURS_AVANT_SIGNALEMENT = 90;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -64,6 +66,9 @@ public class Utilisateur {
     private Instant verrouilleJusqua;
 
     private Instant derniereConnexion;
+
+    /** US-07 : date d'activation, point de départ de l'inactivité d'un compte jamais utilisé. */
+    private Instant activeLe;
 
     @Column(nullable = false, updatable = false)
     private Instant creeLe;
@@ -96,10 +101,15 @@ public class Utilisateur {
     }
 
     /**
-     * Active le compte avec son mot de passe (déjà haché) et le secret de son second facteur.
-     * Appelé par le parcours d'activation d'US-07 ; utilisé dès maintenant pour préparer les tests.
+     * Active le compte avec son mot de passe (déjà haché) et le secret de son second facteur,
+     * à l'instant présent. Sert aux comptes de démonstration et aux tests.
      */
     public void activer(String motDePasseHache, String secretTotp) {
+        activer(motDePasseHache, secretTotp, Instant.now());
+    }
+
+    /** US-07 : activation par le titulaire, depuis son lien d'activation. */
+    public void activer(String motDePasseHache, String secretTotp, Instant maintenant) {
         if (statut != StatutCompte.EN_ATTENTE_ACTIVATION) {
             throw new IllegalStateException("Seul un compte en attente d'activation peut être activé");
         }
@@ -109,6 +119,7 @@ public class Utilisateur {
         this.motDePasseHache = motDePasseHache;
         this.secretTotp = secretTotp;
         this.statut = StatutCompte.ACTIF;
+        this.activeLe = maintenant;
     }
 
     /**
@@ -126,11 +137,50 @@ public class Utilisateur {
     }
 
     /**
-     * Ferme le compte : aucune connexion n'est plus possible. Utilisé quand le contrat de l'entreprise
-     * d'un technicien prend fin (US-08) ; la gestion des comptes par l'administrateur viendra avec US-07.
+     * Ferme le compte : aucune connexion n'est plus possible, et les sessions ouvertes sont coupées
+     * à la requête suivante. Par l'administrateur (US-07), ou à la fin du contrat de l'entreprise d'un technicien (US-08).
      */
     public void desactiver() {
         this.statut = StatutCompte.DESACTIVE;
+    }
+
+    /**
+     * US-07 : l'administrateur change le rôle d'un compte. Un responsable de résidence doit être rattaché
+     * à sa résidence ; un autre rôle perd ce rattachement. Un compte désactivé ne se modifie plus.
+     */
+    public void modifier(Role nouveauRole, String nouveauCodeResidence) {
+        if (nouveauRole == null) {
+            throw new IllegalArgumentException("Le rôle est obligatoire");
+        }
+        if (statut == StatutCompte.DESACTIVE) {
+            throw new IllegalStateException("Un compte désactivé ne peut plus être modifié");
+        }
+        this.role = nouveauRole;
+        if (nouveauRole == Role.RESPONSABLE_RESIDENCE) {
+            if (nouveauCodeResidence == null || nouveauCodeResidence.isBlank()) {
+                throw new IllegalArgumentException("Un responsable de résidence doit être rattaché à sa résidence");
+            }
+            rattacherAResidence(nouveauCodeResidence.strip());
+        } else {
+            this.codeResidence = null;
+        }
+    }
+
+    /**
+     * US-07 : nombre de jours sans connexion d'un compte actif, depuis sa dernière connexion
+     * ou, s'il ne s'est jamais connecté, depuis son activation. Vide pour un compte qui n'est pas actif.
+     */
+    public Optional<Long> joursSansConnexion(Instant maintenant) {
+        if (statut != StatutCompte.ACTIF) {
+            return Optional.empty();
+        }
+        Instant depuis = derniereConnexion != null ? derniereConnexion : activeLe != null ? activeLe : creeLe;
+        return Optional.of(Duration.between(depuis, maintenant).toDays());
+    }
+
+    /** US-07 : actif, mais sans connexion depuis au moins 90 jours. */
+    public boolean estASignaler(Instant maintenant) {
+        return joursSansConnexion(maintenant).filter(jours -> jours >= JOURS_AVANT_SIGNALEMENT).isPresent();
     }
 
     /**

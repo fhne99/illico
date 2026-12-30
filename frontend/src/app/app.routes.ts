@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { Accueil } from './accueil/accueil';
 import { Imports } from './administration/imports/imports';
 import { JournalAudit } from './administration/journal-audit/journal-audit';
+import { Utilisateurs } from './administration/utilisateurs/utilisateurs';
+import { Activation } from './activation/activation';
 import { FichePrestataire } from './administration/prestataires/fiche-prestataire/fiche-prestataire';
 import { Prestataires } from './administration/prestataires/prestataires';
 import { Connexion } from './connexion/connexion';
@@ -50,6 +52,15 @@ export const routes: Routes = [
     canActivate: [roleGuard(PAGES_RESERVEES.prestataires)],
     title: 'Intervenant – Illico',
   },
+  // US-07 : gestion des comptes par l'administrateur
+  {
+    path: 'administration/utilisateurs',
+    component: Utilisateurs,
+    canActivate: [roleGuard(PAGES_RESERVEES.utilisateurs)],
+    title: 'Utilisateurs – Illico',
+  },
+  // US-07 : activation d'un compte depuis son lien, sans session
+  { path: 'activation', component: Activation, title: 'Activation de votre compte – Illico' },
   // US-04 : journal d'audit des consultations et modifications
   {
     path: 'administration/journal-audit',

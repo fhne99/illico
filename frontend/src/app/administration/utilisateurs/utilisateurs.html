@@ -1,0 +1,282 @@
+<div class="page">
+  <div class="page-entete">
+    <div>
+      <p class="surtitre">Espace administrateur</p>
+      <h1>Utilisateurs</h1>
+      <p class="page-entete__sous-titre">
+        Les comptes des agents et des techniciens. Chacun active le sien avec le lien qu’il reçoit
+        par mail ; les locataires, eux, activent leur compte avec leur code personnel.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="bouton-principal"
+      [attr.aria-expanded]="panneau().mode === 'creation'"
+      aria-controls="panneau-compte"
+      (click)="panneau().mode === 'creation' ? fermer() : ouvrirCreation()"
+    >
+      {{ panneau().mode === 'creation' ? 'Fermer le formulaire' : 'Créer un compte' }}
+    </button>
+  </div>
+
+  <!-- Toujours présente : une zone d'annonce doit exister avant que son contenu change (RGAA 7.5) -->
+  <p class="message-succes utilisateurs__annonce" role="status">{{ annonce() }}</p>
+
+  <div id="panneau-compte">
+    @switch (panneau().mode) {
+      @case ('creation') {
+        <section class="carte utilisateurs__panneau" aria-labelledby="titre-panneau">
+          <h2 #titrePanneau id="titre-panneau" tabindex="-1">Nouveau compte</h2>
+          <ng-container *ngTemplateOutlet="formulaireCompte" />
+        </section>
+      }
+      @case ('modification') {
+        <section class="carte utilisateurs__panneau" aria-labelledby="titre-panneau">
+          <h2 #titrePanneau id="titre-panneau" tabindex="-1">
+            Modifier le compte de {{ formulaire.controls.identifiant.value }}
+          </h2>
+          <ng-container *ngTemplateOutlet="formulaireCompte" />
+        </section>
+      }
+      @case ('desactivation') {
+        @if (panneau(); as p) {
+          @if (p.mode === 'desactivation') {
+            <section class="carte utilisateurs__panneau" aria-labelledby="titre-panneau">
+              <h2 #titrePanneau id="titre-panneau" tabindex="-1">
+                Désactiver le compte de {{ p.compte.identifiant }} ?
+              </h2>
+              <p>
+                Son titulaire ne pourra plus se connecter, et sa session éventuellement ouverte sera
+                fermée immédiatement. L’historique de ses actions est conservé.
+              </p>
+              @if (erreurPanneau(); as message) {
+                <div class="message-erreur" role="alert">{{ message }}</div>
+              }
+              <div class="utilisateurs__boutons">
+                <button
+                  type="button"
+                  class="bouton-principal bouton-danger"
+                  [disabled]="envoiEnCours()"
+                  (click)="confirmerDesactivation(p.compte)"
+                >
+                  Désactiver le compte
+                </button>
+                <button type="button" class="bouton-secondaire" (click)="fermer()">Annuler</button>
+              </div>
+            </section>
+          }
+        }
+      }
+    }
+  </div>
+
+  <ng-template #formulaireCompte>
+    @if (erreurPanneau(); as message) {
+      <div class="message-erreur" role="alert">{{ message }}</div>
+    }
+    <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+      @if (panneau().mode === 'creation') {
+        <div class="champ">
+          <label for="compte-identifiant">Adresse électronique professionnelle</label>
+          <p id="compte-identifiant-aide" class="champ__aide">
+            Elle sert d’identifiant, et le lien d’activation y est envoyé.
+          </p>
+          <input
+            id="compte-identifiant"
+            type="email"
+            autocomplete="off"
+            spellcheck="false"
+            formControlName="identifiant"
+            [attr.aria-invalid]="champInvalide('identifiant') || null"
+            [attr.aria-describedby]="
+              champInvalide('identifiant')
+                ? 'compte-identifiant-aide compte-identifiant-erreur'
+                : 'compte-identifiant-aide'
+            "
+          />
+          @if (champInvalide('identifiant')) {
+            <p id="compte-identifiant-erreur" class="champ__erreur">
+              Saisissez une adresse électronique, par exemple prenom.nom&#64;logis-estuaire.fr.
+            </p>
+          }
+        </div>
+      }
+      <div class="champ">
+        <label for="compte-role">Rôle</label>
+        <select
+          id="compte-role"
+          formControlName="role"
+          [attr.aria-invalid]="champInvalide('role') || null"
+          [attr.aria-describedby]="champInvalide('role') ? 'compte-role-erreur' : null"
+        >
+          <option value="" disabled>Choisir un rôle</option>
+          @for (role of roles; track role.code) {
+            <option [value]="role.code">{{ role.libelle }}</option>
+          }
+        </select>
+        @if (champInvalide('role')) {
+          <p id="compte-role-erreur" class="champ__erreur">Choisissez un rôle.</p>
+        }
+        @if (roleChoisi() === 'TECHNICIEN') {
+          <p class="champ__aide">
+            Le technicien doit déjà figurer dans la fiche de son entreprise (écran Prestataires).
+          </p>
+        }
+      </div>
+      @if (roleChoisi() === 'RESPONSABLE_RESIDENCE') {
+        <div class="champ">
+          <label for="compte-residence">Code de la résidence</label>
+          <p id="compte-residence-aide" class="champ__aide">
+            Le code du logiciel de gestion locative, par exemple CLF pour Le Clos Fleuri.
+          </p>
+          <input
+            id="compte-residence"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="20"
+            formControlName="codeResidence"
+            [attr.aria-invalid]="champInvalide('codeResidence') || null"
+            [attr.aria-describedby]="
+              champInvalide('codeResidence')
+                ? 'compte-residence-aide compte-residence-erreur'
+                : 'compte-residence-aide'
+            "
+          />
+          @if (champInvalide('codeResidence')) {
+            <p id="compte-residence-erreur" class="champ__erreur">
+              Un responsable de résidence doit être rattaché à sa résidence.
+            </p>
+          }
+        </div>
+      }
+      <div class="utilisateurs__boutons">
+        <button type="submit" class="bouton-principal" [disabled]="envoiEnCours()">
+          {{ panneau().mode === 'creation' ? 'Créer et envoyer le lien' : 'Enregistrer' }}
+        </button>
+        <button type="button" class="bouton-secondaire" (click)="fermer()">Annuler</button>
+      </div>
+    </form>
+  </ng-template>
+
+  @if (aSignaler().length > 0) {
+    <div class="message-info utilisateurs__signalement">
+      <p>
+        <strong
+          >{{ aSignaler().length }}
+          {{
+            aSignaler().length === 1
+              ? 'compte n’a servi à aucune connexion'
+              : 'comptes n’ont servi à aucune connexion'
+          }}
+          depuis 90 jours ou plus.</strong
+        >
+        Vérifiez auprès des services s’ils doivent rester ouverts.
+      </p>
+      <label class="utilisateurs__filtre">
+        <input
+          type="checkbox"
+          [checked]="seulementASignaler()"
+          (change)="seulementASignaler.set(!seulementASignaler())"
+        />
+        N’afficher que ces comptes
+      </label>
+    </div>
+  }
+
+  <section class="carte utilisateurs__liste" aria-labelledby="titre-comptes">
+    <h2 id="titre-comptes" class="utilisateurs__titre">Comptes</h2>
+    @if (erreurChargement(); as message) {
+      <div class="message-erreur utilisateurs__marge" role="alert">{{ message }}</div>
+    } @else if (comptes()) {
+      <div
+        class="utilisateurs__defilement"
+        tabindex="0"
+        role="region"
+        aria-labelledby="titre-comptes"
+      >
+        <table class="tableau">
+          <caption class="visuellement-cache">
+            Comptes, ceux à vérifier en premier
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Compte</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Dernière connexion</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (compte of affiches(); track compte.id) {
+              <tr>
+                <th scope="row">
+                  <span class="utilisateurs__identifiant">{{ compte.identifiant }}</span>
+                  <span class="texte-secondaire utilisateurs__role">
+                    {{ compte.roleLibelle
+                    }}{{ compte.codeResidence ? ' · résidence ' + compte.codeResidence : '' }}
+                  </span>
+                </th>
+                <td>
+                  <span [class]="'pastille pastille--COMPTE_' + compte.statut">{{
+                    libellesStatut[compte.statut]
+                  }}</span>
+                </td>
+                <td>
+                  <span class="utilisateurs__connexion">{{ derniereConnexion(compte) }}</span>
+                  @if (compte.aSignaler) {
+                    <span class="pastille pastille--A_VERIFIER"
+                      >Inactif depuis {{ compte.joursSansConnexion }} jours</span
+                    >
+                  }
+                </td>
+                <td>
+                  @if (estMoi(compte)) {
+                    <span class="texte-secondaire">Votre compte</span>
+                  } @else if (compte.statut !== 'DESACTIVE') {
+                    <div class="utilisateurs__actions">
+                      <button
+                        type="button"
+                        class="bouton-discret"
+                        aria-controls="panneau-compte"
+                        (click)="ouvrirModification(compte)"
+                      >
+                        Modifier
+                        <span class="visuellement-cache"
+                          >le compte de {{ compte.identifiant }}</span
+                        >
+                      </button>
+                      @if (compte.statut === 'EN_ATTENTE_ACTIVATION') {
+                        <button type="button" class="bouton-discret" (click)="renvoyerLien(compte)">
+                          Renvoyer le lien
+                          <span class="visuellement-cache">à {{ compte.identifiant }}</span>
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        class="bouton-discret"
+                        aria-controls="panneau-compte"
+                        (click)="ouvrirDesactivation(compte)"
+                      >
+                        Désactiver
+                        <span class="visuellement-cache"
+                          >le compte de {{ compte.identifiant }}</span
+                        >
+                      </button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="texte-secondaire">Aucun compte.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="utilisateurs__vide">Chargement des comptes…</p>
+    }
+  </section>
+</div>

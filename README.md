@@ -24,7 +24,7 @@ Prérequis : Docker et Docker Compose.
 docker compose --profile application up -d --build
 ```
 
-L'application est sur http://localhost:8000. Les comptes de démonstration s'affichent dans les journaux de l'API : `demo@illico.local` (gestionnaire), `admin@illico.local` (administrateur : imports et prestataires) et `responsable@illico.local` (responsable du Clos Fleuri, qui ne voit que sa résidence).
+L'application est sur http://localhost:8000. Les comptes de démonstration s'affichent dans les journaux de l'API : `demo@illico.local` (gestionnaire), `admin@illico.local` (administrateur : imports et prestataires) et `responsable@illico.local` (responsable du Clos Fleuri, qui ne voit que sa résidence). Un compte créé depuis l'écran Utilisateurs reçoit son lien d'activation dans Mailpit, sur http://localhost:8025.
 
 ```bash
 docker compose logs api | grep -B2 -A6 "@illico.local"                  # Linux, macOS

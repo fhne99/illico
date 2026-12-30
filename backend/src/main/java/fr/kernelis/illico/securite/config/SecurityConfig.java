@@ -1,5 +1,6 @@
 package fr.kernelis.illico.securite.config;
 
+import fr.kernelis.illico.securite.application.ControleDesSessions;
 import java.time.Clock;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +13,7 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -32,17 +34,22 @@ public class SecurityConfig {
     private static final int ARGON2_ITERATIONS = 2;
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository depotContexte) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository depotContexte,
+                                           ControleDesSessions controleDesSessions) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/connexion", "/api/auth/second-facteur").permitAll()
+                // US-07 : l'activation se fait avant toute connexion ; le jeton du lien en tient lieu
+                .requestMatchers(HttpMethod.POST, "/api/activation", "/api/activation/invitation").permitAll()
                 // La page d'erreur doit rester accessible, sinon une erreur 400 deviendrait une 401
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())
             // La session connectée est conservée côté serveur ; le navigateur ne reçoit qu'un cookie de session
             .securityContext(contexte -> contexte.securityContextRepository(depotContexte))
+            // US-07 : une session dont le compte a été désactivé, ou a changé de rôle, est fermée
+            .addFilterBefore(new SessionDUnCompteFermeFilter(controleDesSessions), AuthorizationFilter.class)
             // Jeton CSRF dans un cookie lisible par Angular, qui le renvoie dans l'en-tête X-XSRF-TOKEN
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())

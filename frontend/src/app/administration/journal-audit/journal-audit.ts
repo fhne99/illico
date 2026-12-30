@@ -11,8 +11,8 @@ const FORMAT_DATE = new Intl.DateTimeFormat('fr-FR', {
 });
 
 /**
- * US-04 : l'administrateur consulte le journal d'audit (qui a consulté ou modifié quelle demande, et quand),
- * filtré par période, auteur ou numéro de demande. Lecture seule : l'écran n'offre aucune modification,
+ * US-04 : l'administrateur consulte le journal d'audit (qui a consulté ou modifié quelle demande
+ * ou quel compte, et quand), filtré par période, auteur ou objet. Lecture seule : l'écran n'offre aucune modification,
  * et l'API n'en accepte aucune.
  */
 @Component({
@@ -28,7 +28,7 @@ export class JournalAudit {
     du: new FormControl('', { nonNullable: true }),
     au: new FormControl('', { nonNullable: true }),
     auteur: new FormControl('', { nonNullable: true }),
-    demande: new FormControl('', { nonNullable: true }),
+    objet: new FormControl('', { nonNullable: true }),
   });
 
   protected readonly resultat = signal<PageJournalAudit | null>(null);
@@ -86,7 +86,8 @@ export class JournalAudit {
   }
 
   protected objet(type: string, reference: string): string {
-    return type === 'DEMANDE' ? `Demande ${reference}` : `${type} ${reference}`;
+    const libelles: Record<string, string> = { DEMANDE: 'Demande', COMPTE: 'Compte' };
+    return `${libelles[type] ?? type} ${reference}`;
   }
 
   private charger(page: number): void {

@@ -30,8 +30,8 @@ public class JournalAuditController {
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate du,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate au,
         @RequestParam(required = false) String auteur,
-        @RequestParam(required = false) String demande,
+        @RequestParam(required = false) String objet,
         @RequestParam(defaultValue = "0") int page) {
-        return consultation.rechercher(du, au, auteur, demande, page);
+        return consultation.rechercher(du, au, auteur, objet, page);
     }
 }

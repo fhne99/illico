@@ -102,6 +102,15 @@ describe('Pages réservées selon le rôle (US-02)', () => {
     expect(avecJournal).toEqual(['ADMINISTRATEUR']);
   });
 
+  it('réserve la gestion des utilisateurs à l’administrateur (US-07)', () => {
+    const avecUtilisateurs = TOUS_LES_ROLES.filter((role) =>
+      NAVIGATION.some(
+        (entree) => entree.lien === '/administration/utilisateurs' && aLeRole(role, entree.roles),
+      ),
+    );
+    expect(avecUtilisateurs).toEqual(['ADMINISTRATEUR']);
+  });
+
   it('ouvre la fiche d’une demande au gestionnaire et au responsable de résidence (US-03)', () => {
     expect(TOUS_LES_ROLES.filter((role) => aLeRole(role, PAGES_RESERVEES.ficheDemande))).toEqual([
       'GESTIONNAIRE',

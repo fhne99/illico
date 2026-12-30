@@ -5,7 +5,7 @@ import fr.kernelis.illico.securite.domain.Totp;
 import fr.kernelis.illico.securite.domain.Utilisateur;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** Fabrique de comptes pour les tests, en attendant le parcours d'activation d'US-07. */
+/** Fabrique de comptes déjà actifs, pour les tests qui n'ont pas à passer par le parcours d'activation (US-07). */
 public final class FabriqueDeComptes {
 
     public static final String MOT_DE_PASSE = "un mot de passe long et memorable";

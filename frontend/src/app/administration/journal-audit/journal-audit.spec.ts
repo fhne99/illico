@@ -109,14 +109,14 @@ describe('Journal d’audit (US-04)', () => {
   it('passe d’une page à l’autre en gardant les critères de la recherche', async () => {
     fixture.detectChanges();
     await repondre('/api/audit?page=0', page([CONSULTATION]));
-    await saisir('filtre-demande', '2027-000142');
+    await saisir('filtre-objet', '2027-000142');
     cliquer('Rechercher');
-    await repondre('/api/audit?page=0&demande=2027-000142', page([CONSULTATION], 0, 3));
+    await repondre('/api/audit?page=0&objet=2027-000142', page([CONSULTATION], 0, 3));
     expect(ecran().textContent).toContain('Page 1 sur 3');
 
     cliquer('Page suivante');
 
-    await repondre('/api/audit?page=1&demande=2027-000142', page([CONSULTATION], 1, 3));
+    await repondre('/api/audit?page=1&objet=2027-000142', page([CONSULTATION], 1, 3));
     expect(ecran().textContent).toContain('Page 2 sur 3');
   });
 

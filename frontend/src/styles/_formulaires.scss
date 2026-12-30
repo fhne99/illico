@@ -204,6 +204,17 @@ button:focus-visible,
   font-weight: 500;
 }
 
+// Information neutre : ni une erreur, ni un succès (US-07 : session fermée, compte à vérifier)
+.message-info {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #bcd3ef;
+  border-radius: var(--illico-rayon-champ);
+  background: var(--illico-bleu-pale);
+  color: #123d6b;
+  font-weight: 500;
+}
+
 // Action définitive : le rouge s'ajoute au libellé explicite, il ne le remplace pas
 .bouton-danger {
   background: var(--illico-retard);

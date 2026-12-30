@@ -102,7 +102,7 @@ class JournalAuditIntegrationTest {
         assertThat(gestionnaire.postJson("/api/demandes/" + numero + "/qualification",
             "{\"categorie\":\"PLOMBERIE\",\"urgence\":\"URGENTE\"}").statusCode()).isEqualTo(200);
 
-        HttpResponse<String> journal = administrateur.get("/api/audit?demande=" + numero);
+        HttpResponse<String> journal = administrateur.get("/api/audit?objet=" + numero);
 
         assertThat(journal.statusCode()).isEqualTo(200);
         assertThat(journal.body()).contains("\"nombreDEntrees\":3");
@@ -127,7 +127,7 @@ class JournalAuditIntegrationTest {
         // Une demande nouvelle ne peut pas être clôturée : le domaine refuse, rien n'a changé
         assertThat(gestionnaire.postJson("/api/demandes/" + numero + "/cloture", "{}").statusCode()).isEqualTo(409);
 
-        assertThat(actions(administrateur.get("/api/audit?demande=" + numero).body()))
+        assertThat(actions(administrateur.get("/api/audit?objet=" + numero).body()))
             .containsExactly("SAISIE_DEMANDE");
     }
 
@@ -137,11 +137,11 @@ class JournalAuditIntegrationTest {
         NavigateurSimule autre = connecter("paul.martin@logis-estuaire.fr", Role.GESTIONNAIRE);
         autre.get("/api/demandes/" + numero);
 
-        assertThat(actions(administrateur.get("/api/audit?demande=" + numero + "&auteur=PAUL").body()))
+        assertThat(actions(administrateur.get("/api/audit?objet=" + numero + "&auteur=PAUL").body()))
             .containsExactly("CONSULTATION_DEMANDE");
-        assertThat(administrateur.get("/api/audit?demande=" + numero + "&au=2020-12-31").body())
+        assertThat(administrateur.get("/api/audit?objet=" + numero + "&au=2020-12-31").body())
             .contains("\"nombreDEntrees\":0");
-        assertThat(administrateur.get("/api/audit?demande=" + numero + "&du=2020-01-01").body())
+        assertThat(administrateur.get("/api/audit?objet=" + numero + "&du=2020-01-01").body())
             .contains("\"nombreDEntrees\":2");
     }
 
@@ -165,7 +165,7 @@ class JournalAuditIntegrationTest {
         assertThatThrownBy(() -> base.execute("TRUNCATE entree_audit"))
             .isInstanceOf(DataAccessException.class)
             .hasMessageContaining("ne peut pas être vidé");
-        assertThat(actions(administrateur.get("/api/audit?demande=" + numero).body()))
+        assertThat(actions(administrateur.get("/api/audit?objet=" + numero).body()))
             .containsExactly("SAISIE_DEMANDE");
     }
 

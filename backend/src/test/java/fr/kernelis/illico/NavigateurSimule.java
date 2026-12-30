@@ -44,6 +44,16 @@ public class NavigateurSimule {
             .POST(HttpRequest.BodyPublishers.ofString(corpsJson)));
     }
 
+    public HttpResponse<String> putJson(String chemin, String corpsJson) throws Exception {
+        if (!cookies.containsKey("XSRF-TOKEN")) {
+            get("/api/auth/csrf");
+        }
+        return envoyer(requete(chemin)
+            .header("Content-Type", "application/json")
+            .header("X-XSRF-TOKEN", cookies.get("XSRF-TOKEN"))
+            .PUT(HttpRequest.BodyPublishers.ofString(corpsJson)));
+    }
+
     public String cookie(String nom) {
         return cookies.get(nom);
     }
