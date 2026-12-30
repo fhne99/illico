@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { Accueil } from './accueil/accueil';
 import { Imports } from './administration/imports/imports';
+import { FichePrestataire } from './administration/prestataires/fiche-prestataire/fiche-prestataire';
+import { Prestataires } from './administration/prestataires/prestataires';
 import { Connexion } from './connexion/connexion';
 import { FicheDemande } from './demandes/fiche-demande/fiche-demande';
 import { SaisieDemande } from './demandes/saisie-demande/saisie-demande';
@@ -33,6 +35,19 @@ export const routes: Routes = [
     component: Imports,
     canActivate: [roleGuard(PAGES_RESERVEES.imports)],
     title: 'Imports du patrimoine – Illico',
+  },
+  // US-08 : régie et entreprises prestataires
+  {
+    path: 'administration/prestataires',
+    component: Prestataires,
+    canActivate: [roleGuard(PAGES_RESERVEES.prestataires)],
+    title: 'Régie et prestataires – Illico',
+  },
+  {
+    path: 'administration/prestataires/:id',
+    component: FichePrestataire,
+    canActivate: [roleGuard(PAGES_RESERVEES.prestataires)],
+    title: 'Intervenant – Illico',
   },
   { path: '**', redirectTo: '' },
 ];

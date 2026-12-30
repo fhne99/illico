@@ -9,7 +9,7 @@
     </div>
   </div>
 
-  @if (peutSaisir() || peutConsulter() || peutImporter()) {
+  @if (peutSaisir() || peutConsulter() || peutImporter() || peutGererPrestataires()) {
     <div class="raccourcis">
       @if (peutSaisir()) {
         <section class="carte raccourci" aria-labelledby="titre-saisir">
@@ -27,6 +27,18 @@
             Suivez l’import nocturne des logements et des locataires, et lancez-le si besoin.
           </p>
           <a class="bouton-principal" routerLink="/administration/imports">Voir les imports</a>
+        </section>
+      }
+      @if (peutGererPrestataires()) {
+        <section class="carte raccourci" aria-labelledby="titre-prestataires">
+          <h2 id="titre-prestataires">Régie et prestataires</h2>
+          <p class="texte-secondaire">
+            Enregistrez les entreprises sous contrat, leurs corps de métier, leurs délais et leurs
+            techniciens.
+          </p>
+          <a class="bouton-principal" routerLink="/administration/prestataires"
+            >Gérer les prestataires</a
+          >
         </section>
       }
       @if (peutConsulter()) {

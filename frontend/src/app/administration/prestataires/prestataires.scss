@@ -1,0 +1,68 @@
+.prestataires__ajout {
+  margin-bottom: 1.5rem;
+
+  h2 {
+    margin: 0 0 1rem;
+  }
+}
+
+.prestataires__liste {
+  padding: 0;
+  overflow: hidden;
+}
+
+.prestataires__titre {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--illico-bordure);
+}
+
+.prestataires__marge {
+  margin: 1rem 1.5rem;
+}
+
+.prestataires__defilement {
+  overflow-x: auto;
+}
+
+.prestataires__nom {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+
+.tableau {
+  width: 100%;
+  min-width: 54rem;
+  border-collapse: collapse;
+  text-align: left;
+
+  th,
+  td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: middle;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 1.5rem;
+  }
+
+  thead th {
+    background: var(--illico-entete-tableau);
+    color: #40506a;
+    font-weight: 600;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .nombre {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,93 @@
+<div class="page">
+  <div class="page-entete">
+    <div>
+      <p class="surtitre">Espace administrateur</p>
+      <h1>Régie et prestataires</h1>
+      <p class="page-entete__sous-titre">
+        Les intervenants qui peuvent recevoir des interventions : la régie du bailleur et les
+        entreprises sous contrat.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="bouton-principal"
+      [attr.aria-expanded]="ajoutOuvert()"
+      aria-controls="ajout-entreprise"
+      (click)="ajoutOuvert.set(!ajoutOuvert())"
+    >
+      {{ ajoutOuvert() ? 'Fermer le formulaire' : 'Ajouter une entreprise' }}
+    </button>
+  </div>
+
+  <div id="ajout-entreprise">
+    @if (ajoutOuvert()) {
+      <section class="carte prestataires__ajout" aria-labelledby="titre-ajout">
+        <h2 id="titre-ajout">Nouvelle entreprise prestataire</h2>
+        @if (erreurAjout(); as message) {
+          <div class="message-erreur" role="alert">{{ message }}</div>
+        }
+        <app-formulaire-intervenant
+          prefixe="nouvelle"
+          libelleBouton="Enregistrer l’entreprise"
+          (envoye)="enregistrer($event)"
+        />
+      </section>
+    }
+  </div>
+
+  <section class="carte prestataires__liste" aria-labelledby="titre-intervenants">
+    <h2 id="titre-intervenants" class="prestataires__titre">Intervenants</h2>
+    @if (erreurChargement(); as message) {
+      <div class="message-erreur prestataires__marge" role="alert">{{ message }}</div>
+    } @else if (intervenants(); as liste) {
+      <div class="prestataires__defilement">
+        <table class="tableau">
+          <caption class="visuellement-cache">
+            La régie, puis les entreprises prestataires
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Nom</th>
+              <th scope="col">Type</th>
+              <th scope="col">Corps de métier</th>
+              <th scope="col">Délais (immédiate, urgente, normale)</th>
+              <th scope="col" class="nombre">Techniciens</th>
+              <th scope="col">Contrat</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (intervenant of liste; track intervenant.id) {
+              <tr>
+                <th scope="row">
+                  <a
+                    class="prestataires__nom"
+                    [routerLink]="['/administration/prestataires', intervenant.id]"
+                    >{{ intervenant.nom }}</a
+                  >
+                </th>
+                <td>
+                  <span [class]="'pastille pastille--' + intervenant.type">{{
+                    libellesType[intervenant.type]
+                  }}</span>
+                </td>
+                <td>{{ metiers(intervenant) }}</td>
+                <td class="texte-secondaire">{{ delais(intervenant.delais) }}</td>
+                <td class="nombre">{{ intervenant.techniciens.length }}</td>
+                <td>
+                  <span
+                    [class]="
+                      'pastille ' + (intervenant.actif ? 'pastille--ACTIF' : 'pastille--INACTIF')
+                    "
+                    >{{ intervenant.actif ? 'En cours' : 'Terminé' }}</span
+                  >
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="prestataires__marge" role="status">Chargement des intervenants…</p>
+    }
+  </section>
+</div>

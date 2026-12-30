@@ -1,0 +1,94 @@
+<form [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
+  <p class="champ__aide formulaire__aide">Tous les champs sont obligatoires.</p>
+
+  <div class="champ">
+    <label [for]="prefixe() + '-nom'">Nom de l’entreprise</label>
+    <input
+      [id]="prefixe() + '-nom'"
+      type="text"
+      formControlName="nom"
+      maxlength="120"
+      [attr.aria-invalid]="invalide('nom') || null"
+      [attr.aria-describedby]="invalide('nom') ? prefixe() + '-nom-erreur' : null"
+    />
+    @if (invalide('nom')) {
+      <p [id]="prefixe() + '-nom-erreur'" class="champ__erreur">
+        Saisissez le nom de l’entreprise.
+      </p>
+    }
+  </div>
+
+  <fieldset
+    class="groupe"
+    [attr.aria-describedby]="erreurCorps() ? prefixe() + '-corps-erreur' : null"
+  >
+    <legend>Corps de métier exercés</legend>
+    @if (erreurCorps()) {
+      <p [id]="prefixe() + '-corps-erreur'" class="champ__erreur">
+        Choisissez au moins un corps de métier.
+      </p>
+    }
+    <div class="formulaire__metiers">
+      @for (metier of metiers; track metier.valeur) {
+        <div class="groupe__option">
+          <input
+            type="checkbox"
+            [id]="prefixe() + '-metier-' + metier.valeur"
+            [checked]="choisis().has(metier.valeur)"
+            (change)="basculer(metier.valeur, $any($event.target).checked)"
+          />
+          <label [for]="prefixe() + '-metier-' + metier.valeur">{{ metier.libelle }}</label>
+        </div>
+      }
+    </div>
+  </fieldset>
+
+  @if (avecDelais()) {
+    <fieldset class="groupe">
+      <legend>Délais d’intervention du contrat</legend>
+      <p class="champ__aide formulaire__aide">
+        Le délai maximal entre la demande et l’intervention, pour chaque niveau d’urgence.
+      </p>
+      <div class="formulaire__delais">
+        <div class="champ">
+          <label [for]="prefixe() + '-immediate'">Urgence immédiate, en heures</label>
+          <input
+            [id]="prefixe() + '-immediate'"
+            type="number"
+            min="1"
+            inputmode="numeric"
+            formControlName="heuresImmediate"
+            [attr.aria-invalid]="invalide('heuresImmediate') || null"
+          />
+        </div>
+        <div class="champ">
+          <label [for]="prefixe() + '-urgente'">Urgence urgente, en heures</label>
+          <input
+            [id]="prefixe() + '-urgente'"
+            type="number"
+            min="1"
+            inputmode="numeric"
+            formControlName="heuresUrgente"
+            [attr.aria-invalid]="invalide('heuresUrgente') || null"
+          />
+        </div>
+        <div class="champ">
+          <label [for]="prefixe() + '-normale'">Demande normale, en jours</label>
+          <input
+            [id]="prefixe() + '-normale'"
+            type="number"
+            min="1"
+            inputmode="numeric"
+            formControlName="joursNormale"
+            [attr.aria-invalid]="invalide('joursNormale') || null"
+          />
+        </div>
+      </div>
+      @if (invalide('heuresImmediate') || invalide('heuresUrgente') || invalide('joursNormale')) {
+        <p class="champ__erreur">Chaque délai est un nombre entier, d’au moins 1.</p>
+      }
+    </fieldset>
+  }
+
+  <button type="submit" class="bouton-principal">{{ libelleBouton() }}</button>
+</form>

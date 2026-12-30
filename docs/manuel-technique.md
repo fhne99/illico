@@ -124,6 +124,7 @@ Cinq rôles existent (`securite/domain/Role`) : locataire, gestionnaire, respons
 | Qualifier, ajouter une intervention, planifier, clôturer | Oui | Non | Non |
 | Démarrer, terminer l'intervention courante, signaler l'absence | Oui | Oui | Non |
 | Consulter les imports du patrimoine, lancer un import (US-06) | Non | Non | Administrateur seulement |
+| Gérer la régie et les prestataires, leurs techniciens, mettre fin à un contrat (US-08) | Non | Non | Administrateur seulement |
 
 Cette matrice est vérifiée règle par règle par `MatriceAutorisationsTest`, pour chaque rôle. Un dernier test échoue si une route des demandes est ajoutée sans règle : toute nouvelle route doit entrer dans la matrice, ici et dans le test. Les rôles encore sans écran (locataire, responsable de résidence, administrateur) recevront leurs droits avec leurs user stories ; le cloisonnement par résidence et par entreprise vient avec US-03.
 

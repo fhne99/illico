@@ -13,6 +13,12 @@ const ecrans: { nom: string; chemin: string; role: string | null }[] = [
   { nom: 'saisie d’une demande', chemin: '/demandes/nouvelle', role: 'GESTIONNAIRE' }, // US-11
   { nom: 'fiche d’une demande', chemin: '/demandes/2027-000142', role: 'GESTIONNAIRE' }, // US-22
   { nom: 'imports du patrimoine', chemin: '/administration/imports', role: 'ADMINISTRATEUR' }, // US-06
+  { nom: 'régie et prestataires', chemin: '/administration/prestataires', role: 'ADMINISTRATEUR' }, // US-08
+  {
+    nom: 'fiche d’un prestataire',
+    chemin: '/administration/prestataires/platrerie',
+    role: 'ADMINISTRATEUR',
+  }, // US-08
 ];
 
 /**
@@ -89,7 +95,30 @@ const RAPPORTS_D_IMPORT = [
   },
 ];
 
+/** Un prestataire avec un technicien : le contrat, les techniciens et la fin du contrat sont contrôlés. */
+const PLATRERIE = {
+  id: 'platrerie',
+  nom: 'Plâtrerie Morel',
+  type: 'PRESTATAIRE',
+  actif: true,
+  corpsDeMetier: ['PEINTRE', 'PLAQUISTE'],
+  delais: { heuresImmediate: 4, heuresUrgente: 48, joursNormale: 20 },
+  techniciens: [
+    { id: 't1', nom: 'Morel', prenom: 'Julien', identifiant: 'julien.morel@platrerie-morel.fr' },
+  ],
+};
+const REGIE = {
+  ...PLATRERIE,
+  id: 'regie',
+  nom: 'Régie de Logis de l’Estuaire',
+  type: 'REGIE',
+  delais: null,
+  corpsDeMetier: ['PLOMBIER'],
+};
+
 async function simulerUnUtilisateurConnecte(page: Page, role = 'GESTIONNAIRE'): Promise<void> {
+  await page.route('**/api/intervenants', (route) => route.fulfill({ json: [REGIE, PLATRERIE] }));
+  await page.route('**/api/intervenants/platrerie', (route) => route.fulfill({ json: PLATRERIE }));
   await page.route('**/api/imports', (route) => route.fulfill({ json: RAPPORTS_D_IMPORT }));
   await page.route('**/api/demandes/2027-000142', (route) =>
     route.fulfill({ json: DEMANDE_DU_PLAFOND }),

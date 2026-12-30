@@ -55,7 +55,8 @@ Le vocabulaire est fixé par le [langage omniprésent](architecture/modelisation
 | Connexion en deux étapes (mot de passe, puis code à usage unique), verrouillage après plusieurs échecs, journal de sécurité | US-01 | Terminée |
 | Contrôle de santé et suivi des erreurs | US-32 | Terminée |
 | Rôles et permissions : chaque rôle n'accède qu'aux fonctions de son métier | US-02 | Terminée |
-| Import nocturne des logements et des locataires, avec rapport et alerte | US-06 | Développée |
+| Import nocturne des logements et des locataires, avec rapport et alerte | US-06 | Terminée |
+| Régie et entreprises prestataires : corps de métier, délais contractuels, techniciens, fin de contrat | US-08 | Développée |
 | Saisie d'une demande pour le compte d'un locataire | US-11 | Développée |
 | Fiche d'une demande : qualification, interventions en chaîne, planification, démarrage, fin, clôture | US-20, US-22, US-23 (en partie) | Développée |
 

@@ -151,11 +151,12 @@ Ces termes apparaissent dans plusieurs contextes, avec un sens et un modèle dif
 
 | Terme | Définition | Dans le code |
 | --- | --- | --- |
-| Intervenant | Celui qui réalise une intervention : la régie ou une entreprise prestataire | `Intervenant` (à venir, US-08) |
-| Régie | Techniciens salariés du bailleur | À venir (US-08) |
-| Prestataire | Entreprise extérieure sous contrat avec le bailleur | À venir (US-08) |
-| Contrat | Engagement d'un prestataire : corps de métier couverts, délais contractuels | À venir (US-08) |
-| Technicien | Personne de la régie ou d'un prestataire qui se rend sur place | À venir (US-08) |
+| Intervenant | Celui qui réalise une intervention : la régie ou une entreprise prestataire | `Intervenant`, `TypeIntervenant` |
+| Régie | Techniciens salariés du bailleur ; une seule, créée d'office, jamais désactivée ; elle suit les délais du bailleur | `TypeIntervenant.REGIE` |
+| Prestataire | Entreprise extérieure sous contrat avec le bailleur | `TypeIntervenant.PRESTATAIRE` |
+| Contrat | Engagement d'un prestataire : corps de métier couverts, délais contractuels par niveau d'urgence. Sa fin désactive l'entreprise et les comptes de ses techniciens | `DelaisContractuels`, `desactiver()`, `IntervenantDesactive` |
+| Technicien | Personne de la régie ou d'un prestataire qui se rend sur place ; rattachée à un seul intervenant, identifiée par son adresse professionnelle | `Technicien` |
+| Corps de métier | Spécialité exercée par un intervenant ; même liste de codes que dans Traitement des demandes, mais propre au contexte | `CorpsDeMetier` (prestataires) |
 
 ### Notifications
 
@@ -330,7 +331,7 @@ Chaque pattern répond à un problème concret du domaine ; aucun n'est ajouté 
 | --- | --- | --- | --- | --- |
 | State | Comportement | Une demande n'accepte pas les mêmes actions selon son statut : on ne clôture pas une demande nouvelle, on ne qualifie pas une demande close. Des `if` sur le statut se répéteraient dans chaque méthode. | Chaque statut est un objet qui sait quelles transitions il autorise ; la demande délègue à son état courant. | `StatutDemande` et ses états : nouvelle, qualifiée, planifiée, en cours, terminée, close |
 | Strategy | Comportement | Le délai d'intervention dépend de l'urgence (24 h, 72 h, 30 jours, en jours calendaires ; le code applique encore 15 jours ouvrés jusqu'à US-24) et pourra changer selon le contrat d'entretien. | Une interface `RegleEcheance`, une implémentation par urgence, choisie par `CalculEcheance`. Ajouter une règle ne modifie pas le code existant (principe ouvert/fermé). | `domain/echeance` |
-| Observer | Comportement | Quand le statut d'une demande change, le locataire doit être prévenu, mais le domaine ne doit pas dépendre du mail. | La demande publie un événement du domaine (`StatutDemandeChange`) ; les contextes Notifications et Preuve d'intervention l'écoutent. Spring fournit le mécanisme de publication. | Publication : `StatutDemandeChange`, `EnregistrementDemande` ; écoute : à venir (US-15) |
+| Observer | Comportement | Quand le statut d'une demande change, le locataire doit être prévenu, mais le domaine ne doit pas dépendre du mail. | La demande publie un événement du domaine (`StatutDemandeChange`) ; les contextes Notifications et Preuve d'intervention l'écoutent. Spring fournit le mécanisme de publication. | Publication : `StatutDemandeChange`, `EnregistrementDemande` ; écoute à venir (US-15). Déjà complet entre Prestataires et Identité et accès : l'événement `IntervenantDesactive` est écouté par `DesactivationDesTechniciens`, qui désactive les comptes (US-08) |
 | Command | Comportement | Chaque action sur une demande (qualifier, planifier, clôturer…) répète les mêmes étapes : retrouver la demande, appliquer l'action à l'instant présent, enregistrer et publier les événements. | Chaque action est un objet `ActionSurDemande`, exécuté par une seule méthode qui porte les étapes communes. | `SuiviDemandeService.ActionSurDemande` |
 | Adapter | Structure | Le service de mail (SMTP, Mailpit en développement) et l'export CSV du logiciel de gestion locative ont leur propre interface technique. | L'application définit une interface dans son langage (`Notificateur`) ; un adaptateur l'implémente (ADR-0002). La couche anticorruption de l'import suit le même principe. | `DossierEchange` (export de gestion locative) et `AlerteImportParMail`, branchés sur les ports `ExportGestionLocative` et `AlerteImport` (US-06) ; à venir : `NotificateurMail` (US-15) |
 | Factory | Création | Une demande doit être valide dès sa création : canal cohérent, échéance calculée, statut initial. | Méthodes de fabrique nommées selon le langage métier, constructeur privé. Aussi appliqué à `Utilisateur.creer`. | `Demande.saisirEnLigne`, `Demande.saisirPourLeCompte` |
@@ -370,6 +371,6 @@ Le domaine est développé en TDD : les règles de l'agrégat se testent sans ba
 | Traitement des demandes | Agrégat `Demande` complet (saisie, qualification, interventions en chaîne, délais, clôture), API, écrans de saisie et de fiche | Saisie en ligne (US-10), doublons (US-21), affectation (US-23), rappels (US-25), suivi par le locataire (US-14) |
 | Identité et accès | Connexion forte, verrouillage, journal de sécurité (US-01) | Rôles (US-02), cloisonnement (US-03), journal d'audit (US-04), données personnelles (US-05), utilisateurs (US-07) |
 | Patrimoine | Résidences, logements, locataires ; import nocturne tout ou rien, couche anticorruption `TraducteurExportCsv`, rapports et écran Imports (US-06) | Recherche d'un locataire par nom ou adresse pour la saisie (US-11) |
-| Prestataires | — | Entreprises prestataires (US-08, Sprint 1) |
+| Prestataires | Agrégat `Intervenant` : régie et entreprises, corps de métier, délais contractuels, techniciens ; fin de contrat publiée à Identité et accès (US-08) | Intervenants proposés selon le corps de métier pour l'affectation (US-23) ; cloisonnement par entreprise (US-03) |
 | Notifications | — | Changements de statut (US-15), rappel la veille (US-16) |
 | Preuve d'intervention | — | Compte rendu, signature, rapport PDF (US-28, US-29, US-31) |

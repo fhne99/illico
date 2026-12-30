@@ -203,3 +203,12 @@ button:focus-visible,
   color: #1d5235;
   font-weight: 500;
 }
+
+// Action définitive : le rouge s'ajoute au libellé explicite, il ne le remplace pas
+.bouton-danger {
+  background: var(--illico-retard);
+
+  &:hover {
+    background: #7f1226;
+  }
+}
