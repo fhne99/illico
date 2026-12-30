@@ -88,6 +88,7 @@ Le code est rangé sous `fr.kernelis.illico`, un package par module métier (ADR
 | `securite` | Identité et accès | Connexion forte, verrouillage, journal de sécurité |
 | `demandes` | Traitement des demandes (cœur du domaine) | Saisie, qualification, interventions en chaîne, planification, clôture |
 | `exploitation` | Aucun : capacités techniques | Filtrage des données envoyées à Sentry |
+| `rgpd` | Aucun : orchestre Patrimoine, Traitement des demandes et Identité et accès (ADR-0010) | Export et effacement des données d'un locataire (US-05) ; aucun module ne dépend de lui |
 
 Chaque module se découpe en couches, et les dépendances ne vont que dans un sens : `api` → `application` → `domain`, et `application` → `infrastructure`.
 
@@ -128,6 +129,7 @@ Cinq rôles existent (`securite/domain/Role`) : locataire, gestionnaire, respons
 | Gérer la régie et les prestataires, leurs techniciens, mettre fin à un contrat (US-08) | Non | Non | Administrateur seulement |
 | Consulter le journal d'audit (US-04) | Non | Non | Administrateur seulement |
 | Créer, modifier, désactiver un compte, renvoyer un lien d'activation (US-07) | Non | Non | Administrateur seulement |
+| Rechercher un locataire, consulter sa fiche, exporter ou effacer ses données (US-05) | Non | Non | Administrateur seulement |
 
 **Le périmètre (US-03).** Au-delà du rôle, chaque compte ne voit que son périmètre, calculé à chaque requête par `CalculPerimetre` et transmis explicitement aux services des demandes :
 
@@ -157,6 +159,15 @@ La base protège elle-même le journal (migration V8) : un trigger refuse toute 
 - chaque création, modification, désactivation et envoi de lien est tracé dans le journal d'audit.
 
 Les critères sont vérifiés par `GestionComptesIntegrationTest`. En local, le lien d'activation arrive dans Mailpit (http://localhost:8025).
+
+**Les droits des locataires (US-05, ADR-0010).** Écran Droits des locataires, `/api/locataires` :
+
+- une demande saisie dans un logement est rattachée au titulaire du bail en place (colonne `demande.locataire_id`, migration V10) : c'est ce qui permet de retrouver « ses » demandes ;
+- l'export (`GET /api/locataires/{id}/export`) renvoie un fichier JSON indenté `donnees-<code>.json` : ses coordonnées, son logement, son compte Illico s'il en a un, et ses demandes avec leurs interventions ; il n'est pas mis en cache (`Cache-Control: no-store`) ;
+- l'effacement (`POST /api/locataires/{id}/effacement`, avec le code du locataire en confirmation) n'est possible que pour un locataire dont le bail est terminé : il supprime le locataire et son compte, et anonymise ses demandes (lien retiré, description remplacée) en gardant leur historique technique ;
+- chaque consultation de fiche, export et effacement est inscrit au journal d'audit, avec le code du locataire comme objet.
+
+Les critères sont vérifiés par `DroitsDesLocatairesIntegrationTest`.
 
 Le front-end applique la même matrice pour l'affichage : la garde `roleGuard` réserve chaque page à ses rôles, et la navigation ne montre que les pages du rôle connecté. C'est un confort, pas une protection : l'API reste seule juge.
 

@@ -70,6 +70,9 @@ public class Demande {
     @Column(nullable = false, length = Signalement.LONGUEUR_MAX_DESCRIPTION)
     private String description;
 
+    /** US-05 : le locataire en place lors de la saisie ; vide pour les parties communes, ou une fois effacé. */
+    private UUID locataireId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private Canal canal;
@@ -235,6 +238,37 @@ public class Demande {
 
     public String description() {
         return description;
+    }
+
+    /** Remplace la description d'une demande dont le locataire a obtenu l'effacement de ses données (US-05). */
+    public static final String DESCRIPTION_EFFACEE = "Description effacée à la demande du locataire.";
+
+    /**
+     * US-05 : rattache la demande au titulaire du bail en place lors de la saisie.
+     * Seulement pour une demande dans un logement, et une seule fois.
+     */
+    public void rattacherAuLocataire(UUID locataire) {
+        if (logementId == null) {
+            throw new IllegalStateException("Une demande dans les parties communes ne concerne pas un locataire");
+        }
+        if (this.locataireId != null) {
+            throw new IllegalStateException("La demande est déjà rattachée à un locataire");
+        }
+        this.locataireId = Objects.requireNonNull(locataire);
+    }
+
+    public Optional<UUID> locataire() {
+        return Optional.ofNullable(locataireId);
+    }
+
+    /**
+     * US-05 : le locataire a obtenu l'effacement de ses données. La demande reste, pour l'historique technique
+     * du logement (lieu, catégorie, urgence, dates, statuts, interventions) ; le lien vers lui disparaît,
+     * et la description, texte libre qui peut contenir un nom ou un numéro, est remplacée.
+     */
+    public void anonymiser() {
+        this.locataireId = null;
+        this.description = DESCRIPTION_EFFACEE;
     }
 
     public Canal canal() {

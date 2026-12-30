@@ -15,6 +15,7 @@
     peutImporter() ||
     peutGererPrestataires() ||
     peutGererComptes() ||
+    peutExercerLesDroits() ||
     peutAuditer()
   ) {
     <div class="raccourcis">
@@ -67,6 +68,18 @@
           }
           <a class="bouton-principal" routerLink="/administration/utilisateurs"
             >Gérer les utilisateurs</a
+          >
+        </section>
+      }
+      @if (peutExercerLesDroits()) {
+        <section class="carte raccourci" aria-labelledby="titre-droits">
+          <h2 id="titre-droits">Droits des locataires</h2>
+          <p class="texte-secondaire">
+            Un locataire demande à accéder à ses données ou à les faire effacer : exportez-les ou
+            effacez-les ici.
+          </p>
+          <a class="bouton-principal" routerLink="/administration/locataires"
+            >Répondre à une demande</a
           >
         </section>
       }

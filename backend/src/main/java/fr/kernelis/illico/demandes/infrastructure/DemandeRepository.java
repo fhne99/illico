@@ -3,6 +3,7 @@ package fr.kernelis.illico.demandes.infrastructure;
 import fr.kernelis.illico.demandes.domain.Demande;
 import fr.kernelis.illico.demandes.domain.NumeroDemande;
 import fr.kernelis.illico.demandes.domain.statut.StatutDemande;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -15,6 +16,9 @@ import org.springframework.data.jpa.repository.Query;
 public interface DemandeRepository extends JpaRepository<Demande, UUID>, JpaSpecificationExecutor<Demande> {
 
     Optional<Demande> findByNumero(NumeroDemande numero);
+
+    /** US-05 : les demandes rattachées à un locataire. */
+    List<Demande> findByLocataireId(UUID locataireId);
 
     Page<Demande> findByStatut(StatutDemande statut, Pageable page);
 

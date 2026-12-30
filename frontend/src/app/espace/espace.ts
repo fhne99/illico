@@ -39,6 +39,9 @@ export class Espace {
   protected readonly peutGererComptes = computed(() =>
     aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.utilisateurs),
   );
+  protected readonly peutExercerLesDroits = computed(() =>
+    aLeRole(this.auth.profil()?.role, PAGES_RESERVEES.locataires),
+  );
   /** US-07 : comptes sans connexion depuis 90 jours, signalés dès l'arrivée de l'administrateur. */
   protected readonly comptesAVerifier = signal<number | null>(null);
   protected readonly estResponsable = computed(

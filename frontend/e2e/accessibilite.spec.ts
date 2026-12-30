@@ -17,6 +17,7 @@ const ecrans: { nom: string; chemin: string; role: string | null }[] = [
   { nom: 'régie et prestataires', chemin: '/administration/prestataires', role: 'ADMINISTRATEUR' }, // US-08
   { nom: 'journal d’audit', chemin: '/administration/journal-audit', role: 'ADMINISTRATEUR' }, // US-04
   { nom: 'utilisateurs', chemin: '/administration/utilisateurs', role: 'ADMINISTRATEUR' }, // US-07
+  { nom: 'droits des locataires', chemin: '/administration/locataires', role: 'ADMINISTRATEUR' }, // US-05
   { nom: 'activation d’un compte', chemin: '/activation#jeton-du-lien', role: null }, // US-07
   {
     nom: 'fiche d’un prestataire',
@@ -263,6 +264,50 @@ test('la gestion des comptes reste accessible en création et en désactivation'
     .analyze();
 
   const graves = [...creation.violations, ...desactivation.violations].filter(
+    (v) => v.impact === 'critical' || v.impact === 'serious',
+  );
+  expect(graves, graves.map((v) => `${v.id} : ${v.help}`).join('\n')).toEqual([]);
+});
+
+/** US-05 : la fiche d'un ancien locataire, et la confirmation de l'effacement envoyée sans code. */
+test('les droits des locataires restent accessibles jusqu’à la confirmation de l’effacement', async ({
+  page,
+}) => {
+  const lemoine = {
+    id: 'l1',
+    code: 'LOC-0142',
+    civilite: 'Mme',
+    nom: 'Lemoine',
+    prenom: 'Odette',
+    telephone: '0639980001',
+    email: 'odette.lemoine@exemple.fr',
+    enPlace: false,
+    logement: {
+      code: 'CLF-023',
+      residence: 'Le Clos Fleuri',
+      adresse: '12 rue des Lilas, 33700 Mérignac',
+      batiment: null,
+      etage: '2',
+      porte: '23',
+    },
+  };
+  await simulerUnUtilisateurConnecte(page, 'ADMINISTRATEUR');
+  await page.route('**/api/locataires?**', (route) => route.fulfill({ json: [lemoine] }));
+  await page.route('**/api/locataires/l1', (route) =>
+    route.fulfill({ json: { locataire: lemoine, nombreDeDemandes: 2, aUnCompte: true } }),
+  );
+  await page.goto('/administration/locataires');
+  await page.getByLabel('Nom, prénom ou code du locataire').fill('lemo');
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByRole('button', { name: /^Ouvrir la fiche/ }).click();
+  await page.getByRole('button', { name: 'Effacer ses données' }).click();
+  await page.getByRole('button', { name: 'Effacer définitivement' }).click();
+  await expect(page.getByText('Le code saisi ne correspond pas')).toBeVisible();
+
+  const resultats = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const graves = resultats.violations.filter(
     (v) => v.impact === 'critical' || v.impact === 'serious',
   );
   expect(graves, graves.map((v) => `${v.id} : ${v.help}`).join('\n')).toEqual([]);

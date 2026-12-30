@@ -86,7 +86,11 @@ export class JournalAudit {
   }
 
   protected objet(type: string, reference: string): string {
-    const libelles: Record<string, string> = { DEMANDE: 'Demande', COMPTE: 'Compte' };
+    const libelles: Record<string, string> = {
+      DEMANDE: 'Demande',
+      COMPTE: 'Compte',
+      LOCATAIRE: 'Locataire',
+    };
     return `${libelles[type] ?? type} ${reference}`;
   }
 

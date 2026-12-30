@@ -6,6 +6,7 @@ import fr.kernelis.illico.demandes.domain.NumeroDemande;
 import fr.kernelis.illico.demandes.domain.Signalement;
 import fr.kernelis.illico.demandes.domain.echeance.CalculEcheance;
 import fr.kernelis.illico.demandes.infrastructure.DemandeRepository;
+import fr.kernelis.illico.patrimoine.application.ConsultationPatrimoine;
 import fr.kernelis.illico.securite.application.JournalAudit;
 import fr.kernelis.illico.securite.domain.ActionAuditee;
 import fr.kernelis.illico.securite.domain.EntreeAudit;
@@ -30,14 +31,16 @@ public class SaisieDemandeService {
     private final CalculEcheance calcul;
     private final Clock horloge;
     private final JournalAudit journal;
+    private final ConsultationPatrimoine patrimoine;
 
     SaisieDemandeService(DemandeRepository depot, EnregistrementDemande enregistrement, CalculEcheance calcul,
-                                Clock horloge, JournalAudit journal) {
+                                Clock horloge, JournalAudit journal, ConsultationPatrimoine patrimoine) {
         this.depot = depot;
         this.enregistrement = enregistrement;
         this.calcul = calcul;
         this.horloge = horloge;
         this.journal = journal;
+        this.patrimoine = patrimoine;
     }
 
     /** US-11 : un gestionnaire saisit une demande pour le compte d'un locataire qui a appelé ou s'est déplacé. */
@@ -45,6 +48,11 @@ public class SaisieDemandeService {
     public DemandeVue saisirPourLeCompte(Signalement signalement, Canal canal) {
         Instant maintenant = horloge.instant();
         Demande demande = Demande.saisirPourLeCompte(prochainNumero(maintenant), signalement, canal, calcul, maintenant);
+        // US-05 : la demande est celle du titulaire du bail en place, s'il y en a un
+        if (signalement.localisation().logement() != null) {
+            patrimoine.locataireEnPlace(signalement.localisation().logement().valeur())
+                .ifPresent(demande::rattacherAuLocataire);
+        }
         DemandeVue vue = DemandeVue.de(enregistrement.enregistrer(demande));
         journal.tracer(ActionAuditee.SAISIE_DEMANDE, EntreeAudit.DEMANDE, vue.numero());
         return vue;

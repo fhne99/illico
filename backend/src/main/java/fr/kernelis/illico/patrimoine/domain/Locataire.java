@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * Le titulaire du bail d'un logement. Un locataire parti n'est pas supprimé : ses anciennes demandes
- * restent rattachées à lui. Son effacement relève de US-05 (droits RGPD).
+ * restent rattachées à lui. Une fois parti, il peut obtenir l'effacement de ses données (US-05).
  */
 @Entity
 @Table(name = "locataire")
@@ -98,6 +98,19 @@ public class Locataire {
 
     public boolean estEnPlace() {
         return statut == StatutLocataire.EN_PLACE;
+    }
+
+    /**
+     * US-05 : tant que le bail court, ses coordonnées servent à l'exécuter (l'entretien du logement est
+     * une obligation du bailleur) : le droit à l'effacement ne s'applique pas. Elles viennent d'ailleurs
+     * du logiciel de gestion locative, et l'import de la nuit les reprendrait.
+     */
+    public void verifierQuIlPeutEtreEfface() {
+        if (estEnPlace()) {
+            throw new IllegalStateException("Ce locataire est toujours titulaire de son bail : ses coordonnées "
+                + "servent à exécuter le bail et ne peuvent pas être effacées. Elles se corrigent dans le "
+                + "logiciel de gestion locative.");
+        }
     }
 
     public Coordonnees coordonnees() {

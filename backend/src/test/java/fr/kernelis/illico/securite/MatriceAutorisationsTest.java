@@ -20,6 +20,9 @@ import fr.kernelis.illico.patrimoine.application.LancementImport;
 import fr.kernelis.illico.prestataires.api.IntervenantController;
 import fr.kernelis.illico.prestataires.application.GestionIntervenantsService;
 import fr.kernelis.illico.prestataires.application.IntervenantVue;
+import fr.kernelis.illico.rgpd.api.LocataireController;
+import fr.kernelis.illico.rgpd.application.DroitsDesLocataires;
+import fr.kernelis.illico.rgpd.application.ExportDonneesLocataire;
 import fr.kernelis.illico.securite.api.CompteController;
 import fr.kernelis.illico.securite.api.JournalAuditController;
 import fr.kernelis.illico.securite.application.CalculPerimetre;
@@ -58,11 +61,12 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * La même matrice est publiée dans le manuel technique (section « Rôles et autorisations »).
  */
 @WebMvcTest(controllers = {DemandeController.class, SuiviDemandeController.class, ImportController.class,
-    IntervenantController.class, JournalAuditController.class, CompteController.class})
+    IntervenantController.class, JournalAuditController.class, CompteController.class, LocataireController.class})
 @Import(SecurityConfig.class)
 class MatriceAutorisationsTest {
 
     private static final String DEMANDE = "/api/demandes/2027-000142";
+    private static final String LOCATAIRE = "/api/locataires/6c2e9a10-3b4d-4f5e-8a7b-9c0d1e2f3a4b";
     private static final String COMPTE = "/api/comptes/5b1f0c2e-7a3d-4e8b-9c10-2d4e6f8a0b1c";
     private static final String NOUVEAU_COMPTE = """
         {"identifiant":"julie.morel@logis-estuaire.fr","role":"GESTIONNAIRE"}""";
@@ -140,7 +144,13 @@ class MatriceAutorisationsTest {
         new Regle(HttpMethod.POST, COMPTE + "/desactivation", "/api/comptes/{id}/desactivation", null,
             ADMINISTRATEUR),
         new Regle(HttpMethod.POST, COMPTE + "/lien-activation", "/api/comptes/{id}/lien-activation", null,
-            ADMINISTRATEUR));
+            ADMINISTRATEUR),
+        // US-05 : droits des locataires sur leurs données
+        new Regle(HttpMethod.GET, "/api/locataires?recherche=lemoine", "/api/locataires", null, ADMINISTRATEUR),
+        new Regle(HttpMethod.GET, LOCATAIRE, "/api/locataires/{id}", null, ADMINISTRATEUR),
+        new Regle(HttpMethod.GET, LOCATAIRE + "/export", "/api/locataires/{id}/export", null, ADMINISTRATEUR),
+        new Regle(HttpMethod.POST, LOCATAIRE + "/effacement", "/api/locataires/{id}/effacement",
+            "{\"confirmation\":\"LOC-0142\"}", ADMINISTRATEUR));
 
     @Autowired
     private MockMvc mvc;
@@ -176,6 +186,9 @@ class MatriceAutorisationsTest {
     @MockitoBean
     private GestionComptesService gestionComptes;
 
+    @MockitoBean
+    private DroitsDesLocataires droitsDesLocataires;
+
     /** Requis par le filtre des sessions (US-07) ; ici, les utilisateurs simulés ne sont pas des comptes Illico. */
     @MockitoBean
     private ControleDesSessions controleDesSessions;
@@ -186,9 +199,13 @@ class MatriceAutorisationsTest {
         when(saisie.saisirPourLeCompte(any(), any())).thenReturn(mock(DemandeVue.class));
         when(gestionIntervenants.enregistrerPrestataire(any(), any(), any())).thenReturn(mock(IntervenantVue.class));
         when(gestionComptes.creer(any(), any(), any())).thenReturn(mock(ResultatEnvoi.class));
+        // L'export nomme son fichier d'après le code du locataire
+        when(droitsDesLocataires.exporter(any())).thenReturn(new ExportDonneesLocataire(null, null, null, null,
+            new ExportDonneesLocataire.Locataire("LOC-0142", null, "Lemoine", null, null, null, null, null),
+            null, List.of(), null));
     }
 
-    /** Chaque couple (règle, rôle) est un cas de test : 25 règles × 5 rôles. */
+    /** Chaque couple (règle, rôle) est un cas de test : 29 règles × 5 rôles. */
     static Stream<Arguments> chaqueRegleEtChaqueRole() {
         return MATRICE.stream().flatMap(regle -> Arrays.stream(Role.values())
             .map(role -> Arguments.of(regle, role)));
