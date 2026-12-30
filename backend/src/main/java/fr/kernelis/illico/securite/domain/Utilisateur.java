@@ -120,6 +120,14 @@ public class Utilisateur {
         this.motDePasseHache = nouveauMotDePasseHache;
     }
 
+    /**
+     * Ferme le compte : aucune connexion n'est plus possible. Utilisé quand le contrat de l'entreprise
+     * d'un technicien prend fin (US-08) ; la gestion des comptes par l'administrateur viendra avec US-07.
+     */
+    public void desactiver() {
+        this.statut = StatutCompte.DESACTIVE;
+    }
+
     /** Seul un compte actif, doté d'un mot de passe, peut tenter une connexion. */
     public boolean peutSeConnecter() {
         return statut == StatutCompte.ACTIF && motDePasseHache != null;

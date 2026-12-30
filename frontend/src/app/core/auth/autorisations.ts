@@ -16,6 +16,7 @@ export const PAGES_RESERVEES = {
   saisieDemande: ['GESTIONNAIRE'],
   ficheDemande: ['GESTIONNAIRE'],
   imports: ['ADMINISTRATEUR'],
+  prestataires: ['ADMINISTRATEUR'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export interface EntreeNavigation {
@@ -37,6 +38,11 @@ export const NAVIGATION: readonly EntreeNavigation[] = [
     roles: PAGES_RESERVEES.saisieDemande,
   },
   { libelle: 'Imports', lien: '/administration/imports', roles: PAGES_RESERVEES.imports },
+  {
+    libelle: 'Prestataires',
+    lien: '/administration/prestataires',
+    roles: PAGES_RESERVEES.prestataires,
+  },
 ];
 
 export function aLeRole(role: string | undefined, roles: readonly Role[]): boolean {

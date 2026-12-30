@@ -75,6 +75,15 @@ describe('Pages réservées selon le rôle (US-02)', () => {
     ]);
   });
 
+  it('réserve la gestion des prestataires à l’administrateur', () => {
+    const avecPrestataires = TOUS_LES_ROLES.filter((role) =>
+      NAVIGATION.some(
+        (entree) => entree.lien === '/administration/prestataires' && aLeRole(role, entree.roles),
+      ),
+    );
+    expect(avecPrestataires).toEqual(['ADMINISTRATEUR']);
+  });
+
   it('réserve les imports à l’administrateur', () => {
     const avecImports = TOUS_LES_ROLES.filter((role) =>
       NAVIGATION.some(

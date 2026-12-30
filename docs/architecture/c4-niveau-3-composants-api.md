@@ -8,10 +8,10 @@ Ce diagramme ouvre le conteneur API et montre ses principaux composants : la con
 
 | Couche (ADR-0001) | Composants | Ce qu'ils font |
 | --- | --- | --- |
-| `api` | `AuthentificationController`, `DemandeController`, `SuiviDemandeController`, `ImportController` | Traduisent HTTP en appels de cas d'utilisation. Aucune règle métier. Les erreurs du domaine deviennent des réponses explicites (`ErreursDemandes`). |
-| `application` | `ConnexionService`, `JournalSecurite`, `SaisieDemandeService`, `ConsultationDemandesService`, `SuiviDemandeService`, `EnregistrementDemande`, `ImportPatrimoineService` et ses ports `ExportGestionLocative`, `AlerteImport` ; prévu : écouteur de notifications (US-15) | Un service par famille de cas d'usage, transaction comprise. `EnregistrementDemande` enregistre l'agrégat puis publie ses événements. |
-| `domain` | Domaine Demandes, domaine Patrimoine | Agrégat `Demande`, patterns State et Strategy, événements. Sans Spring, testé sans base de données ; les entités portent les annotations JPA, compromis assumé par l'ADR-0001. |
-| `infrastructure` | `DemandeRepository`, `UtilisateurRepository`, `EvenementSecuriteRepository`, dépôts du patrimoine, couche anticorruption `TraducteurExportCsv`, adaptateurs `DossierEchange` et `AlerteImportParMail` ; prévu : `NotificateurMail` (US-15) | Accès à la base, au mail et au fichier d'export. |
+| `api` | `AuthentificationController`, `DemandeController`, `SuiviDemandeController`, `ImportController`, `IntervenantController` | Traduisent HTTP en appels de cas d'utilisation. Aucune règle métier. Les erreurs du domaine deviennent des réponses explicites (`ErreursDemandes`). |
+| `application` | `ConnexionService`, `JournalSecurite`, `SaisieDemandeService`, `ConsultationDemandesService`, `SuiviDemandeService`, `EnregistrementDemande`, `ImportPatrimoineService` et ses ports `ExportGestionLocative`, `AlerteImport`, `GestionIntervenantsService`, `DesactivationDesTechniciens` (écoute la fin d'un contrat) ; prévu : écouteur de notifications (US-15) | Un service par famille de cas d'usage, transaction comprise. `EnregistrementDemande` enregistre l'agrégat puis publie ses événements. |
+| `domain` | Domaines Demandes, Patrimoine et Prestataires | Agrégat `Demande`, patterns State et Strategy, événements. Sans Spring, testé sans base de données ; les entités portent les annotations JPA, compromis assumé par l'ADR-0001. |
+| `infrastructure` | `DemandeRepository`, `UtilisateurRepository`, `EvenementSecuriteRepository`, dépôts du patrimoine, `IntervenantRepository`, couche anticorruption `TraducteurExportCsv`, adaptateurs `DossierEchange` et `AlerteImportParMail` ; prévu : `NotificateurMail` (US-15) | Accès à la base, au mail et au fichier d'export. |
 
 ## Patterns visibles à ce niveau
 

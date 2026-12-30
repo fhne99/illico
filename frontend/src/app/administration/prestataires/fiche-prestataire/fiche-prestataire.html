@@ -1,0 +1,188 @@
+<nav class="fil-ariane page" aria-label="Fil d’Ariane">
+  <ol>
+    <li><a routerLink="/administration/prestataires">Régie et prestataires</a></li>
+    <li>
+      <span aria-current="page">{{ intervenant()?.nom ?? 'Intervenant' }}</span>
+    </li>
+  </ol>
+</nav>
+
+@if (intervenant(); as i) {
+  <article class="page" aria-labelledby="titre-intervenant">
+    <div class="page-entete">
+      <div>
+        <h1 id="titre-intervenant">{{ i.nom }}</h1>
+        <p class="page-entete__sous-titre">{{ metiers(i) }}</p>
+      </div>
+      <p class="fiche__pastilles">
+        <span [class]="'pastille pastille--' + i.type">{{ libellesType[i.type] }}</span>
+        <span [class]="'pastille ' + (i.actif ? 'pastille--ACTIF' : 'pastille--INACTIF')">{{
+          i.actif ? 'Contrat en cours' : 'Contrat terminé'
+        }}</span>
+      </p>
+    </div>
+
+    <!-- Toujours présente : une zone d'annonce doit exister avant que son contenu change -->
+    <p class="message-succes fiche__confirmation" role="status">{{ confirmation() }}</p>
+    @if (erreur(); as message) {
+      <div #resumeErreur class="message-erreur" role="alert" tabindex="-1">{{ message }}</div>
+    }
+
+    <div class="fiche__colonnes">
+      <section class="carte" aria-labelledby="titre-contrat">
+        <h2 id="titre-contrat">{{ i.type === 'REGIE' ? 'Corps de métier' : 'Contrat' }}</h2>
+        @if (i.actif) {
+          @if (i.type === 'REGIE') {
+            <p class="texte-secondaire">
+              La régie suit les délais du bailleur : 24 h, 72 h et 30 jours.
+            </p>
+          }
+          @for (v of [versionFormulaire()]; track v) {
+            <app-formulaire-intervenant
+              prefixe="contrat"
+              libelleBouton="Enregistrer les modifications"
+              [initial]="saisieActuelle()"
+              [avecDelais]="i.type === 'PRESTATAIRE'"
+              (envoye)="modifier($event)"
+            />
+          }
+        } @else {
+          <dl class="fiche__resume">
+            <div>
+              <dt>Délais (immédiate, urgente, normale)</dt>
+              <dd>{{ delais(i.delais) }}</dd>
+            </div>
+          </dl>
+          <p class="texte-secondaire">
+            Le contrat a pris fin : l’entreprise ne peut plus être modifiée.
+          </p>
+        }
+      </section>
+
+      <div class="fiche__cote">
+        <section class="carte" aria-labelledby="titre-techniciens">
+          <h2 id="titre-techniciens">Techniciens</h2>
+          @if (i.techniciens.length === 0) {
+            <p class="texte-secondaire">Aucun technicien rattaché.</p>
+          } @else {
+            <ul class="fiche__techniciens">
+              @for (t of i.techniciens; track t.id) {
+                <li>
+                  <span class="fiche__technicien"
+                    >{{ t.prenom ? t.prenom + ' ' : '' }}{{ t.nom }}</span
+                  >
+                  <span class="texte-secondaire">{{ t.identifiant }}</span>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (i.actif) {
+            <form
+              class="fiche__ajout"
+              [formGroup]="ajoutTechnicien"
+              (ngSubmit)="ajouterTechnicien()"
+              novalidate
+            >
+              <h3>Rattacher un technicien</h3>
+              <p class="champ__aide">
+                Un technicien n’appartient qu’à un seul intervenant. Son compte de connexion est
+                créé à part.
+              </p>
+              <div class="champ">
+                <label for="technicien-nom">Nom</label>
+                <input
+                  id="technicien-nom"
+                  type="text"
+                  formControlName="nom"
+                  autocomplete="off"
+                  [attr.aria-invalid]="champInvalide('nom') || null"
+                  [attr.aria-describedby]="champInvalide('nom') ? 'technicien-nom-erreur' : null"
+                />
+                @if (champInvalide('nom')) {
+                  <p id="technicien-nom-erreur" class="champ__erreur">
+                    Saisissez le nom du technicien.
+                  </p>
+                }
+              </div>
+              <div class="champ">
+                <label for="technicien-prenom">Prénom (facultatif)</label>
+                <input
+                  id="technicien-prenom"
+                  type="text"
+                  formControlName="prenom"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="champ">
+                <label for="technicien-identifiant">Adresse électronique professionnelle</label>
+                <input
+                  id="technicien-identifiant"
+                  type="email"
+                  formControlName="identifiant"
+                  autocomplete="off"
+                  [attr.aria-invalid]="champInvalide('identifiant') || null"
+                  [attr.aria-describedby]="
+                    champInvalide('identifiant') ? 'technicien-identifiant-erreur' : null
+                  "
+                />
+                @if (champInvalide('identifiant')) {
+                  <p id="technicien-identifiant-erreur" class="champ__erreur">
+                    Saisissez une adresse électronique valide.
+                  </p>
+                }
+              </div>
+              <button type="submit" class="bouton-secondaire">Rattacher le technicien</button>
+            </form>
+          }
+        </section>
+
+        @if (i.type === 'PRESTATAIRE' && i.actif) {
+          <section class="carte fiche__fin" aria-labelledby="titre-fin">
+            <h2 id="titre-fin">Fin du contrat</h2>
+            <p>
+              L’entreprise ne pourra plus recevoir d’intervention, et les comptes de ses techniciens
+              seront désactivés. Cette action est définitive.
+            </p>
+            @if (confirmationDesactivation()) {
+              <div class="fiche__confirmer" role="group" aria-labelledby="titre-confirmer">
+                <p id="titre-confirmer">
+                  <strong>Confirmez-vous la fin du contrat de {{ i.nom }} ?</strong>
+                </p>
+                <div class="fiche__boutons">
+                  <button
+                    #boutonConfirmer
+                    type="button"
+                    class="bouton-principal bouton-danger"
+                    (click)="desactiver()"
+                  >
+                    Confirmer la fin du contrat
+                  </button>
+                  <button
+                    type="button"
+                    class="bouton-secondaire"
+                    (click)="confirmationDesactivation.set(false)"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <button type="button" class="bouton-secondaire" (click)="demanderDesactivation()">
+                Mettre fin au contrat
+              </button>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  </article>
+} @else if (erreurChargement(); as message) {
+  <section class="page carte" aria-labelledby="titre-introuvable">
+    <h1 id="titre-introuvable">Intervenant introuvable</h1>
+    <p role="alert">{{ message }}</p>
+    <a class="bouton-secondaire" routerLink="/administration/prestataires">Retour à la liste</a>
+  </section>
+} @else {
+  <p class="page" role="status">Chargement de l’intervenant…</p>
+}

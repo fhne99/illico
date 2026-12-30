@@ -1,0 +1,19 @@
+.formulaire__aide {
+  margin-bottom: 1rem;
+}
+
+.champ input {
+  width: 100%;
+}
+
+.formulaire__metiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0 0.75rem;
+}
+
+.formulaire__delais {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0 1rem;
+}

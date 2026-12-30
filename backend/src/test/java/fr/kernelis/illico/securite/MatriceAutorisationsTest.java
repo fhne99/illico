@@ -17,6 +17,9 @@ import fr.kernelis.illico.demandes.application.SuiviDemandeService;
 import fr.kernelis.illico.patrimoine.api.ImportController;
 import fr.kernelis.illico.patrimoine.application.ConsultationImportsService;
 import fr.kernelis.illico.patrimoine.application.LancementImport;
+import fr.kernelis.illico.prestataires.api.IntervenantController;
+import fr.kernelis.illico.prestataires.application.GestionIntervenantsService;
+import fr.kernelis.illico.prestataires.application.IntervenantVue;
 import fr.kernelis.illico.securite.config.SecurityConfig;
 import fr.kernelis.illico.securite.domain.Role;
 import java.util.Arrays;
@@ -47,7 +50,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * Les services sont simulés : seul le contrôle d'accès est testé ici, le comportement métier l'est ailleurs.
  * La même matrice est publiée dans le manuel technique (section « Rôles et autorisations »).
  */
-@WebMvcTest(controllers = {DemandeController.class, SuiviDemandeController.class, ImportController.class})
+@WebMvcTest(controllers = {DemandeController.class, SuiviDemandeController.class, ImportController.class,
+    IntervenantController.class})
 @Import(SecurityConfig.class)
 class MatriceAutorisationsTest {
 
@@ -75,6 +79,12 @@ class MatriceAutorisationsTest {
     private static final Set<Role> GESTIONNAIRE = Set.of(Role.GESTIONNAIRE);
     private static final Set<Role> GESTIONNAIRE_OU_TECHNICIEN = Set.of(Role.GESTIONNAIRE, Role.TECHNICIEN);
     private static final Set<Role> ADMINISTRATEUR = Set.of(Role.ADMINISTRATEUR);
+    private static final String INTERVENANT = "/api/intervenants/7a0c3c52-0d1e-4b8a-9c41-3f5d2e6b8a10";
+    private static final String INTERVENANT_CORPS = """
+        {"nom":"Plâtrerie Morel","corpsDeMetier":["PLAQUISTE"],
+         "delais":{"heuresImmediate":4,"heuresUrgente":48,"joursNormale":20}}""";
+    private static final String TECHNICIEN = """
+        {"nom":"Morel","prenom":"Julien","identifiant":"julien.morel@platrerie-morel.fr"}""";
     private static final String RAPPORT = "/api/imports/8d2e7c1a-4b5f-4e3a-9c6d-1f2a3b4c5d6e";
 
     /** La matrice des autorisations de l'API. Toute nouvelle route doit y être ajoutée (voir le dernier test). */
@@ -98,7 +108,16 @@ class MatriceAutorisationsTest {
         // US-06 : imports du patrimoine
         new Regle(HttpMethod.GET, "/api/imports", "/api/imports", null, ADMINISTRATEUR),
         new Regle(HttpMethod.GET, RAPPORT, "/api/imports/{id}", null, ADMINISTRATEUR),
-        new Regle(HttpMethod.POST, "/api/imports", "/api/imports", null, ADMINISTRATEUR));
+        new Regle(HttpMethod.POST, "/api/imports", "/api/imports", null, ADMINISTRATEUR),
+        // US-08 : régie et entreprises prestataires
+        new Regle(HttpMethod.GET, "/api/intervenants", "/api/intervenants", null, ADMINISTRATEUR),
+        new Regle(HttpMethod.GET, INTERVENANT, "/api/intervenants/{id}", null, ADMINISTRATEUR),
+        new Regle(HttpMethod.POST, "/api/intervenants", "/api/intervenants", INTERVENANT_CORPS, ADMINISTRATEUR),
+        new Regle(HttpMethod.PUT, INTERVENANT, "/api/intervenants/{id}", INTERVENANT_CORPS, ADMINISTRATEUR),
+        new Regle(HttpMethod.POST, INTERVENANT + "/techniciens", "/api/intervenants/{id}/techniciens",
+            TECHNICIEN, ADMINISTRATEUR),
+        new Regle(HttpMethod.POST, INTERVENANT + "/desactivation", "/api/intervenants/{id}/desactivation", null,
+            ADMINISTRATEUR));
 
     @Autowired
     private MockMvc mvc;
@@ -122,13 +141,17 @@ class MatriceAutorisationsTest {
     @MockitoBean
     private LancementImport lancementImport;
 
+    @MockitoBean
+    private GestionIntervenantsService gestionIntervenants;
+
     @BeforeEach
     void simulerLesServices() {
         // La saisie construit l'adresse de la demande créée : elle a besoin d'une réponse
         when(saisie.saisirPourLeCompte(any(), any())).thenReturn(mock(DemandeVue.class));
+        when(gestionIntervenants.enregistrerPrestataire(any(), any(), any())).thenReturn(mock(IntervenantVue.class));
     }
 
-    /** Chaque couple (règle, rôle) est un cas de test : 13 règles × 5 rôles. */
+    /** Chaque couple (règle, rôle) est un cas de test : 19 règles × 5 rôles. */
     static Stream<Arguments> chaqueRegleEtChaqueRole() {
         return MATRICE.stream().flatMap(regle -> Arrays.stream(Role.values())
             .map(role -> Arguments.of(regle, role)));
