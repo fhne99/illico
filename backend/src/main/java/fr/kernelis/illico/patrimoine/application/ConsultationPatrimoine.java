@@ -1,5 +1,6 @@
 package fr.kernelis.illico.patrimoine.application;
 
+import fr.kernelis.illico.patrimoine.domain.Locataire;
 import fr.kernelis.illico.patrimoine.domain.StatutLocataire;
 import fr.kernelis.illico.patrimoine.infrastructure.LocataireRepository;
 import fr.kernelis.illico.patrimoine.infrastructure.LogementRepository;
@@ -40,6 +41,13 @@ public class ConsultationPatrimoine {
      * Le logement dont la personne est titulaire du bail, d'après l'adresse électronique de l'import.
      * L'activation du compte par code (US-09) rendra ce rattachement formel.
      */
+    /** US-05 : le titulaire du bail en place dans ce logement, à rattacher à une demande saisie. */
+    public Optional<UUID> locataireEnPlace(UUID logementId) {
+        return logements.findById(logementId)
+            .flatMap(logement -> locataires.findByLogementAndStatut(logement, StatutLocataire.EN_PLACE))
+            .map(Locataire::getId);
+    }
+
     public Optional<UUID> logementDuLocataire(String email) {
         return locataires.findFirstByEmailIgnoreCaseAndStatut(email, StatutLocataire.EN_PLACE)
             .map(locataire -> locataire.getLogement().getId());

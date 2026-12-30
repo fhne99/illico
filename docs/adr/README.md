@@ -18,3 +18,4 @@ Règles :
 | [0007](0007-modelisation-ddd-et-bounded-contexts.md) | Modélisation DDD et découpage en bounded contexts | Acceptée |
 | [0008](0008-journal-d-audit-et-duree-de-conservation.md) | Journal d'audit en base, protégé par la base, conservé un an | Acceptée, durée à valider avec le DPO |
 | [0009](0009-activation-par-lien-et-fermeture-des-sessions.md) | Activation des comptes par lien à usage unique, fermeture immédiate des sessions | Acceptée |
+| [0010](0010-droits-des-locataires-sur-leurs-donnees.md) | Droits des locataires sur leurs données : export, effacement, anonymisation | Acceptée, à valider avec le DPO |

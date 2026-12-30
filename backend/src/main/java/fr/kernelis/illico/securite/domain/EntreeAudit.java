@@ -38,6 +38,9 @@ public class EntreeAudit {
     /** Type d'objet des comptes utilisateurs (US-07). */
     public static final String COMPTE = "COMPTE";
 
+    /** Type d'objet des locataires, désignés par leur code dans le logiciel de gestion locative (US-05). */
+    public static final String LOCATAIRE = "LOCATAIRE";
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

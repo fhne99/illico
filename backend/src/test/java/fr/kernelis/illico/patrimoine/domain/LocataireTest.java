@@ -68,4 +68,15 @@ class LocataireTest {
         assertThat(CodeExterne.estValide("")).isFalse();
         assertThat(CodeExterne.estValide("A".repeat(21))).isFalse();
     }
+
+    /** US-05 : tant que le bail court, ses coordonnées servent à l'exécuter. */
+    @Test
+    void seul_un_locataire_parti_peut_etre_efface() {
+        Locataire locataire = Locataire.titulaire(new CodeExterne("LOC-0142"), odette, appartement23);
+
+        assertThatThrownBy(locataire::verifierQuIlPeutEtreEfface).isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("titulaire de son bail");
+        locataire.partir();
+        locataire.verifierQuIlPeutEtreEfface();
+    }
 }

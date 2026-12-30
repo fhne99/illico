@@ -22,6 +22,8 @@ export const PAGES_RESERVEES = {
   journalAudit: ['ADMINISTRATEUR'],
   // US-07 : gestion des comptes
   utilisateurs: ['ADMINISTRATEUR'],
+  // US-05 : droits des locataires sur leurs données (RGPD)
+  locataires: ['ADMINISTRATEUR'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export interface EntreeNavigation {
@@ -52,6 +54,11 @@ export const NAVIGATION: readonly EntreeNavigation[] = [
     libelle: 'Utilisateurs',
     lien: '/administration/utilisateurs',
     roles: PAGES_RESERVEES.utilisateurs,
+  },
+  {
+    libelle: 'Locataires',
+    lien: '/administration/locataires',
+    roles: PAGES_RESERVEES.locataires,
   },
   {
     libelle: 'Journal d’audit',

@@ -59,7 +59,8 @@ Le vocabulaire est fixé par le [langage omniprésent](architecture/modelisation
 | Régie et entreprises prestataires : corps de métier, délais contractuels, techniciens, fin de contrat | US-08 | Terminée |
 | Cloisonnement : chaque compte ne voit que sa résidence, son entreprise ou son logement | US-03 | Terminée |
 | Journal d'audit : qui a consulté ou modifié une demande, et quand ; conservé un an, non modifiable | US-04 | Terminée |
-| Gestion des utilisateurs : création avec lien d'activation, modification, désactivation, comptes inactifs signalés | US-07 | Développée |
+| Gestion des utilisateurs : création avec lien d'activation, modification, désactivation, comptes inactifs signalés | US-07 | Terminée |
+| Droits des locataires (RGPD) : export de leurs données, effacement après la fin du bail, historique conservé anonyme | US-05 | Développée |
 | Saisie d'une demande pour le compte d'un locataire | US-11 | Développée |
 | Fiche d'une demande : qualification, interventions en chaîne, planification, démarrage, fin, clôture | US-20, US-22, US-23 (en partie) | Développée |
 

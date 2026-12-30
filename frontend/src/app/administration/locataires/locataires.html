@@ -1,0 +1,196 @@
+<div class="page">
+  <div class="page-entete">
+    <div>
+      <p class="surtitre">Espace administrateur</p>
+      <h1>Droits des locataires</h1>
+      <p class="page-entete__sous-titre">
+        Pour répondre à un locataire qui demande à accéder à ses données ou à les faire effacer
+        (RGPD). Chaque consultation, export et effacement est inscrit au journal d’audit.
+      </p>
+    </div>
+  </div>
+
+  <!-- Toujours présente : une zone d'annonce doit exister avant que son contenu change (RGAA 7.5) -->
+  <p class="message-succes locataires__annonce" role="status">{{ annonce() }}</p>
+
+  <section class="carte locataires__recherche" aria-labelledby="titre-recherche">
+    <h2 id="titre-recherche">Retrouver un locataire</h2>
+    <form [formGroup]="recherche" (ngSubmit)="rechercher()" novalidate>
+      <div class="champ">
+        <label for="recherche-locataire">Nom, prénom ou code du locataire</label>
+        <p id="recherche-aide" class="champ__aide">
+          Deux caractères au moins. Le code est celui du logiciel de gestion locative, par exemple
+          LOC-0142.
+        </p>
+        <div class="champ__groupe">
+          <input
+            #champRecherche
+            id="recherche-locataire"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            formControlName="texte"
+            [attr.aria-invalid]="erreurRecherche() ? true : null"
+            [attr.aria-describedby]="
+              erreurRecherche() ? 'recherche-aide recherche-erreur' : 'recherche-aide'
+            "
+          />
+          <button type="submit" class="bouton-principal">Rechercher</button>
+        </div>
+        @if (erreurRecherche(); as message) {
+          <p id="recherche-erreur" class="champ__erreur" role="alert">{{ message }}</p>
+        }
+      </div>
+    </form>
+
+    @if (resultats(); as liste) {
+      @if (liste.length === 0) {
+        <p class="texte-secondaire">Aucun locataire ne correspond à cette recherche.</p>
+      } @else {
+        <ul class="locataires__resultats" aria-label="Locataires trouvés">
+          @for (fiche of liste; track fiche.id) {
+            <li>
+              <span>
+                <strong>{{ nomComplet(fiche) }}</strong>
+                <span class="texte-secondaire">
+                  · {{ fiche.code }} · {{ fiche.logement?.code ?? 'sans logement' }}</span
+                >
+              </span>
+              <span
+                [class]="'pastille ' + (fiche.enPlace ? 'pastille--ACTIF' : 'pastille--INACTIF')"
+              >
+                {{ fiche.enPlace ? 'Titulaire du bail' : 'Bail terminé' }}
+              </span>
+              <button type="button" class="bouton-discret" (click)="ouvrir(fiche)">
+                Ouvrir <span class="visuellement-cache">la fiche de {{ nomComplet(fiche) }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  @if (erreurFiche(); as message) {
+    <div class="message-erreur" role="alert">{{ message }}</div>
+  }
+
+  @if (situation(); as s) {
+    <section class="carte locataires__fiche" aria-labelledby="titre-fiche">
+      <h2 #titreFiche id="titre-fiche" tabindex="-1">{{ nomComplet(s.locataire) }}</h2>
+      <dl class="locataires__donnees">
+        <div>
+          <dt>Code</dt>
+          <dd>{{ s.locataire.code }}</dd>
+        </div>
+        <div>
+          <dt>Situation</dt>
+          <dd>{{ s.locataire.enPlace ? 'Titulaire du bail' : 'Bail terminé' }}</dd>
+        </div>
+        <div>
+          <dt>Téléphone</dt>
+          <dd>{{ s.locataire.telephone ?? 'Non renseigné' }}</dd>
+        </div>
+        <div>
+          <dt>Adresse électronique</dt>
+          <dd>{{ s.locataire.email ?? 'Non renseignée' }}</dd>
+        </div>
+        @if (s.locataire.logement; as logement) {
+          <div>
+            <dt>{{ s.locataire.enPlace ? 'Logement' : 'Dernier logement' }}</dt>
+            <dd>{{ logement.code }}, {{ logement.residence }}, {{ logement.adresse }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Dans Illico</dt>
+          <dd>
+            {{ s.nombreDeDemandes }} demande(s) rattachée(s) ;
+            {{ s.aUnCompte ? 'un compte Illico' : 'pas de compte Illico' }}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="locataires__actions">
+        <button type="button" class="bouton-principal" (click)="exporter(s)">
+          Exporter ses données
+        </button>
+        @if (!s.locataire.enPlace) {
+          <button
+            type="button"
+            class="bouton-secondaire"
+            [attr.aria-expanded]="effacementOuvert()"
+            aria-controls="effacement"
+            (click)="ouvrirEffacement()"
+          >
+            Effacer ses données
+          </button>
+        }
+      </div>
+      @if (s.locataire.enPlace) {
+        <p class="message-info">
+          L’effacement n’est pas possible tant que le bail court : ses coordonnées servent à
+          l’exécuter. Si elles sont inexactes, elles se corrigent dans le logiciel de gestion
+          locative et seront reprises à l’import de la nuit.
+        </p>
+      }
+
+      <div id="effacement">
+        @if (effacementOuvert()) {
+          <section class="locataires__effacement" aria-labelledby="titre-effacement">
+            <h3 #titreEffacement id="titre-effacement" tabindex="-1">
+              Effacer les données de {{ nomComplet(s.locataire) }} ?
+            </h3>
+            <p>Cet effacement est définitif :</p>
+            <ul>
+              <li>ses coordonnées sont supprimées d’Illico ;</li>
+              <li>
+                ses {{ s.nombreDeDemandes }} demande(s) restent dans l’historique du logement, sans
+                lien avec cette personne et sans leur description ;
+              </li>
+              @if (s.aUnCompte) {
+                <li>son compte Illico est supprimé.</li>
+              }
+            </ul>
+            <div class="champ">
+              <label for="confirmation-code">Pour confirmer, saisissez son code</label>
+              <p id="confirmation-aide" class="champ__aide">
+                Code attendu : {{ s.locataire.code }}
+              </p>
+              <input
+                id="confirmation-code"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                [formControl]="confirmation"
+                [attr.aria-invalid]="confirmationInvalide() || null"
+                [attr.aria-describedby]="
+                  confirmationInvalide()
+                    ? 'confirmation-aide confirmation-erreur'
+                    : 'confirmation-aide'
+                "
+              />
+              @if (confirmationInvalide()) {
+                <p id="confirmation-erreur" class="champ__erreur">
+                  Le code saisi ne correspond pas : rien n’a été effacé.
+                </p>
+              }
+            </div>
+            <div class="locataires__actions">
+              <button
+                type="button"
+                class="bouton-principal bouton-danger"
+                [disabled]="envoiEnCours()"
+                (click)="effacer(s)"
+              >
+                Effacer définitivement
+              </button>
+              <button type="button" class="bouton-secondaire" (click)="annulerEffacement()">
+                Annuler
+              </button>
+            </div>
+          </section>
+        }
+      </div>
+    </section>
+  }
+</div>

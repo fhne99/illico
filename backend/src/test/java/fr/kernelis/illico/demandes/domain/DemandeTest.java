@@ -262,6 +262,45 @@ class DemandeTest {
         assertThat(demande.retirerEvenements()).isEmpty();
     }
 
+    // --- US-05 : rattachement au locataire et anonymisation ---------------------------------------
+
+    @Test
+    void une_demande_dans_un_logement_se_rattache_une_seule_fois_a_son_locataire() {
+        Demande demande = Demande.saisirEnLigne(NUMERO, fuiteSousEvier(Urgence.NORMALE), CALCUL, T0);
+        UUID lemoine = UUID.randomUUID();
+
+        demande.rattacherAuLocataire(lemoine);
+
+        assertThat(demande.locataire()).contains(lemoine);
+        assertThatThrownBy(() -> demande.rattacherAuLocataire(UUID.randomUUID()))
+            .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void une_demande_des_parties_communes_ne_concerne_aucun_locataire() {
+        Signalement hall = new Signalement(Localisation.partieCommune(new ResidenceId(UUID.randomUUID()), "Hall"),
+            "Éclairage en panne", Categorie.ELECTRICITE, Urgence.NORMALE);
+        Demande demande = Demande.saisirEnLigne(NUMERO, hall, CALCUL, T0);
+
+        assertThatThrownBy(() -> demande.rattacherAuLocataire(UUID.randomUUID()))
+            .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void l_anonymisation_garde_l_historique_technique_et_efface_le_texte_libre() {
+        Demande demande = demandeAvecUneIntervention();
+        demande.rattacherAuLocataire(UUID.randomUUID());
+        realiserInterventionCourante(demande);
+
+        demande.anonymiser();
+
+        assertThat(demande.locataire()).isEmpty();
+        assertThat(demande.description()).isEqualTo(Demande.DESCRIPTION_EFFACEE);
+        assertThat(demande.numero()).isEqualTo(NUMERO);
+        assertThat(demande.interventions()).hasSize(1);
+        assertThat(demande.statut()).isEqualTo(StatutDemande.TERMINEE);
+    }
+
     // --- Préparation ----------------------------------------------------------------------------
 
     private static Signalement fuiteSousEvier(Urgence urgence) {

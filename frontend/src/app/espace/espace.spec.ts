@@ -47,6 +47,8 @@ describe('Mon espace, selon le rôle (US-02)', () => {
     expect(page.querySelector('a[href="/administration/journal-audit"]')).not.toBeNull();
     // US-07 : et aux utilisateurs
     expect(page.querySelector('a[href="/administration/utilisateurs"]')).not.toBeNull();
+    // US-05 : et aux droits des locataires
+    expect(page.querySelector('a[href="/administration/locataires"]')).not.toBeNull();
     expect(page.querySelector('a[href="/demandes/nouvelle"]')).toBeNull();
   });
 

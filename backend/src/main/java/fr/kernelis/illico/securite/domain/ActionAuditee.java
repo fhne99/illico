@@ -19,7 +19,11 @@ public enum ActionAuditee {
     CREATION_COMPTE("Création du compte"),
     MODIFICATION_COMPTE("Modification du compte"),
     DESACTIVATION_COMPTE("Désactivation du compte"),
-    ENVOI_LIEN_ACTIVATION("Envoi d'un lien d'activation");
+    ENVOI_LIEN_ACTIVATION("Envoi d'un lien d'activation"),
+    // US-05 : droits des locataires sur leurs données (RGPD)
+    CONSULTATION_LOCATAIRE("Consultation de la fiche du locataire"),
+    EXPORT_DONNEES_LOCATAIRE("Export des données du locataire"),
+    EFFACEMENT_DONNEES_LOCATAIRE("Effacement des données du locataire");
 
     private final String libelle;
 
