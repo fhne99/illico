@@ -126,6 +126,7 @@ Cinq rôles existent (`securite/domain/Role`) : locataire, gestionnaire, respons
 | Démarrer, terminer l'intervention courante, signaler l'absence | Oui | Oui | Non |
 | Consulter les imports du patrimoine, lancer un import (US-06) | Non | Non | Administrateur seulement |
 | Gérer la régie et les prestataires, leurs techniciens, mettre fin à un contrat (US-08) | Non | Non | Administrateur seulement |
+| Consulter le journal d'audit (US-04) | Non | Non | Administrateur seulement |
 
 **Le périmètre (US-03).** Au-delà du rôle, chaque compte ne voit que son périmètre, calculé à chaque requête par `CalculPerimetre` et transmis explicitement aux services des demandes :
 
@@ -139,6 +140,12 @@ Cinq rôles existent (`securite/domain/Role`) : locataire, gestionnaire, respons
 La liste est filtrée dans la requête à la base (`DemandesDuPerimetre`), jamais en mémoire : la pagination et les compteurs restent justes. Une demande hors du périmètre répond **404**, comme une demande inexistante, pour ne pas révéler qu'elle existe ; cela vaut pour la fiche et pour chaque action. Les trois critères de US-03 sont vérifiés par `CloisonnementIntegrationTest`.
 
 Cette matrice est vérifiée règle par règle par `MatriceAutorisationsTest`, pour chaque rôle. Un dernier test échoue si une route des demandes est ajoutée sans règle : toute nouvelle route doit entrer dans la matrice, ici et dans le test. Les écrans propres au locataire (US-14) et au technicien (US-26) viendront avec leurs user stories ; le cloisonnement qu'ils utiliseront est déjà en place.
+
+**Le journal d'audit (US-04).** Chaque consultation de la fiche d'une demande et chaque modification (saisie, qualification, ajout d'intervention, planification, démarrage, fin, absence, clôture) crée une entrée dans la table `entree_audit` : l'auteur (identifiant et rôle, lus dans la session), la date, l'action et l'objet (le numéro de la demande). Le service `JournalAudit` l'écrit dans la transaction de l'action : une action refusée ou annulée ne laisse pas de trace. Seul l'administrateur le consulte (`GET /api/audit`, écran Journal d'audit), et aucune route ne l'écrit.
+
+La base protège elle-même le journal (migration V8) : un trigger refuse toute modification, tout vidage, et toute suppression d'une entrée de moins de six mois. Chaque nuit à 3 h, `PurgeJournalAudit` supprime les entrées de plus d'un an (ADR-0008). Les critères sont vérifiés par `JournalAuditIntegrationTest`.
+
+**Règle à suivre :** tout nouvel écran qui affiche des données d'un locataire doit tracer sa consultation par `JournalAudit.tracer(...)`, en ajoutant son action à `ActionAuditee`.
 
 Le front-end applique la même matrice pour l'affichage : la garde `roleGuard` réserve chaque page à ses rôles, et la navigation ne montre que les pages du rôle connecté. C'est un confort, pas une protection : l'API reste seule juge.
 
@@ -221,6 +228,8 @@ L'API se configure par variables d'environnement ; les valeurs par défaut convi
 | `ILLICO_IMPORT_DOSSIER` | Dossier d'échange où l'éditeur dépose l'export du patrimoine | `./echanges/import` |
 | `ILLICO_IMPORT_HORAIRE` | Horaire de l'import nocturne, au format cron de Spring, heure de Paris | `0 0 2 * * *` (2 h) |
 | `ILLICO_IMPORT_ALERTE` | Destinataire des alertes quand un import ne modifie rien | `exploitation@logis-estuaire.fr` |
+| `ILLICO_AUDIT_CONSERVATION` | Durée de conservation du journal d'audit, au format ISO 8601 ; au moins six mois (ADR-0008) | `P1Y` (un an) |
+| `ILLICO_AUDIT_HORAIRE_PURGE` | Horaire de la purge du journal d'audit, au format cron de Spring, heure de Paris | `0 0 3 * * *` (3 h) |
 
 L'import du patrimoine, son format et ses règles sont décrits dans [import-patrimoine.md](import-patrimoine.md). En conteneurs, le dossier `donnees-de-test/import` est monté en lecture seule comme dossier d'échange : il contient le fichier de test qui sert de plan de repli tant que l'éditeur n'a pas livré son export.
 

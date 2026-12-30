@@ -18,6 +18,8 @@ export const PAGES_RESERVEES = {
   ficheDemande: ['GESTIONNAIRE', 'RESPONSABLE_RESIDENCE'],
   imports: ['ADMINISTRATEUR'],
   prestataires: ['ADMINISTRATEUR'],
+  // US-04 : le journal d'audit, en lecture seule
+  journalAudit: ['ADMINISTRATEUR'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export interface EntreeNavigation {
@@ -43,6 +45,11 @@ export const NAVIGATION: readonly EntreeNavigation[] = [
     libelle: 'Prestataires',
     lien: '/administration/prestataires',
     roles: PAGES_RESERVEES.prestataires,
+  },
+  {
+    libelle: 'Journal d’audit',
+    lien: '/administration/journal-audit',
+    roles: PAGES_RESERVEES.journalAudit,
   },
 ];
 

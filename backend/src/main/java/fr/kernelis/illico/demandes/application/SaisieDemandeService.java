@@ -6,6 +6,9 @@ import fr.kernelis.illico.demandes.domain.NumeroDemande;
 import fr.kernelis.illico.demandes.domain.Signalement;
 import fr.kernelis.illico.demandes.domain.echeance.CalculEcheance;
 import fr.kernelis.illico.demandes.infrastructure.DemandeRepository;
+import fr.kernelis.illico.securite.application.JournalAudit;
+import fr.kernelis.illico.securite.domain.ActionAuditee;
+import fr.kernelis.illico.securite.domain.EntreeAudit;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -26,13 +29,15 @@ public class SaisieDemandeService {
     private final EnregistrementDemande enregistrement;
     private final CalculEcheance calcul;
     private final Clock horloge;
+    private final JournalAudit journal;
 
     SaisieDemandeService(DemandeRepository depot, EnregistrementDemande enregistrement, CalculEcheance calcul,
-                                Clock horloge) {
+                                Clock horloge, JournalAudit journal) {
         this.depot = depot;
         this.enregistrement = enregistrement;
         this.calcul = calcul;
         this.horloge = horloge;
+        this.journal = journal;
     }
 
     /** US-11 : un gestionnaire saisit une demande pour le compte d'un locataire qui a appelé ou s'est déplacé. */
@@ -40,7 +45,9 @@ public class SaisieDemandeService {
     public DemandeVue saisirPourLeCompte(Signalement signalement, Canal canal) {
         Instant maintenant = horloge.instant();
         Demande demande = Demande.saisirPourLeCompte(prochainNumero(maintenant), signalement, canal, calcul, maintenant);
-        return DemandeVue.de(enregistrement.enregistrer(demande));
+        DemandeVue vue = DemandeVue.de(enregistrement.enregistrer(demande));
+        journal.tracer(ActionAuditee.SAISIE_DEMANDE, EntreeAudit.DEMANDE, vue.numero());
+        return vue;
     }
 
     private NumeroDemande prochainNumero(Instant maintenant) {

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Accueil } from './accueil/accueil';
 import { Imports } from './administration/imports/imports';
+import { JournalAudit } from './administration/journal-audit/journal-audit';
 import { FichePrestataire } from './administration/prestataires/fiche-prestataire/fiche-prestataire';
 import { Prestataires } from './administration/prestataires/prestataires';
 import { Connexion } from './connexion/connexion';
@@ -48,6 +49,13 @@ export const routes: Routes = [
     component: FichePrestataire,
     canActivate: [roleGuard(PAGES_RESERVEES.prestataires)],
     title: 'Intervenant – Illico',
+  },
+  // US-04 : journal d'audit des consultations et modifications
+  {
+    path: 'administration/journal-audit',
+    component: JournalAudit,
+    canActivate: [roleGuard(PAGES_RESERVEES.journalAudit)],
+    title: 'Journal d’audit – Illico',
   },
   { path: '**', redirectTo: '' },
 ];

@@ -15,6 +15,7 @@ const ecrans: { nom: string; chemin: string; role: string | null }[] = [
   { nom: 'fiche en lecture seule', chemin: '/demandes/2027-000142', role: 'RESPONSABLE_RESIDENCE' }, // US-03
   { nom: 'imports du patrimoine', chemin: '/administration/imports', role: 'ADMINISTRATEUR' }, // US-06
   { nom: 'régie et prestataires', chemin: '/administration/prestataires', role: 'ADMINISTRATEUR' }, // US-08
+  { nom: 'journal d’audit', chemin: '/administration/journal-audit', role: 'ADMINISTRATEUR' }, // US-04
   {
     nom: 'fiche d’un prestataire',
     chemin: '/administration/prestataires/platrerie',
@@ -121,6 +122,26 @@ async function simulerUnUtilisateurConnecte(page: Page, role = 'GESTIONNAIRE'): 
   await page.route('**/api/intervenants', (route) => route.fulfill({ json: [REGIE, PLATRERIE] }));
   await page.route('**/api/intervenants/platrerie', (route) => route.fulfill({ json: PLATRERIE }));
   await page.route('**/api/imports', (route) => route.fulfill({ json: RAPPORTS_D_IMPORT }));
+  await page.route('**/api/audit?**', (route) =>
+    route.fulfill({
+      json: {
+        entrees: [
+          {
+            survenueLe: '2027-02-03T09:15:00Z',
+            auteur: 'claire.dubois@logis-estuaire.fr',
+            auteurRole: 'GESTIONNAIRE',
+            action: 'CONSULTATION_DEMANDE',
+            actionLibelle: 'Consultation de la demande',
+            objetType: 'DEMANDE',
+            objetReference: '2027-000142',
+          },
+        ],
+        page: 0,
+        nombreDePages: 2,
+        nombreDEntrees: 51,
+      },
+    }),
+  );
   await page.route('**/api/demandes/2027-000142', (route) =>
     route.fulfill({ json: DEMANDE_DU_PLAFOND }),
   );

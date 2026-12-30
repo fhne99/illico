@@ -9,7 +9,9 @@
     </div>
   </div>
 
-  @if (peutSaisir() || peutConsulter() || peutImporter() || peutGererPrestataires()) {
+  @if (
+    peutSaisir() || peutConsulter() || peutImporter() || peutGererPrestataires() || peutAuditer()
+  ) {
     <div class="raccourcis">
       @if (peutSaisir()) {
         <section class="carte raccourci" aria-labelledby="titre-saisir">
@@ -38,6 +40,18 @@
           </p>
           <a class="bouton-principal" routerLink="/administration/prestataires"
             >Gérer les prestataires</a
+          >
+        </section>
+      }
+      @if (peutAuditer()) {
+        <section class="carte raccourci" aria-labelledby="titre-audit">
+          <h2 id="titre-audit">Journal d’audit</h2>
+          <p class="texte-secondaire">
+            Retrouvez qui a consulté ou modifié une demande, et quand : le contrôle des accès aux
+            données personnelles.
+          </p>
+          <a class="bouton-principal" routerLink="/administration/journal-audit"
+            >Consulter le journal</a
           >
         </section>
       }

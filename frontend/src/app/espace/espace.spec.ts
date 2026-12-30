@@ -42,6 +42,8 @@ describe('Mon espace, selon le rôle (US-02)', () => {
     const page = await afficherPour('ADMINISTRATEUR');
 
     expect(page.querySelector('a[href="/administration/imports"]')).not.toBeNull();
+    // US-04 : et au journal d'audit
+    expect(page.querySelector('a[href="/administration/journal-audit"]')).not.toBeNull();
     expect(page.querySelector('a[href="/demandes/nouvelle"]')).toBeNull();
   });
 
